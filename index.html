@@ -658,7 +658,7 @@ tr.pvrow.ed td{background:#F2F7EE}
 .plus.sm::before,.minus.sm::before,.ndel::before,.pvadd::before{width:12px;height:12px}
 /* v1.30: every page header bar has the Balance page's height (74px on desktop), whatever boxes it holds */
 .xhdr.bar{box-sizing:border-box;min-height:74px;align-items:center}
-/* v1.33: pages not reworked yet (Budget, Screener, Financial report, Comparison): greyed tab, still clickable, note beside the page title */
+/* v1.33: pages not reworked yet (Budget, Screener, Stock scorecard, Financial report, Comparison): greyed tab, still clickable, note beside the page title */
 .tab.wip:not(.on),.qni.wip:not(.on){opacity:.45}
 .tab.wip:not(.on):hover,.qni.wip:not(.on):hover{opacity:.75}
 .tab.wip.on{opacity:.8}
@@ -3341,7 +3341,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         ['Balance', ['Every account balance and your net worth.', 'Type the figure from your bank app as the reference balance.', 'Status shows OK when it matches, CHECK when it does not.']],
         ['Plan', ['Budget per category and month, subscriptions and salary split.', 'Not reworked yet.']],
         ['Screener', ['Watchlist with entry zone, stop loss and take profit.', 'Lot size calculator and market sentiment checklist.', 'Not reworked yet.']],
-        ['Scorecard', ['Scores a stock by category against your rules.']],
+        ['Scorecard', ['Scores a stock by category against your rules.', 'Not reworked yet.']],
         ['FinReport', ['A company’s key figures by year or quarter.', 'Not reworked yet.']],
         ['Comparison', ['Compares instruments side by side.', 'Not reworked yet.']],
         ['Log', ['Every income, expense and transfer.', 'A transfer is two rows: one out, one in.', 'Budget period can differ from the date, e.g. a salary on the 24th that funds next month.', 'Tool bar: add, edit, delete, sort, filter, current budget period, reset, formula columns, search, export.']],
@@ -4071,7 +4071,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     }
     (out.hdr || []).forEach(function (h) { if (h && h.isDrop && !h.isYear) h.notYear = true; });
     // v1.33 (Gunkhaz): pages not reworked yet stay open but show greyed in the tabs and Pages menu, with a note on the page.
-    (function () { var WIP = ['Plan', 'Screener', 'FinReport', 'Comparison'], lbl = WIP.map(function (k) { return TABLABEL[k] || k; }), tip = 'Not reworked yet';
+    (function () { var WIP = ['Plan', 'Screener', 'Scorecard', 'FinReport', 'Comparison'], lbl = WIP.map(function (k) { return TABLABEL[k] || k; }), tip = 'Not reworked yet';
       (out.tabs || []).forEach(function (t) { t.tip = ''; if (lbl.indexOf(t.label) >= 0) { t.cls += ' wip'; t.tip = t.label + ': ' + tip; } });
       (out.qnavItems || []).forEach(function (q) { if (lbl.indexOf(q.label) >= 0) q.cls += ' wip'; });
       out.isWip = WIP.indexOf(st.sheet) >= 0; out.wipNote = tip; })();

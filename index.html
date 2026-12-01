@@ -54,6 +54,7 @@ $('go').onclick = () => {
   signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
     if (e && e.code === 'auth/unauthorized-domain') err('This address is not allowed yet. In Firebase, open Authentication > Settings > Authorized domains and add: ' + location.hostname);
     else if (e && e.code === 'auth/popup-closed-by-user') err('The sign-in window was closed before finishing. Try again.');
+    else if (e && e.code === 'auth/admin-restricted-operation') err('New accounts are blocked right now. In Firebase, open Authentication > Settings > User actions, tick Enable create (sign-up), save, and try again.');
     else if (e && e.code === 'auth/operation-not-allowed') err('Google sign-in is not turned on yet. In Firebase, open Authentication > Sign-in method and enable Google.');
     else err('Sign-in did not work: ' + (e && e.code ? e.code : 'unknown error'));
   });

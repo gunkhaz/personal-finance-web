@@ -1400,7 +1400,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       isRecord: false, net: [], netCur: '', hasTables: false, tables: [], isGuides: false, guides: [],
       showTabs: !st.full, full: st.full, exitFull: function () { self.setState({ full: false }); },
       tabs: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'tab on' : 'tab', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s }); } }; }),
-      footYear: String(new Date().getFullYear()), footVer: '1.311',
+      footYear: String(new Date().getFullYear()), footVer: '1.400',
       qnavOpen: !!st.qnav, qnavToggle: function () { self.setState({ qnav: !self.state.qnav }); },
       toTop: function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } self.setState({ qnav: false }); },
       qnavItems: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'qni on' : 'qni', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s, qnav: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } }; }),

@@ -4499,7 +4499,8 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch'];
   var C = { picked: null, comp: null, F: null, user: null, waiting: null, timer: null, saving: false, again: false, lastStr: '', parts: 0, outNote: '' };
   var enc = new TextEncoder(), dec = new TextDecoder();
-  try { window.sessionStorage.removeItem('pfSignedIn'); } catch (e) {} // sign-in is decided by Firebase only
+  // Sign-in is decided by Firebase only. The mock login's flag just picks the first screen: the loading screen when this browser was signed in before.
+  try { if (window.sessionStorage.getItem('pfCdbSignedIn') === '1') window.sessionStorage.setItem('pfSignedIn', '1'); else window.sessionStorage.removeItem('pfSignedIn'); } catch (e) {}
 
   // ---------- helpers ----------
   function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
@@ -4542,9 +4543,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   }
 
   // ---------- snapshot ----------
-  function snap(c) { var s = c.state; return { v: 1, savedAt: Date.now(), d: s.d, sc: s.sc, notes: s.notes, accept: s.accept }; }
-  function body(sn) { return JSON.stringify({ d: sn.d, sc: sn.sc, notes: sn.notes, accept: sn.accept }); }
-  function restoreExtras(c, s) { var p = {}; if (s.sc) p.sc = s.sc; if (s.notes) p.notes = s.notes; if (s.accept) p.accept = s.accept; if (Object.keys(p).length) c.setState(p); }
+  function snap(c) { var s = c.state; return { v: 1, savedAt: Date.now(), d: s.d, sc: s.sc, notes: s.notes, accept: s.accept, refEdit: s.refEdit }; }
+  function body(sn) { return JSON.stringify({ d: sn.d, sc: sn.sc, notes: sn.notes, accept: sn.accept, refEdit: sn.refEdit || {} }); }
+  function restoreExtras(c, s) { var p = {}; if (s.sc) p.sc = s.sc; if (s.notes) p.notes = s.notes; if (s.accept) p.accept = s.accept; if (s.refEdit) p.refEdit = s.refEdit; if (Object.keys(p).length) c.setState(p); }
   function deliver(c, sn) {
     C.lastStr = body(sn);
     if (C.waiting) { var w = C.waiting; C.waiting = null; w(sn.d); } else c.setState({ d: sn.d });
@@ -4586,24 +4587,57 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       setC(c, { saving: false, err: m }); c.setState({ msg: m });
     });
   }
+  // ---------- page choices (users/{uid}/prefs/ui): header selections, ledger sort and filters, chart types, last page ----------
+  var PREF = ['sheet', 'setTab', 'cur', 'grp', 'month', 'year', 'view', 'start', 'end', 'budIdx', 'budSort', 'bfMode', 'ieCat', 'bsBy', 'bsCnt', 'ieType', 'ieTop', 'ieSort', 'accIdx', 'accSort', 'invM', 'balAt', 'balDate', 'invK', 'invSort', 'bsIdx',
+    'rGrp', 'rCur', 'rYear', 'rView', 'rCat', 'rChart', 'bCur', 'bGrp', 'refs', 'bsCntB', 'pGrp', 'pInc', 'pCur', 'sTk', 'sYear', 'sQ', 'frRep', 'frTf', 'frPx', 'frImp', 'cmpT', 'lot', 'senti', 'pv', 'aGrp', 'catTy', 'led'];
+  var LED_KEEP = ['sort', 'filters', 'extra', 'spec', 'fx', 'cols', 'hide', 'show'];
+  function prefs(c) {
+    var s = c.state, o = {};
+    PREF.forEach(function (k) { if (s[k] !== undefined) o[k] = s[k]; });
+    if (o.led) { var l = {}; Object.keys(o.led).forEach(function (n) { var x = o.led[n] || {}, y = {}; Object.keys(x).forEach(function (k) { if (['sel', 'anchor', 'pop', 'page', 'q'].indexOf(k) < 0) y[k] = x[k]; }); l[n] = y; }); o.led = l; }
+    return JSON.stringify(o);
+  }
+  function savePrefs(c) {
+    clearTimeout(C.ptimer); C.ptimer = null;
+    if (!C.user || !C.F || cdb(c).phase !== 'ready') return Promise.resolve();
+    var s = prefs(c); if (s === C.lastPrefs) return Promise.resolve();
+    C.lastPrefs = s;
+    return C.F.batch([{ path: ['users', C.user.uid, 'prefs', 'ui'], data: { v: 1, s: s, savedAt: Date.now() } }], []).catch(function () { C.lastPrefs = ''; });
+  }
+  function prefsSoon(c) { if (!C.user || cdb(c).phase !== 'ready') return; clearTimeout(C.ptimer); C.ptimer = setTimeout(function () { savePrefs(c); }, SAVE_MS); }
+  function applyPrefs(c, doc) {
+    var o = null; try { o = doc && typeof doc.s === 'string' ? JSON.parse(doc.s) : null; } catch (e) { o = null; }
+    if (!o) { C.lastPrefs = prefs(c); return; }
+    var p = {}; PREF.forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
+    if (p.led) { var cur = c.state.led || {}, l = Object.assign({}, cur); Object.keys(p.led).forEach(function (n) { l[n] = Object.assign({}, cur[n] || {}, p.led[n], { page: 0, sel: [], anchor: null, pop: null }); }); p.led = l; }
+    c.setState(p); C.lastPrefs = prefs(c);
+  }
+  // A small hint (no secret) that this tab was signed in (same lifetime as the Firebase session), so a reload shows the loading screen, not the sign-in page.
+  var HINT = 'pfCdbSignedIn';
+  function hint(on) { try { if (on) window.sessionStorage.setItem(HINT, '1'); else window.sessionStorage.removeItem(HINT); } catch (e) {} }
+  function hinted() { try { return window.sessionStorage.getItem(HINT) === '1'; } catch (e) { return false; } }
+
   function soon(c) { if (!C.user || cdb(c).phase !== 'ready') return; clearTimeout(C.timer); C.timer = setTimeout(function () { save(c); }, SAVE_MS); }
 
   // ---------- sign-in ----------
   function authChanged(c, u) {
     C.user = u;
     if (!u) {
-      clearTimeout(C.timer);
+      clearTimeout(C.timer); clearTimeout(C.ptimer); hint(false);
       var p = { lg: { on: true, step: 'idle', note: C.outNote, kind: C.outNote ? 'info' : '' }, cdb: Object.assign({}, cdb(c), { phase: 'signedout', err: '' }) };
       C.outNote = '';
       if (c.state.d) { p.d = null; p.form = null; p.ed = null; p.report = null; p.umenu = false; }
       c.setState(p); return;
     }
-    lgSet(c, { on: true, step: 'check', note: '' });
+    var was = hinted(); hint(true);
+    if (!was || (c.state.lg && c.state.lg.on)) lgSet(c, { on: true, step: 'check', note: '' });
+    var pr = C.F.get(['users', u.uid, 'prefs', 'ui']).catch(function () { return null; });
     load(u.uid).then(function (r) {
       lgSet(c, { on: false, step: 'idle', note: '' });
       if (!r) { setC(c, { phase: 'import', err: '' }); return; }
       setC(c, { phase: 'ready', err: '', savedAt: r.meta.savedAt, rows: r.meta.rows });
       deliver(c, r.sn);
+      pr.then(function (doc) { setTimeout(function () { applyPrefs(c, doc); }, 0); });
     }).catch(function (e) {
       if (e && e.code === 'permission-denied') { C.outNote = 'That Google account is not allowed here. Only the owner’s account can open this app.'; C.F.signOut(); return; }
       lgSet(c, { on: true, step: 'idle', kind: 'err', note: 'Could not reach the online database. Check the internet connection and sign in again.' });
@@ -4663,7 +4697,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   // ---------- start: replaces the bundled-data load (01-app-start.js calls this.pfDbLoad) ----------
   Component.prototype.pfDbLoad = function () {
     var c = this; C.comp = c;
-    setTimeout(function () { lgSet(c, { on: true, step: 'check' }); setC(c, { phase: 'starting' }); }, 0);
+    // Signed in before on this browser: show the app's loading screen while Firebase confirms the sign-in.
+    var warm = hinted();
+    setTimeout(function () { lgSet(c, { on: !warm, step: warm ? 'idle' : 'check' }); setC(c, { phase: 'starting' }); }, 0);
     (window.__pfFb || Promise.reject(new Error('no firebase'))).then(function (F) { C.F = F; F.onAuth(function (u) { authChanged(c, u); }); })
       .catch(function () { lgSet(c, { on: true, step: 'idle', kind: 'err', note: 'Could not load the sign-in service. Check the internet connection and reload.' }); });
     return new Promise(function (res) { C.waiting = res; });
@@ -4672,14 +4708,15 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   var origSet = Component.prototype.setState;
   Component.prototype.setState = function (p, cb) {
     var r = origSet.call(this, p, cb);
-    if (C.user && p && typeof p === 'object' && ('d' in p || 'sc' in p || 'notes' in p || 'accept' in p)) soon(this);
+    if (C.user && p && typeof p === 'object' && ('d' in p || 'sc' in p || 'notes' in p || 'accept' in p || 'refEdit' in p)) soon(this);
+    if (C.user && p && typeof p === 'object' && PREF.some(function (k) { return k in p; })) prefsSoon(this);
     return r;
   };
 
   if (!window.__pfCdbEv) {
     window.__pfCdbEv = true;
-    window.addEventListener('beforeunload', function (e) { var c = C.comp; if (c && C.user && (C.timer || C.saving)) { save(c); e.preventDefault(); e.returnValue = ''; return ''; } });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && C.comp) save(C.comp); });
+    window.addEventListener('beforeunload', function (e) { var c = C.comp; if (c && C.user && C.ptimer) savePrefs(c); if (c && C.user && (C.timer || C.saving)) { save(c); e.preventDefault(); e.returnValue = ''; return ''; } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && C.comp) { save(C.comp); savePrefs(C.comp); } });
     document.addEventListener('keydown', function (e) {
       var c = C.comp; if (!c) return; var o = cdb(c);
       if ((e.key === 'Escape' || e.key === 'Esc') && o.panel) { e.stopPropagation(); clearInputs(); setC(c, { panel: false, err: '' }); return; }

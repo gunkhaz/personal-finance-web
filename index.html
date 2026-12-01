@@ -4509,8 +4509,11 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     });
   }
   function openPfdb(pass, text) {
-    var f = JSON.parse(text); if (!f || (f.kind !== 'pf-db' && f.kind !== 'pf-backup') || !f.salt || !f.ct) throw new Error('kind');
-    return derive(pass, unb64(f.salt)).then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv) }, key, unb64(f.ct).buffer); }).then(function (pt) { return JSON.parse(dec.decode(pt)); });
+    var f; try { f = JSON.parse(text); } catch (e) { return Promise.reject(new Error('notfile')); }
+    if (!f || (f.kind !== 'pf-db' && f.kind !== 'pf-backup') || !f.salt || !f.ct || !f.iv) return Promise.reject(new Error('notfile'));
+    return derive(pass, unb64(f.salt)).then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv) }, key, unb64(f.ct).buffer); })
+      .catch(function (e) { var x = new Error('pass'); x.inner = e; throw x; })
+      .then(function (pt) { var sn = JSON.parse(dec.decode(pt)); if (!sn || !sn.d || typeof sn.d !== 'object') throw new Error('content'); return sn; });
   }
   function makePfdb(pass, sn) {
     var salt = rnd(16), iv = rnd(12);
@@ -4620,7 +4623,14 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         restoreExtras(c, sn); setC(c, { phase: 'ready', busy: false, err: '' });
         setTimeout(function () { save(c).then(function () { if (!cdb(c).err) c.setState({ msg: 'Imported ' + num(rows(sn.d)) + ' rows into your online database.' }); }); }, 0);
       }, 0);
-    }).catch(function () { setC(c, { busy: false, err: 'Could not open that file. Check that it is your backup or data file and that the passphrase is right.' }); });
+    }).catch(function (e) {
+      var k = e && e.message, m = k === 'notfile' ? 'That file is not a Gunkhaz Finance backup or data file. Choose the .pfbackup or .pfdb file the mockup downloaded.'
+        : k === 'pass' ? 'The passphrase does not open this file. Type the passphrase that was set when this backup was made (capital letters and spaces count).'
+        : k === 'content' ? 'The file opened, but it holds no app data.'
+        : 'The file opened, but the app could not read it (' + ((e && (e.name + ': ' + e.message)) || 'unknown') + ').';
+      try { console.warn('[cloud-db] import failed', e, e && e.inner); } catch (x) {}
+      setC(c, { busy: false, err: m });
+    });
   }
 
   function backup(c) {

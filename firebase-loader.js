@@ -3,15 +3,15 @@
 // The Firebase SDK is self-hosted in vendor/firebase/ (same version for all three files).
 // Analytics is not loaded: nothing about use of the app is sent anywhere.
 import { initializeApp } from './vendor/firebase/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence } from './vendor/firebase/firebase-auth.js';
-import { getFirestore, doc, getDoc, writeBatch } from './vendor/firebase/firebase-firestore.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from './vendor/firebase/firebase-auth.js';
+import { getFirestore, doc, getDoc, writeBatch, onSnapshot } from './vendor/firebase/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-// Sign-in lasts until the browser tab or window is closed (not kept on the device).
-const ready = setPersistence(auth, browserSessionPersistence).catch(() => {});
+// Sign-in stays on this browser until Sign out (closing the tab keeps it). The app adds a 30-day limit and one session at a time.
+const ready = setPersistence(auth, browserLocalPersistence).catch(() => {});
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: 'select_account' });
 
@@ -20,5 +20,6 @@ window.__pfFbResolve({
   signIn: () => ready.then(() => signInWithPopup(auth, provider)),
   signOut: () => signOut(auth),
   get: (path) => getDoc(doc(db, ...path)).then((s) => (s.exists() ? s.data() : null)),
+  watch: (path, cb) => onSnapshot(doc(db, ...path), (s) => cb(s.exists() ? s.data() : null), () => {}),
   batch: (ops, dels) => { const b = writeBatch(db); ops.forEach((o) => b.set(doc(db, ...o.path), o.data)); (dels || []).forEach((p) => b.delete(doc(db, ...p))); return b.commit(); }
 });

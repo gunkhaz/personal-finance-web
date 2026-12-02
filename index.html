@@ -4810,6 +4810,29 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     });
   }
 
+  // ---------- auto sync on open: whenever the app comes back to the screen, load newer data saved elsewhere ----------
+  function resync(c) {
+    if (!C.user || !C.F || C.ended || cdb(c).phase !== 'ready' || cdb(c).conflict || !c.state.d) return Promise.resolve();
+    if (C.syncing || Date.now() - (C.lastCheck || 0) < 3000) return Promise.resolve();
+    C.syncing = true; C.lastCheck = Date.now();
+    var uid = C.user.uid;
+    return C.F.get(['users', uid, 'session', 'current']).then(function (cur) {
+      if (cur && cur.id && C.sid && cur.id !== C.sid) { endSession(c, 'You signed in on another device, so this one was signed out.'); return; }
+      return C.F.get(['users', uid, 'snap', 'meta']).then(function (m) {
+        if (!m || (m.rev || 0) === C.rev) return;
+        if (C.timer || C.saving) { setC(c, { conflict: true }); return; }
+        return load(uid).then(function (r) {
+          if (!r) return;
+          setC(c, { savedAt: r.meta.savedAt, rows: r.meta.rows, err: '' });
+          deliver(c, r.sn);
+          return C.F.get(['users', uid, 'prefs', 'ui']).catch(function () { return null; }).then(function (doc) {
+            setTimeout(function () { applyPrefs(c, doc); c.setState({ msg: 'Loaded your latest data, saved ' + when(r.meta.savedAt) + '.' }); }, 0);
+          });
+        });
+      });
+    }).catch(function () {}).then(function () { C.syncing = false; });
+  }
+
   function soon(c) { if (!C.user || cdb(c).phase !== 'ready') return; clearTimeout(C.timer); C.timer = setTimeout(function () { save(c); }, SAVE_MS); }
 
   // ---------- sign-in ----------
@@ -4912,7 +4935,10 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   if (!window.__pfCdbEv) {
     window.__pfCdbEv = true;
     window.addEventListener('beforeunload', function (e) { var c = C.comp; if (c && C.user && C.ptimer) savePrefs(c); if (c && C.user && !cdb(c).conflict && !C.ended && (C.timer || C.saving)) { save(c); e.preventDefault(); e.returnValue = ''; return ''; } });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && C.comp) { save(C.comp); savePrefs(C.comp); } });
+    document.addEventListener('visibilitychange', function () { if (!C.comp) return; if (document.visibilityState === 'hidden') { save(C.comp); savePrefs(C.comp); } else resync(C.comp); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted && C.comp) resync(C.comp); });
+    window.addEventListener('focus', function () { if (C.comp) resync(C.comp); });
+    window.addEventListener('online', function () { if (C.comp) resync(C.comp); });
     document.addEventListener('keydown', function (e) {
       var c = C.comp; if (!c) return; var o = cdb(c);
       if ((e.key === 'Escape' || e.key === 'Esc') && o.panel) { e.stopPropagation(); clearInputs(); setC(c, { panel: false, err: '' }); return; }

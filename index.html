@@ -1984,15 +1984,15 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           var inc = mInc[i], ex = dEx[i], nt = dNet[i], on = out.msumOn[i];
           return { m: m, cls: 'mcol lcol dcol' + (on ? ' on' : ''), pressed: on ? 'true' : 'false', click: out.msum[i].click,
             incStyle: 'height:' + (Math.max(0, inc) / lmax * 100).toFixed(1) + '%', expStyle: 'height:' + (Math.max(0, -ex) / lmax * 100).toFixed(1) + '%;--use:' + (ex < -0.0049 ? Math.min(100, Math.max(0, dUse[i] / ex * 100)) : 100).toFixed(1) + '%', budStyle: 'bottom:' + (mBud[i] / lmax * 100).toFixed(1) + '%',
-            inc: fm(inc, mc), exp: fm(ex, mc), net: fm(nt, mc), netCls: 'mnet ' + (nt < -0.0049 ? 'neg' : 'pos'), inv: fm(-dInv[i], mc), invCls: 'mrow inv', bset: fm(mBud[i], mc), used: fm(dUse[i], mc), rem: fm(dRem[i], mc), remCls: 'mnet ' + (dRem[i] < -0.0049 ? 'neg' : 'pos'),
-            tip: MONTHS[i] + ': income ' + fm(inc, mc) + ', expense ' + fm(ex, mc) + ', investment ' + fm(-dInv[i], mc) + ', net cash flow ' + fm(nt, mc) + ' · budget set ' + fm(mBud[i], mc) + ', used ' + fm(dUse[i], mc) + ', remaining ' + fm(dRem[i], mc) + '. Click to show this month.' };
+            inc: fm(inc, mc), exp: fm(ex, mc), net: fm(nt, mc), netCls: 'mnet ' + (nt < -0.0049 ? 'neg' : 'pos'), inv: fm(dInv[i], mc), invCls: 'mrow inv', bset: fm(mBud[i], mc), used: fm(dUse[i], mc), rem: fm(dRem[i], mc), remCls: 'mnet ' + (dRem[i] < -0.0049 ? 'neg' : 'pos'),
+            tip: MONTHS[i] + ': income ' + fm(inc, mc) + ', expense ' + fm(ex, mc) + ', investment ' + fm(dInv[i], mc) + ', net cash flow ' + fm(nt, mc) + ' · budget set ' + fm(mBud[i], mc) + ', used ' + fm(dUse[i], mc) + ', remaining ' + fm(dRem[i], mc) + '. Click to show this month.' };
         });
         function ss(a) { var s = 0; selIx.forEach(function (q) { s += a[q]; }); return s; }
         var yI = ss(mInc), yE = ss(dEx), yN = yI + yE, yS = ss(mBud), yU = ss(dUse), yR = yS + yU, yV = ss(dInv); yN = yI + yE - yV;
-        out.dsumFoot = [{ k: '', v: 'Cash flow', cls: 'mgrp', icls: 'mti mgi' }, { k: 'Income', v: fm(yI, mc), cls: 'mrow inc' }, { k: 'Expense', v: fm(yE, mc), cls: 'mrow exp' }, { k: 'Investment', v: fm(-yV, mc), cls: 'mrow inv' }, { k: 'Net cash flow', v: fm(yN, mc), cls: 'mnet ' + (yN < -0.0049 ? 'neg' : 'pos') }, { k: 'Margin', v: pct(yI > 0 ? yN / yI : 0), cls: 'mrow ' + (yN < -0.0049 ? 'exp' : 'inc') },
+        out.dsumFoot = [{ k: '', v: 'Cash flow', cls: 'mgrp', icls: 'mti mgi' }, { k: 'Income', v: fm(yI, mc), cls: 'mrow inc' }, { k: 'Expense', v: fm(yE, mc), cls: 'mrow exp' }, { k: 'Investment', v: fm(yV, mc), cls: 'mrow inv' }, { k: 'Net cash flow', v: fm(yN, mc), cls: 'mnet ' + (yN < -0.0049 ? 'neg' : 'pos') }, { k: 'Margin', v: pct(yI > 0 ? yN / yI : 0), cls: 'mrow ' + (yN < -0.0049 ? 'exp' : 'inc') },
           { k: '', v: 'Budget', cls: 'mgrp', icls: 'mti msep mgi' }, { k: 'Budget set', v: fm(yS, mc), cls: 'mrow bset' }, { k: 'Budget used', v: fm(yU, mc), cls: 'mrow use' }, { k: yR < -0.0049 ? 'Over budget' : 'Budget remaining', v: fm(yR, mc), cls: 'mnet ' + (yR < -0.0049 ? 'neg' : 'pos') }];
         out.dsumFoot.forEach(function (f) { if (!f.icls) f.icls = 'mti'; });
-        out.dsumRows = [{ head: 'Cash flow' }, { label: 'Income', arr: mInc }, { label: 'Expense', arr: dEx }, { label: 'Non-budget', arr: dEx.map(function (v, q) { return v - dUse[q]; }), sub: true }, { label: 'Investment', arr: dInv.map(function (v) { return -v; }), inv: true }, { label: 'Net cash flow', arr: dNet, net: true }, { gap: true }, { head: 'Budget' }, { label: 'Budget set', arr: mBud, plain: true }, { label: 'Budget used', arr: dUse }, { label: 'Budget remaining', arr: dRem, net: true }];
+        out.dsumRows = [{ head: 'Cash flow' }, { label: 'Income', arr: mInc }, { label: 'Expense', arr: dEx }, { label: 'Non-budget', arr: dEx.map(function (v, q) { return v - dUse[q]; }), sub: true }, { label: 'Investment', arr: dInv, inv: true }, { label: 'Net cash flow', arr: dNet, net: true }, { gap: true }, { head: 'Budget' }, { label: 'Budget set', arr: mBud, plain: true }, { label: 'Budget used', arr: dUse }, { label: 'Budget remaining', arr: dRem, net: true }];
         out.dsumSel = selIx; out.dsumFull = selIx.length === 12;
         out.msumTitle = 'Monthly summary · ' + st.year; out.msumCur = mc;
       })();
@@ -2102,11 +2102,11 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       var kDate = periodLabel;
       var kTy = {}, kInv = 0; D.balAll.forEach(function (x) { kTy[x.a] = x.type; }); D.txR.forEach(function (t) { if (t[2] === 'Transfer' && kTy[t[4]] === 'Broker' && kTy[t[6]] !== 'Broker') kInv += t[12]; });
       var kCf = kInc - kExp - kInv;
-      // Overview (2 Dec 2026): Investment before Cash flow; Cash flow = income - expense - investment; only Net worth keeps its note
+      // Overview (2 Dec 2026): Investment before Cash flow (put into brokers is positive, withdrawals negative); Cash flow = income - expense - investment; only Net worth keeps its note
       out.kpis = [
         { label: 'Income', value: fm(kInc, mc), vcls: 'kval pos', note: '', cls: 'kpi inc' },
         { label: 'Expense', value: fm(-kExp, mc), vcls: 'kval neg', note: '', cls: 'kpi exp' },
-        { label: 'Investment', value: fm(-kInv, mc), vcls: 'kval inv', note: '', cls: 'kpi inv' },
+        { label: 'Investment', value: fm(kInv, mc), vcls: 'kval inv', note: '', cls: 'kpi inv' },
         { label: 'Cash flow', value: fm(kCf, mc), vcls: 'kval ' + (kCf < 0 ? 'neg' : 'pos'), note: '', cls: 'kpi net' },
         { label: 'Net worth', value: fm(D.sA - D.sL, mc), vcls: 'kval ' + (D.sA - D.sL < 0 ? 'neg' : 'pos'), note: D.asOf ? 'Period end · ' + dLong(D.asOf) : 'Projected · all entries to ' + dLong(D.lastTx), cls: 'kpi nw' }
       ];
@@ -2238,7 +2238,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         out.trRef = lab(ref);
         out.trSub = 'Last 12 months to ' + lab(ref) + ' · ' + D.viewLabel + ' · ' + D.g + ' · ' + mc;
         out.trMoveHead = ['Category', lab(ref), '3-month average', 'Change', 'Change %'];
-        out.trRows = [{ label: 'Income', arr: inc }, { label: 'Expense', arr: exp.map(function (v) { return -v; }) }, { label: 'Investment', arr: invF.map(function (v) { return -v; }) }, { label: 'Net cash flow', arr: net, net: true }, { label: 'Budget set', arr: bud, plain: true }, { label: 'Credit spending', arr: crd.map(function (v) { return -v; }) }, { label: 'Savings rate', arr: srA, isPct: true }];
+        out.trRows = [{ label: 'Income', arr: inc }, { label: 'Expense', arr: exp.map(function (v) { return -v; }) }, { label: 'Investment', arr: invF }, { label: 'Net cash flow', arr: net, net: true }, { label: 'Budget set', arr: bud, plain: true }, { label: 'Credit spending', arr: crd.map(function (v) { return -v; }) }, { label: 'Savings rate', arr: srA, isPct: true }];
         out.trMonths = W.map(lab); out.trFirst = lab(W[0]);
         out.trFoot = [{ k: '12-month income', v: fm(sum(inc), mc), cls: 'mrow' + (sum(inc) > 0.0049 ? ' inc' : '') }, { k: '12-month expense', v: fm(-sum(exp), mc), cls: 'mrow' + (sum(exp) > 0.0049 ? ' exp' : '') }, { k: 'Average a month', v: fm(sum(net) / N, mc), cls: 'mnet' + sg(sum(net)) }];
         out.trExport = rep('Trends');

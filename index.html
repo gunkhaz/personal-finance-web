@@ -3035,7 +3035,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         });
         var mods = R.filter(function (x) { return x.ty !== 'Income' && (x.ty === 'Transfer' ? x.inn : x.acc); }).map(function (x) { return { k: (x.ty === 'Transfer' ? x.inn : x.acc) + ' [' + (x.ds || x.ty) + ']', ty: x.ty, v: x.v }; })
           .sort(function (p, q) { return p.k.localeCompare(q.k); });
-        return { C: C, A: A, incSum: incSum, over: over, unalloc: unalloc, accs: out, mods: mods, errs: errs, n: R.length };
+        return { R: R, nAcc: accs.length, C: C, A: A, incSum: incSum, over: over, unalloc: unalloc, accs: out, mods: mods, errs: errs, n: R.length };
       }
       var DV = PI ? disb(PI) : null;
       function amt(v, c) { return { t: (v < -0.005 ? '−' : '') + fmx(Math.abs(toIDR(v, c)), c), c: tone(v).trim() }; }
@@ -3049,9 +3049,19 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         // each bank: its description top right; Income, then Allocated (with its parts), Shared and Extra; transfers when there are any
         dsAccs: !DV || DV.over ? [] : DV.accs.map(function (o) {
           function L(k, v, lc) { var a = amt(v, DV.C); return { k: k, v: a.t, c: 'dsv ' + a.c, lc: lc || '' }; }
-          var lines = [L('Allocated', o.H)].concat(o.parts.length > 1 || (o.parts[0] && o.parts[0].k !== 'Allocated') ? o.parts.map(function (p) { return L(p.k, -p.v, 'dssub'); }) : [])
-            /* a bank that declares Shared pays the whole bill and gets the other banks' shares back (Gunkhaz, 3 Dec 2026) */
-            .concat(Math.abs(o.F) >= 0.005 ? [L('Shared', -o.F), L('Received', o.F + o.G, 'dssub')] : [L('Shared', o.G)]).concat([L('Extra', o.Cx)]).concat([['Transfer in', o.D], ['Transfer out', o.E]].filter(function (l) { return Math.abs(l[1]) >= 0.005; }).map(function (l) { return L(l[0], l[1]); }));
+          // every type lists its rows by description; money coming in from another bank is marked (IN) (Gunkhaz, 3 Dec 2026)
+          var R0 = DV.R, nA = DV.nAcc || 1, names = DV.accs.map(function (q) { return q.a; });
+          function dsc(x) { return x.ds || x.ty; }
+          function sub(list) { return list.filter(function (l) { return Math.abs(l[1]) >= 0.005; }).map(function (l) { return L(l[0], l[1], 'dssub'); }); }
+          function sum(list) { return list.reduce(function (t, l) { return t + l[1]; }, 0); }
+          var shOwn = R0.filter(function (x) { return x.ty === 'Shared' && x.acc === o.a && names.indexOf(x.acc) >= 0; }), shOth = R0.filter(function (x) { return x.ty === 'Shared' && x.acc !== o.a && names.indexOf(x.acc) >= 0; });
+          var shOut = shOwn.map(function (x) { return [dsc(x), -x.v]; }).concat(shOth.map(function (x) { return [dsc(x), -x.v / nA]; })), shIn = shOwn.map(function (x) { return [dsc(x) + ' (IN)', x.v - x.v / nA]; });
+          var exL = R0.filter(function (x) { return x.ty === 'Extra' && x.acc === o.a; }).map(function (x) { return [dsc(x), x.v]; });
+          var trL = R0.filter(function (x) { return x.ty === 'Transfer' && x.out === o.a; }).map(function (x) { return [dsc(x), -x.v]; }).concat(R0.filter(function (x) { return x.ty === 'Transfer' && x.inn === o.a; }).map(function (x) { return [dsc(x) + ' (IN)', x.v]; }));
+          var lines = [L('Allocated', o.H)].concat(sub(o.parts.map(function (p) { return [p.k, -p.v]; })))
+            .concat([L('Shared', sum(shOut))]).concat(sub(shOut)).concat(sub(shIn))
+            .concat([L('Extra', o.Cx)]).concat(sub(exL))
+            .concat(trL.length ? [L('Transfer', o.D + o.E)].concat(sub(trL)) : []);
           var I = amt(o.I, DV.C);
           return { name: o.a, desc: o.desc, cls: 'dsacc' + (o.un ? ' un' : ''), send: I.t, sendCls: 'dssend ' + I.c, lines: lines };
         }),

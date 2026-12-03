@@ -1247,6 +1247,14 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
 .bpsubc .ibar{flex-wrap:wrap;row-gap:10px}.bpsubc .ibar-tools{flex:1 1 100%}.bpsubc .ibar-sum{flex:1 1 100%;justify-content:flex-end}
 .bpsubc .ibar-sum{display:flex;justify-content:flex-end;margin-left:auto}
 .dsin input{flex:0 1 auto;width:15ch;field-sizing:content;min-width:6ch}
+/* Subscription projection fits its half column: compact cells, amount with its currency right-aligned */
+.bpsubc .dbt th,.bpsubc .dbt td{padding-left:8px;padding-right:8px;font-size:12.5px}
+.bpsubc .dbt th{font-size:10.5px;white-space:normal}
+.bpsubc .dbt td:nth-child(4),.bpsubc .dbt th:nth-child(4){text-align:right;white-space:nowrap}
+.bpsubc .dbt td.n,.bpsubc .dbt td:nth-child(4){font-variant-numeric:tabular-nums}
+.bpsubc .dbt td{white-space:normal;word-break:normal;overflow-wrap:normal}.bpsubc .dbt td.n,.bpsubc .dbt td:nth-child(4){white-space:nowrap;overflow-wrap:normal}
+.bpsubc .dbt th,.bpsubc .dbt td{padding-left:6px;padding-right:6px}
+.bpmeta{flex-wrap:wrap;row-gap:2px}.bpmeta span{white-space:nowrap}
 </style>
 
 <script src="vendor/jspdf/jspdf.umd.min.js"></script>
@@ -2941,7 +2949,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       var SUBM = {}, subAll = { v: 0, n: [] };
       (st.d.annual || []).forEach(function (r) { if (!Array.isArray(r) || !(Math.abs(+r[3] || 0) >= 0.005)) return; var k = r[1] || 'All', v = toIDR(+r[3] || 0, r[2] || MAINC) / 12; SUBM[k] = SUBM[k] || { v: 0, n: [] }; SUBM[k].v += v; SUBM[k].n.push(r[0] || 'Subscription'); subAll.v += v; subAll.n.push(r[0] || 'Subscription'); });
       function subsFor(names) { var o = { v: 0, n: [] }; names.forEach(function (k) { if (SUBM[k]) { o.v += SUBM[k].v; o.n = o.n.concat(SUBM[k].n); } }); return o; }
-      function subVis(o, base) { return o.v >= 0.005 ? { hasSubV: true, subTxt: 'Subscriptions ' + fmx(o.v, mainCur) + ' / month', subTip: o.n.join(', '), subBar: 'width:' + pctW(o.v, base).toFixed(1) + '%' } : { hasSubV: false, subTxt: '', subTip: '', subBar: 'width:0' }; }
+      // the mark sits inside the row's own bar, sized against that row's budget (Gunkhaz, 3 Dec 2026): fill = how wide the row's bar is (% of the track)
+      function subVis(o, base, fill, who) { if (!(o.v >= 0.005)) return { hasSubV: false, subTxt: '', subTip: '', subBar: 'width:0' }; var p = pctW(o.v, base);
+        return { hasSubV: true, subTxt: 'Subscriptions ' + fmx(o.v, mainCur) + ' / month' + (base > 0 ? ' · ' + fN(o.v / base * 100, 1) + '%' : ''), subTip: o.n.join(', ') + (base > 0 ? ' · ' + fN(o.v / base * 100, 1) + '% of ' + who : ''), subBar: 'width:' + (p * (fill == null ? 100 : fill) / 100).toFixed(1) + '%' }; }
       var catSum = 0; catsIn.forEach(function (c) { catSum += vIDR(findRow(c), m0); });
       var bpWarn = [];
       function pctW0(a, b) { return b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : (a > 0 ? 100 : 0); }
@@ -2955,7 +2965,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         bar: 'width:' + pctW(catSum, mainV).toFixed(1) + '%', barCls: 'bpfill' + (unal < -0.005 ? ' over' : ''),
         used: 'Categories ' + fmx(catSum, mainCur), info: mainInfo.t, infoCls: 'bpinfo ' + mainInfo.c,
         hasMatch: Math.abs(unal) >= 0.005 && catSum > 0, match: guard(function () { putCell(MAIN, m0, String(Math.round(conv(catSum, mainCur) * 100) / 100)); note('All (Main) for ' + MONTHS[m0] + ' set to the categories total.'); }) };
-      Object.assign(bpMain, subVis(subAll, mainV));
+      Object.assign(bpMain, subVis(subAll, mainV, 100, 'main'));
       var bpCats = catsIn.map(function (c) {
         var x = findRow(c), cur = mainCur, v = vIDR(x, m0), subsAll = budOrder.filter(function (s) { return isSub(s) && subOf[subName(s)] === c; });
         var subsIn = subsAll.filter(function (s) { return findRow(s); }), sSum = 0; subsIn.forEach(function (s) { sSum += vIDR(findRow(s), m0); });
@@ -2963,18 +2973,18 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         if (free < -0.005 && subsIn.length) bpWarn.push('Sub-categories of ' + c + ' are ' + fmx(-free, cur) + ' ' + cur + ' above it in ' + MONTHS[m0] + '.');
         var info = !subsIn.length ? { t: mainV > 0 ? fN(v / mainV * 100, 1) + '% of main' : '', c: 'muted' } : free < -0.005 ? { t: 'Subs over by ' + fmx(-free, cur), c: 'neg' } : { t: 'Subs ' + fmx(sSum, cur) + ' · free ' + fmx(free, cur), c: Math.abs(free) < 0.005 ? '' : 'pos' };
         var addOpts = subsAll.filter(function (s) { return !findRow(s); }).map(function (s) { return subName(s); });
-        var sv0 = subVis(subsFor([c].concat(Object.keys(subOf).filter(function (k) { return subOf[k] === c; }))), v);
+        var sv0 = subVis(subsFor([c].concat(Object.keys(subOf).filter(function (k) { return subOf[k] === c; }))), v, pctW(v, mainV), c);
         return { hasSubV: sv0.hasSubV, subTxt: sv0.subTxt, subTip: sv0.subTip, subBar: sv0.subBar, name: c, cur: cur, v: ib.v, ch: ib.ch, bl: ib.bl, al: c + ' budget for ' + MONTHS[m0],
           bar: 'width:' + pctW(v, mainV).toFixed(1) + '%', barCls: 'bpfill' + (unal < -0.005 ? ' over' : ''), info: info.t, infoCls: 'bpinfo ' + info.c, year: 'Year ' + fmx(yearTot(x), cur),
           hasSubs: subsAll.length > 0, nSub: subsIn.length ? String(subsIn.length) : '', open: open, tgCls: 'bptg' + (open ? ' on' : ''), tgLbl: (open ? 'Hide' : 'Show') + ' sub-categories of ' + c,
           toggle: function () { var o = Object.assign({}, self.state.bpOpen || {}); o[c] = !o[c]; bpSet({ bpOpen: o }); },
           rm: rmRow(c, c), rmLbl: 'Remove ' + c,
-          subs: subsIn.map(function (s) { var y = findRow(s), sv = vIDR(y, m0), sb = inBox(y, s, m0), sc = mainCur, sv1 = subVis(subsFor([subName(s)]), sv); return { hasSubV: sv1.hasSubV, subTxt: sv1.subTxt, subTip: sv1.subTip, subBar: sv1.subBar, name: subName(s), cur: sc, v: sb.v, ch: sb.ch, bl: sb.bl, al: subName(s) + ' budget for ' + MONTHS[m0],
+          subs: subsIn.map(function (s) { var y = findRow(s), sv = vIDR(y, m0), sb = inBox(y, s, m0), sc = mainCur, sv1 = subVis(subsFor([subName(s)]), sv, pctW(sv, v), subName(s)); return { hasSubV: sv1.hasSubV, subTxt: sv1.subTxt, subTip: sv1.subTip, subBar: sv1.subBar, name: subName(s), cur: sc, v: sb.v, ch: sb.ch, bl: sb.bl, al: subName(s) + ' budget for ' + MONTHS[m0],
             bar: 'width:' + pctW(sv, v).toFixed(1) + '%', barCls: 'bpfill sub' + (free < -0.005 ? ' over' : ''), info: v > 0 ? fN(sv / v * 100, 1) + '% of ' + c : '', infoCls: 'bpinfo muted', year: 'Year ' + fmx(yearTot(y), sc), rm: rmRow(s, subName(s)), rmLbl: 'Remove ' + subName(s) }; }),
           canAddSub: addOpts.length > 0, addSubOpts: ['Add sub-category…'].concat(addOpts), addSub: guard(function (e) { var nm = e.target.value; if (addOpts.indexOf(nm) < 0) return; putCell(' - ' + nm, m0, '0'); var o = Object.assign({}, self.state.bpOpen || {}); o[c] = true; bpSet({ bpOpen: o }); note(nm + ' added under ' + c + '.'); }) };
       });
       var catOpts = budOrder.filter(function (s) { return s !== MAIN && !isSub(s) && !findRow(s); });
-      var bpCard = { wrap: 'flex: 2 1 620px; min-width: 0', tcCls: 'tcard bpc', hasTitle: true, title: 'Budget', hasSub: true, sub: 'Set All (Main) for each month, then split it into categories and, if you like, sub-categories.', head: [], rows: [],
+      var bpCard = { wrap: 'flex: 3 1 600px; min-width: 0', tcCls: 'tcard bpc', hasTitle: true, title: 'Budget', hasSub: true, sub: 'Set All (Main) for each month, then split it into categories and, if you like, sub-categories.', head: [], rows: [],
         isBp: true, bpSels: [Object.assign(sel('Account group', PGRP, 'bpGrp', { __drop: true }), { notYear: true, isYear: false }), selYear('Year', 'bpYear')], bpGrps: PGRP.map(function (g, k) { return { label: g, cls: k === BP.g ? 'segb on' : 'segb', pressed: k === BP.g ? 'true' : 'false', click: function () { bpSet({ bpGrp: k }); } }; }),
         bpYear: String(BP.y), bpYears: yList.map(String), bpYearCh: function (e) { bpSet({ bpYear: +e.target.value }); },
         bpYPrev: function () { bpSet({ bpYear: BP.y - 1 }); }, bpYNext: function () { bpSet({ bpYear: BP.y + 1 }); },
@@ -3161,8 +3171,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           calc: function (r) { fillInc(r); if (!hasPct(r)) { r[8] = null; r[9] = null; if (r[6] == null) r[6] = 0; return; } if (r[9] !== 'Total income') r[9] = 'Bank'; if (PI) r[6] = pctAmt(r, PI); },
           sums: function (vis, sm) { function T(ty) { return inIC(sumBy(vis, function (r) { return enabled(r) && r[2] === ty ? toIDR(+r[6] || 0, r[5]) : 0; })); } return [sm('Shared · ' + IC, T('Shared')), sm('Allocated · ' + IC, -T('Allocated')), sm('Extra · ' + IC, T('Extra'))]; } },
         BudSub: { key: 'annual', t: ['Budget', 'Planning'], len: 4, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Subscription projection', exp: function () { repGo('BudSub'); },
-          card: { wrap: 'flex: 1 1 380px; min-width: 0', hasTitle: true, title: 'Subscription projection', hasSub: true, sub: 'Yearly subscriptions and what they cost per year and per month.' },
-          cols: [['Name', 0], ['Category', 1, 'scat'], ['($)', 2, 'cur'], ['Amount per year', 3, 'n'], ['Per year · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])); }, 'n', 1], ['Per month · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])) / 12; }, 'n', 1]], extra: [],
+          card: { wrap: 'flex: 2 1 420px; min-width: 0', hasTitle: true, title: 'Subscription projection', hasSub: true, sub: 'Yearly subscriptions and what they cost per year and per month.' },
+          // narrow column layout (Gunkhaz, 3 Dec 2026): amount shown with its currency; ($) and the plain amount stay in the pop-up
+          cols: [['Name', 0], ['Category', 1, 'scat'], ['($)', 2, 'cur', 0, 'fx'], ['Amount per year', 3, 'n', 0, 'fx'], ['Per year', function (r) { return f2(+r[3] || 0) + ' ' + (r[2] || MAINC); }, 'ntx', 1], ['Year · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])); }, 'n', 1], ['Month · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])) / 12; }, 'n', 1]], extra: [],
           req: [0, 1, 2, 3],
           spec: { def: false, tip: 'Paid subscriptions only', chip: 'Amount per year ≠ 0', test: function (r) { return Math.abs(+r[3] || 0) >= 0.005; } },
           lists: function (ty) { if (ty === 'scat') return ['All'].concat(budCats); return null; },

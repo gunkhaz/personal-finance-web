@@ -3050,7 +3050,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         dsAccs: !DV || DV.over ? [] : DV.accs.map(function (o) {
           function L(k, v, lc) { var a = amt(v, DV.C); return { k: k, v: a.t, c: 'dsv ' + a.c, lc: lc || '' }; }
           var lines = [L('Allocated', o.H)].concat(o.parts.length > 1 || (o.parts[0] && o.parts[0].k !== 'Allocated') ? o.parts.map(function (p) { return L(p.k, -p.v, 'dssub'); }) : [])
-            .concat([L('Shared', o.F + o.G), L('Extra', o.Cx)]).concat([['Transfer in', o.D], ['Transfer out', o.E]].filter(function (l) { return Math.abs(l[1]) >= 0.005; }).map(function (l) { return L(l[0], l[1]); }));
+            .concat([L('Shared', o.F + o.G)]).concat(Math.abs(o.F) >= 0.005 ? [L('Received', o.F, 'dssub'), L('Own share', o.G, 'dssub')] : []).concat([L('Extra', o.Cx)]).concat([['Transfer in', o.D], ['Transfer out', o.E]].filter(function (l) { return Math.abs(l[1]) >= 0.005; }).map(function (l) { return L(l[0], l[1]); }));
           var I = amt(o.I, DV.C);
           return { name: o.a, desc: o.desc, cls: 'dsacc' + (o.un ? ' un' : ''), send: I.t, sendCls: 'dssend ' + I.c, lines: lines };
         }),

@@ -3070,7 +3070,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       function ofInc(r) { return !!PI && owner(r) === PI; }
       function fillInc(r) { if (PI) { r[0] = PI[1]; r[1] = PI[2]; while (r.length < 10) r.push(null); r[10] = PI[6] || null; } }
       // percents may not add up past 100% (Gunkhaz, 3 Dec 2026): income banks of the income; modifiers of each bank (Total-income percents count as their share of that bank)
-      function pNum(x) { if (x == null || String(x).trim() === '') return 0; var n = +numIn0(String(x)).raw; return isFinite(n) ? n / 100 : 0; }
+      function pNum(x) { if (x == null || String(x).trim() === '') return 0; var n = +x; return isFinite(n) ? n / 100 : 0; } // pop-up values are plain numbers (2.5), not 2,5
+      // in the pop-up, a row with a percent shows its worked-out Amount at once (Gunkhaz, 3 Dec 2026)
+      function pctDraft(v, ty) { var p = pNum(v[8]); if (!PI || !(p > 0) || (ty || v[2]) === 'Transfer') return; var r = []; r[2] = ty || v[2]; r[3] = v[3]; r[5] = v[5] || IC; r[8] = p; r[9] = v[9] || 'Bank'; v[6] = numDone(String(pctAmt(r, PI))); }
       function pTxt(f) { return fN(f * 100, 2) + '%'; }
       function editedOut(rows, isEd) { var skip = {}; if (isEd) rows.forEach(function (R) { skip[R.i] = 1; }); return skip; }
       function chkBank(rows, isEd) { var skip = editedOut(rows, isEd), t = 0;
@@ -3095,7 +3097,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         // income banks: the Income rows of the picked income, one row per bank of its account group; Amount or % of the income
         BudBank: { rowOk: function (r) { return r[2] === 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Income banks', exp: function () { self.setState({ report: 'Bud:BudBank' }); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Income & disbursement', hasSub: true, sub: 'Pick an income: see what to send to each bank, and set which banks get it.' },
-          cols: [['Bank', 3, 'ibank'], ['Description', 4], ['($)', 5, 'cur'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkBank,
+          cols: [['Bank', 3, 'ibank'], ['Description', 4], ['($)', 5, 'cur'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkBank, onDraft: function (v) { pctDraft(v, 'Income'); },
           req: [3, 5, 7],
           spec: { def: false, tip: 'Enabled rows only', chip: 'Enabled = Yes', test: enabled },
           lists: function (ty, col, rv) { if (ty === 'ibank') { var g = selInc ? selInc.g : PGRP[0], used = {}; (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && ofInc(r) && r[3]) used[r[3]] = 1; }); return grpBanks(g).filter(function (a) { return !used[a] || a === rv[3]; }); } return null; },
@@ -3105,7 +3107,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         // the rest of the modifiers for the picked income: Shared (worked out first), Allocated, Transfer and Extra
         BudMod: { rowOk: function (r) { return r[2] !== 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Modifiers', exp: function () { self.setState({ report: 'Bud:BudMod' }); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: PI ? 'Modifiers · ' + (PI[0] || 'Income') : 'Modifiers', hasSub: true, sub: 'Shared, Allocated, Transfer and Extra for the picked income. Shared is worked out first. Percent works on all but Transfer.' },
-          cols: [['Type', 2, 'mty'], ['Account', 3, 'macc'], ['Description', 4], ['($)', 5, 'cur'], ['Percent of', 9, 'pbase'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkMod,
+          cols: [['Type', 2, 'mty'], ['Account', 3, 'macc'], ['Description', 4], ['($)', 5, 'cur'], ['Percent of', 9, 'pbase'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkMod, onDraft: function (v) { pctDraft(v); },
           req: [2, 3, 5, 7],
           spec: { def: false, tip: 'Enabled rows only', chip: 'Enabled = Yes', test: enabled },
           lists: function (ty, col, rv) { if (ty === 'pbase') return ['Bank', 'Total income']; if (ty === 'mty') return EARNMOD.filter(function (x) { return x !== 'Income'; }); if (ty === 'macc') { var b = grpBanks(selInc ? selInc.g : PGRP[0]); if (rv[2] !== 'Transfer') return b; var o = []; b.forEach(function (x) { b.forEach(function (y) { if (x !== y) o.push(x + '  --> ' + y); }); }); return o; } return null; },
@@ -3541,7 +3543,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         return null;
       }
       var inCols = allCols.filter(function (c) { return c[3] !== 1 && typeof c[1] === 'number'; });
-      function toDraft(row) { var v = {}; inCols.forEach(function (c) { var x = row ? row[c[1]] : null; if (c[2] === 'ast' && !x && row) x = 'Owned'; if (c[2] === 'yn') x = !row || x ? 'Yes' : 'No'; v[c[1]] = x == null ? '' : c[2] === 'n' && x !== '' && isNum(+x) ? numDone(String(Math.round(+x * 1e8) / 1e8)) : c[2] === 'p' && isNum(+x) ? String(Math.round(x * 1000000) / 10000) : c[2] === 'm' ? String(x).slice(0, 7) : String(x); if (c[2] === 'm' && row && (x == null || x === '')) v[c[1]] = 'NB'; }); return v; }
+      function toDraft(row) { var v = {}; inCols.forEach(function (c) { var x = row ? row[c[1]] : null; if (c[2] === 'ast' && !x && row) x = 'Owned'; if (c[2] === 'yn') x = !row || x ? 'Yes' : 'No'; v[c[1]] = x == null ? '' : c[2] === 'n' && x !== '' && isNum(+x) ? numDone(String(Math.round(+x * 1e8) / 1e8)) : c[2] === 'p' && isNum(+x) ? String(Math.round(x * 1000000) / 10000) : c[2] === 'm' ? String(x).slice(0, 7) : String(x); if (c[2] === 'm' && row && (x == null || x === '')) v[c[1]] = 'NB'; }); if (cfg.onDraft) cfg.onDraft(v); return v; }
       var adjFix = {};
       function fromDraft(base, v) {
         var row = base ? base.slice() : []; for (var k = row.length; k < cfg.len; k++) row.push(null);
@@ -3644,7 +3646,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           P.rows.forEach(function (R, j) {
             var eff = Object.assign({}, R.v); if (isEd) Object.keys(P.all).forEach(function (k) { if (P.all[k] !== '' && P.all[k] != null) eff[k] = P.all[k]; });
             var miss = badF(eff);
-            gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { return cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; if (name === 'Log' && (c[1] === 2 || c[1] === 3)) { p.rows[j].v[4] = ''; if (c[1] === 2) { p.rows[j].v[3] = ''; p.rows[j].v[5] = ''; p.rows[j].v[6] = ''; } } if (name === 'Log' && c[1] === 5) p.rows[j].v[6] = ''; var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0); })
+            gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { return cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; if (name === 'Log' && (c[1] === 2 || c[1] === 3)) { p.rows[j].v[4] = ''; if (c[1] === 2) { p.rows[j].v[3] = ''; p.rows[j].v[5] = ''; p.rows[j].v[6] = ''; } } if (name === 'Log' && c[1] === 5) p.rows[j].v[6] = ''; if (cfg.onDraft) cfg.onDraft(p.rows[j].v); var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0); })
               .concat(isEd ? [] : [{ isSel: false, isInp: false, isDel: P.rows.length > 1, cls: 'dbxc', al: 'Remove this line', del: function () { setPop(function (p) { p.rows.splice(j, 1); return p; }); } }]) });
           });
           DB.dbGRows = gRows;

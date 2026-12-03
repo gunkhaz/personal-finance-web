@@ -1628,7 +1628,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
     function isNum(v) { return typeof v === 'number' && !isNaN(v); }
     var NFMT = gset('Number format', '1.234.567,89'), NDOT = NFMT.charAt(1) === '.';
-    function fN(v, dec, minDec) { if (!isNum(v)) return v == null ? '' : String(v); var t = v.toLocaleString('en-US', { minimumFractionDigits: minDec == null ? dec : minDec, maximumFractionDigits: dec }); return NDOT ? t.replace(/[,.]/g, function (c) { return c === ',' ? '.' : ','; }) : t; }
+    function fN(v, dec, minDec) { if (!isNum(v)) return v == null ? '' : String(v); if (Math.abs(v) < 0.5 * Math.pow(10, -dec)) v = 0; /* no "-0" */ var t = v.toLocaleString('en-US', { minimumFractionDigits: minDec == null ? dec : minDec, maximumFractionDigits: dec }); return NDOT ? t.replace(/[,.]/g, function (c) { return c === ',' ? '.' : ','; }) : t; }
     function f2(v) { return fN(v, 2); }
     function f0(v) { return fN(v, 0); }
     function pct(v) { return isNum(v) ? fN(v * 100, 2) + '%' : (v == null ? '' : String(v)); }
@@ -1668,7 +1668,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     function ro(v, cls) { return { ro: true, v: v == null ? '' : String(v), cls: cls || '', hasBadge: false, badge: '', after: '' }; }
     function cs(v, options, ch, al) { return { sel: true, v: v == null ? '' : String(v), options: options, ch: ch, al: al || '', cls: '' }; }
     function numIn0(str) {
-      var T = NDOT ? '.' : ',', Dc = NDOT ? ',' : '.', neg = /^\s*-/.test(str);
+      var T = NDOT ? '.' : ',', Dc = NDOT ? ',' : '.', neg = /-/.test(String(str == null ? '' : str)); /* a minus anywhere makes it negative (typed before or after the digits) */
       var t = String(str == null ? '' : str).split(T).join('').replace(new RegExp('[^0-9' + (Dc === '.' ? '\\.' : Dc) + ']', 'g'), '');
       var parts = t.split(Dc), ip = parts[0].replace(/^0+(?=\d)/, ''), dp = parts.length > 1 ? parts.slice(1).join('').slice(0, 8) : null;
       return { disp: (neg ? '-' : '') + ip.replace(/\B(?=(\d{3})+(?!\d))/g, T) + (dp != null ? Dc + dp : ''), raw: ip === '' && dp == null ? '' : (neg ? '-' : '') + (ip || '0') + (dp ? '.' + dp : '') };
@@ -1677,7 +1677,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     // so a comma or a shorter decimal can be typed, and numDone pads it to 2 decimals when the field is left (onBlur): 1234.6 -> "1234.60".
     function numLive(raw) { if (raw == null || raw === '') return ''; var s = String(raw); if (NDOT) s = s.replace('.', ','); return numIn0(s).disp; }
     // raw value of typed text that keeps a trailing decimal sign ("1.234," -> "1234.") so the comma stays on screen while typing
-    function numTyped(str) { var r = numIn0(str).raw, Dc = NDOT ? ',' : '.'; if (r === '' && /^\s*-/.test(String(str))) return '-'; if (r !== '' && r.indexOf('.') < 0 && String(str).trim().slice(-1) === Dc) r += '.'; return r; }
+    function numTyped(str) { var r = numIn0(str).raw, Dc = NDOT ? ',' : '.'; if (r === '' && /-/.test(String(str))) return '-'; if (r !== '' && r.indexOf('.') < 0 && String(str).trim().slice(-1) === Dc) r += '.'; return r; }
     function numDone(raw, dec) { if (raw == null || raw === '' || !isFinite(+raw)) return raw == null ? '' : String(raw); var s = String(raw).replace(/\.$/, ''), d = s.indexOf('.') < 0 ? 0 : s.length - s.indexOf('.') - 1, k = dec == null ? 2 : dec; return d >= k ? s : (d === 0 ? s + '.' : s) + '0000000000'.slice(0, k - d); }
     function numShow(v) { if (v == null || v === '') return ''; var n = +v; return isFinite(n) ? fN(n, 8, 0) : String(v); }
     // Number cells type Excel-style (Gunkhaz, 1 Dec 2026): the text being typed is kept in self._numBuf so a comma or a shorter decimal
@@ -1686,8 +1686,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     if (!self._numBuf) self._numBuf = { k: null, b: '' };
     function numShowP(v, minDec) { if (v == null || v === '') return ''; var n = +v; if (!isFinite(n)) return String(v); return fN(n, 8, minDec != null ? minDec : (n % 1 !== 0 ? 2 : 0)); }
     function ci(v, it, ch, al, cls, minDec) {
-      if (it === 'number') { var k = al || '', b = self._numBuf.k === k ? self._numBuf.b : null, blank = v == null || v === '' || (isFinite(+v) && +v === 0);
-        var live = b != null && (b === '' || b === '-' ? blank : (isFinite(+b) && isFinite(+v) && +b === +v));
+      if (it === 'number') { var k = al || '', b = self._numBuf.k === k ? self._numBuf.b : null;
+        /* a cleared box or a lone minus stays on screen while typing, even when the page falls back to the old value (Balance reference) */
+        var live = b != null && (b === '' || b === '-' ? true : (isFinite(+b) && isFinite(+v) && +b === +v));
         return { inp: true, v: live ? numLive(b) : numShowP(v, minDec), it: 'text', ch: function (e) { var r = numTyped(e.target.value); self._numBuf = { k: k, b: r }; return ch({ target: { value: r } }); },
           bl: function () { if (self._numBuf.k === k) { self._numBuf = { k: null, b: '' }; self.setState({ numBlur: Date.now() }); } }, al: al || '', cls: ((cls || '') + ' numin').trim() }; }
       return { inp: true, v: v == null ? '' : String(v), it: it || 'text', ch: ch, bl: null, al: al || '', cls: cls || '' }; }
@@ -3371,7 +3372,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       var DEF = { page: 0, sort: cfg.sort || [{ c: 0, asc: false }], filters: [], q: '', extra: false, spec: !!(sp && sp.def), sel: [], anchor: null, pop: null };
       function getL() { return Object.assign({}, DEF, (self.state.led || {})[name]); }
       function setL(p) { var all = Object.assign({}, self.state.led); all[name] = Object.assign(getL(), typeof p === 'function' ? p(getL()) : p); self.setState({ led: all }); }
-      function setPop(fn) { setL(function (l) { return { pop: fn(JSON.parse(JSON.stringify(l.pop))) }; }); }
+      function setPop(fn) { setL(function (l) { if (!l.pop) return {}; /* a late blur after the pop-up closed */ return { pop: fn(JSON.parse(JSON.stringify(l.pop))) }; }); }
       var ls = getL();
       // a column marked 'fx' sits in its own place but shows only with the Formula button, like Excel's hidden formula columns
       var allCols = cfg.cols.concat(cfg.extra), cols = allCols.filter(function (c, i) { return i >= cfg.cols.length ? ls.extra : (c[4] !== 'fx' || ls.extra); });
@@ -4611,7 +4612,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         if (o && v !== '' && o.indexOf(String(v)) < 0) o = [String(v)].concat(o);
         evals[c[1]] = v;
         return { label: c[0] + (c[2] === 'p' ? ' (%)' : ''), isSel: !!o, isInp: !o, options: o || [], itype: c[2] === 'd' ? 'date' : 'text', value: (c[2] === 'n' || c[2] === 'i' || c[2] === 'p') ? numShow(v) : String(v), ph: '',
-          change: function (e) { var nv = Object.assign({}, self.state.ed.v); nv[c[1]] = (c[2] === 'n' || c[2] === 'i' || c[2] === 'p') ? numIn0(e.target.value).raw : e.target.value; self.setState({ ed: Object.assign({}, self.state.ed, { v: nv, tip: '' }) }); } };
+          change: function (e) { var nv = Object.assign({}, self.state.ed.v); nv[c[1]] = (c[2] === 'n' || c[2] === 'i' || c[2] === 'p') ? numTyped(e.target.value) : e.target.value; self.setState({ ed: Object.assign({}, self.state.ed, { v: nv, tip: '' }) }); } };
       });
       var editing = E.idx != null;
       Object.assign(out, { hasEd: true, edTitle: ecfg.t.join(' '), edHead: (editing ? 'Edit row · ' : 'Add row · ') + ecfg.t.join(' '), edSave: editing ? 'Save changes' : 'Add row', closeEd: set({ ed: null }), edBg: function (e) { if (e && e.target === e.currentTarget) self.setState({ ed: null }); }, hasEdTip: !!E.tip, edTip: E.tip,

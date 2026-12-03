@@ -2850,6 +2850,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
     // so the online build saves it to Firestore with everything else.
     var BUDRUN = null;
     if (st.sheet === 'Plan') {
+      // an export keeps the page where it was: remember the scroll, put it back when the report closes (Gunkhaz, 3 Dec 2026)
+      function repGo(k) { try { window.__budY = window.scrollY; } catch (e) { } self.setState({ report: 'Bud:' + k }); }
+      if (!st.report && window.__budY != null) { var y0 = window.__budY; window.__budY = null; var back = function () { try { window.scrollTo(0, y0); } catch (e) { } }; requestAnimationFrame(function () { back(); setTimeout(back, 60); }); }
       var PGRP = ['Personal', 'Business'], YNOW = new Date().getFullYear(), MNOW = new Date().getMonth();
       function mc(idr) { return conv(idr, MAINC); }
       function enabled(r) { return r[7] === true || r[7] === 'Yes'; }
@@ -2963,7 +2966,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           var next = snap.map(function (r) { if (ids.indexOf(r) < 0) return r; var c = r.slice(), mcur = Array.isArray(r[16]) ? r[16].slice() : null; later.forEach(function (k) { c[4 + k] = r[4 + m0]; if (mcur) mcur[k] = mcur[m0]; }); if (mcur) c[16] = mcur; return c; });
           patchD('budget', next); pendDel({ t: MONTHS[m0] + ' copied to ' + MS[later[0]] + '–Dec.', b: 'Undo', undo: function () { patchD('budget', snap); }, run: function () {} });
         }),
-        hasHx: true, hxLbl: 'Export the budget', hx: function () { self.setState({ report: 'Bud:plan' }); },
+        hasHx: true, hxLbl: 'Export the budget', hx: function () { repGo('plan'); },
         bpHasWarn: bpWarn.length > 0, bpWarns: bpWarn };
       // export rows for the planner: every row of the group and year, in hierarchy order, all twelve months
       function bpRep() {
@@ -3051,10 +3054,10 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           var I = amt(o.I, DV.C);
           return { name: o.a, desc: o.desc, cls: 'dsacc' + (o.un ? ' un' : ''), send: I.t, sendCls: 'dssend ' + I.c, lines: lines };
         }),
-        dsHasTot: false, dsHasExp: !!DV, dsExp: function () { self.setState({ report: 'Bud:dsv' }); }, dsTot: DV ? amt(sumBy(DV.accs, function (o) { return o.I; }), DV.C).t + ' ' + DV.C : '',
+        dsHasTot: false, dsHasExp: !!DV, dsExp: function () { repGo('dsv'); }, dsTot: DV ? amt(sumBy(DV.accs, function (o) { return o.I; }), DV.C).t + ' ' + DV.C : '',
         dsHasMods: !!DV && DV.mods.length > 0, dsMods: !DV ? [] : DV.mods.map(function (x) { var a = amt(x.ty === 'Extra' || x.ty === 'Shared' || x.ty === 'Transfer' ? x.v : -x.v, DV.C); return { k: x.k, ty: x.ty, v: a.t, c: 'dsv ' + a.c }; }),
         dsHasErr: !!DV && DV.errs.length > 0, dsErrs: DV ? DV.errs : [], dsNoRows: !!DV && DV.n === 0,
-        hasHx: true, hxLbl: 'Export the disbursement', hx: function () { self.setState({ report: 'Bud:dsv' }); } };
+        hasHx: true, hxLbl: 'Export the disbursement', hx: function () { repGo('dsv'); } };
       var Z8 = [0, 0, 0, 0, 0, 0, 0, 0];
       dsCard.repHead = [H('Bank'), H('Description'), H('Income', 'n'), H('Allocated', 'n'), H('Shared', 'n'), H('Extra', 'n'), H('Transfer in', 'n'), H('Transfer out', 'n'), H('Send', 'n')];
       dsCard.repRows = function () { if (!DV || DV.over) return DV ? [{ cls: '', cells: [ro('Over budget: ' + DV.errs[0], 'neg')].concat(Z8.map(function () { return ro(''); })) }] : [];
@@ -3087,7 +3090,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         var bad = Object.keys(P).filter(function (a) { return P[a] > 1.00005; })[0];
         return bad ? 'Percents on ' + bad + ' add up to ' + (isFinite(P[bad]) ? pTxt(P[bad]) : 'more than its income') + '. Keep each bank at 100% or less.' : ''; }
       var BCFG = {
-        BudReg: { key: 'incomes', t: ['Budget', 'Planning'], len: 6, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Regular income', exp: function () { self.setState({ report: 'Bud:BudReg' }); },
+        BudReg: { key: 'incomes', t: ['Budget', 'Planning'], len: 6, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Regular income', exp: function () { repGo('BudReg'); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Regular income', hasSub: true, sub: 'Income you get regularly, such as salary, side jobs or commission. Pick one in Disbursement value.' },
           cols: [['Name', 0], ['Group', 1, 'grp'], ['Income type', 2, 'inc'], ['($)', 3, 'cur'], ['Amount', 4, 'n']], extra: [],
           req: [0, 1, 2, 3, 4],
@@ -3095,7 +3098,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           addDef: function (v) { v[0] = ''; v[1] = PGRP[0]; v[2] = incList[0] || ''; v[3] = MAINC; },
           sums: function (vis, sm) { return [sm('Total · ' + MAINC, mc(sumBy(vis, function (r) { return toIDR(+r[4] || 0, r[3]); })))]; } },
         // income banks: the Income rows of the picked income, one row per bank of its account group; Amount or % of the income
-        BudBank: { rowOk: function (r) { return r[2] === 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Income banks', exp: function () { self.setState({ report: 'Bud:BudBank' }); },
+        BudBank: { rowOk: function (r) { return r[2] === 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Income banks', exp: function () { repGo('BudBank'); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Income & disbursement', hasSub: true, sub: 'Pick an income: see what to send to each bank, and set which banks get it.' },
           cols: [['Bank', 3, 'ibank'], ['Description', 4], ['($)', 5, 'cur'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkBank, onDraft: function (v) { pctDraft(v, 'Income'); },
           req: [3, 5, 7],
@@ -3105,7 +3108,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           calc: function (r) { fillInc(r); r[2] = 'Income'; if (+r[8] > 0 && PI) r[6] = pctAmt(r, PI); else if (r[6] == null) r[6] = 0; },
           sums: function (vis, sm) { var t = sumBy(vis, function (r) { return enabled(r) ? toIDR(+r[6] || 0, r[5]) : 0; }); return [sm('Allocated · ' + IC, inIC(t)), sm('Unallocated · ' + IC, PI ? (+PI[4] || 0) * pairRate(PI[3] || MAINC, IC) - inIC(t) : 0)]; } },
         // the rest of the modifiers for the picked income: Shared (worked out first), Allocated, Transfer and Extra
-        BudMod: { rowOk: function (r) { return r[2] !== 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Modifiers', exp: function () { self.setState({ report: 'Bud:BudMod' }); },
+        BudMod: { rowOk: function (r) { return r[2] !== 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Modifiers', exp: function () { repGo('BudMod'); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: PI ? 'Modifiers · ' + (PI[0] || 'Income') : 'Modifiers', hasSub: true, sub: 'Shared, Allocated, Transfer and Extra for the picked income. Shared is worked out first. Percent works on all but Transfer.' },
           cols: [['Type', 2, 'mty'], ['Account', 3, 'macc'], ['Description', 4], ['($)', 5, 'cur'], ['Percent of', 9, 'pbase'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkMod, onDraft: function (v) { pctDraft(v); },
           req: [2, 3, 5, 7],
@@ -3114,7 +3117,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           addDef: function (v) { v[2] = 'Allocated'; v[5] = IC; v[7] = 'Yes'; },
           calc: function (r) { fillInc(r); if (!hasPct(r)) { r[8] = null; r[9] = null; if (r[6] == null) r[6] = 0; return; } if (r[9] !== 'Total income') r[9] = 'Bank'; if (PI) r[6] = pctAmt(r, PI); },
           sums: function (vis, sm) { function T(ty) { return inIC(sumBy(vis, function (r) { return enabled(r) && r[2] === ty ? toIDR(+r[6] || 0, r[5]) : 0; })); } return [sm('Shared · ' + IC, T('Shared')), sm('Allocated · ' + IC, -T('Allocated')), sm('Extra · ' + IC, T('Extra'))]; } },
-        BudSub: { key: 'annual', t: ['Budget', 'Planning'], len: 4, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Subscription projection', exp: function () { self.setState({ report: 'Bud:BudSub' }); },
+        BudSub: { key: 'annual', t: ['Budget', 'Planning'], len: 4, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Subscription projection', exp: function () { repGo('BudSub'); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Subscription projection', hasSub: true, sub: 'Yearly subscriptions and what they cost per year and per month.' },
           cols: [['Name', 0], ['Category', 1, 'scat'], ['($)', 2, 'cur'], ['Amount per year', 3, 'n'], ['Per year · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])); }, 'n', 1], ['Per month · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])) / 12; }, 'n', 1]], extra: [],
           req: [0, 1, 2, 3],

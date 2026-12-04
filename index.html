@@ -680,6 +680,26 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .dtbg{z-index:1100}.dtpop{z-index:1101}
 .ecpop.dtpop.dk{background:#1C262B;border-color:#2E3B42;color:#E6ECE9}.dtpop.dk .calf2{border-top-color:#2E3B42}.dtpop.dk .calb{border-color:#2E3B42;color:#A9D69A}.dtpop.dk .cd:hover,.dtpop.dk .calb:hover{background:rgba(255,255,255,.08)}.dtpop.dk .cd.we{color:#F08A7A}.dtpop.dk .cd.on{background:#A9D69A;color:#10201C}.dtpop.dk .cd.tdy{box-shadow:inset 0 0 0 1.5px #A9D69A}.dtpop.dk .calyr{color:inherit}
 @media (max-width:640px){.ecpop.dtpop{left:16px!important;right:16px;top:auto!important;bottom:16px;width:auto}}
+/* Visible screen height (design thread, 4 Dec 2026). On phones, 100vh counts the browser's address bar even
+   while it is showing (Firefox and Chrome), so pop-ups sized with it ran off the bottom and hid their buttons.
+   Browsers that know dvh (the height actually visible now) use it instead; older ones keep the vh rules. */
+@supports (height:100dvh){
+  .app{min-height:100dvh}
+  .modal.wide{max-height:calc(100dvh - 32px)}
+  .modal:has(.rhero){max-height:calc(100dvh - 48px)}
+  .card.wide,.tcard.wide{max-height:calc(100dvh - 48px)}
+  .calpop{max-height:calc(100dvh - 100px)}
+  .edbatch{max-height:calc(100dvh - 40px)}
+  .eddrawer{height:100dvh}
+  .dbmodal{max-height:calc(100dvh - 48px)}
+  .dbmodal.wide{max-height:calc(100dvh - 32px)}
+  @media (max-width:640px){.dbmodal.wide{max-height:calc(100dvh - 16px)}}
+}
+/* Phone: the report window's Save as PDF / Close row is one neat row of two equal buttons */
+@media (max-width:640px){
+  .modal:has(.rhero) .mbtns{flex-wrap:nowrap;gap:10px;padding:10px 16px 14px!important}
+  .modal:has(.rhero) .mbtns>button{flex:1 1 0;min-width:0;min-height:44px;margin:0;justify-content:center;text-align:center;white-space:nowrap}
+}
 /* Database pages (Transaction, Credit, Receivable, Trading, Investing): button tool bar, selection, pop-ups. 30 Nov 2026. */
 .xhdr.bar .xb.tb{display:inline-flex;align-items:center;gap:6px}
 .xhdr.bar .xb.tb::before{content:"";width:15px;height:15px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}

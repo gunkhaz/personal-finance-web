@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-D0uFbH7Ip5ySITvZA7dKwiAk5XwiPakRYAnEYaCSgoE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
+<style id="pfFrameGuard">html{display:none!important}</style>
+<script>if (window.self === window.top) { var g = document.getElementById('pfFrameGuard'); if (g) g.parentNode.removeChild(g); } else { try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <title>Gunkhaz Finance</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -9,8 +12,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F4550">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 /* App font (Design worker, v1.30): Plus Jakarta Sans, SIL Open Font License 1.1, Latin set, embedded so the app,
    the report window and the PDF all use the same font on every device. */
@@ -1522,11 +1523,13 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   // The Sheet link and access code stay in this browser only (mockup); in the real app the server keeps them.
   mktLoad() {
     var m = { mode: 'Live', link: '', code: '', status: '', updated: '', px: {}, sym: {} };
+    // Security (4 Dec 2026): online, the link and access code live only in your Firestore data, never in the browser.
+    if (window.__PF_WEB) { try { window.localStorage.removeItem('pfMkt'); } catch (e) {} return m; }
     try { var j = JSON.parse(window.localStorage.getItem('pfMkt') || 'null'); if (j && typeof j === 'object') { ['mode', 'link', 'code', 'updated'].forEach(function (k) { if (typeof j[k] === 'string') m[k] = j[k]; }); if (j.px && typeof j.px === 'object') m.px = j.px; if (j.sym && typeof j.sym === 'object') m.sym = j.sym; } } catch (e) {}
     m.mode = 'Live';
     return m;
   }
-  mktSave(m) { try { window.localStorage.setItem('pfMkt', JSON.stringify({ mode: m.mode, link: m.link, code: m.code, updated: m.updated, px: m.px, sym: m.sym })); } catch (e) {} }
+  mktSave(m) { if (window.__PF_WEB) return; try { window.localStorage.setItem('pfMkt', JSON.stringify({ mode: m.mode, link: m.link, code: m.code, updated: m.updated, px: m.px, sym: m.sym })); } catch (e) {} }
   // Which symbol and which feed each holding uses. Market Index codes are exchange MIC codes (Data_MarketIndex).
   mktSym(inst, name, midx) {
     var G = { XIDX: 'IDX', XNAS: 'NASDAQ', XNYS: 'NYSE', ARCX: 'NYSEARCA', XCBO: 'BATS', PINX: 'OTCMKTS', XASX: 'ASX', XTSE: 'TSE', XTSX: 'CVE', NEOE: 'NEO', XLON: 'LON', XETR: 'ETR', XPAR: 'EPA', XAMS: 'AMS', XBRU: 'EBR', XLIS: 'ELI', XMIL: 'BIT', XMAD: 'BME', XSWX: 'SWX', XVIE: 'VIE', XSTO: 'STO', XCSE: 'CPH', XHEL: 'HEL', XOSL: 'OSL', XICE: 'ICE', XWAR: 'WSE', XHKG: 'HKG', XJPX: 'TYO', XKRX: 'KRX', XTAI: 'TPE', XSHG: 'SHA', XSHE: 'SHE', XSES: 'SGX', XBKK: 'BKK', XPHS: 'PSE', XNSE: 'NSE', XBOM: 'BOM', BVMF: 'BVMF', XMEX: 'BMV', XJSE: 'JSE', XTAE: 'TLV', XSAU: 'TADAWUL', XBUE: 'BCBA', XNZE: 'NZE', XATH: 'ATH', MOEX: 'MCX' };
@@ -2698,7 +2701,8 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         var ff = ''; try { [].forEach.call(document.styleSheets, function (ss) { try { [].forEach.call(ss.cssRules, function (r) { if (r.type === 5) ff += r.cssText; }); } catch (e) { } }); } catch (e) { } if (ff) html = html.replace('<style>', '<style>' + ff);
         try { w = window.open('', '_blank'); } catch (e) { w = null; }
         html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + String(repNm()).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title>');
-        if (w && w.document) { w.document.open(); w.document.write(html + '<script>setTimeout(function(){window.print();},300)<\/script>'); w.document.close(); return; }
+        // Security (4 Dec 2026): print from here instead of a script inside the report, so the site's Content-Security-Policy allows it.
+        if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { } }, 300); return; }
         try { window.print(); } catch (e) { }
       };
       function loadJs(src) { return new Promise(function (ok, bad) { var x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = bad; document.head.appendChild(x); }); }
@@ -5498,7 +5502,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
   function endSession(c, note) {
     if (C.ended) return; C.ended = true;
     if (C.unwatch) { try { C.unwatch(); } catch (e) {} C.unwatch = null; }
-    clearTimeout(C.timer); clearTimeout(C.ptimer); sidSet(null);
+    clearTimeout(C.timer); clearTimeout(C.ptimer); sidSet(null); clearLocal();
     C.outNote = note; C.F.signOut();
   }
   // Returns a promise that resolves when this browser holds the current session, or rejects after signing out.
@@ -5596,8 +5600,10 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       C.fresh = false; lgSet(c, { step: 'idle', kind: 'err', note: m });
     });
   }
+  // Security (4 Dec 2026): Sign out leaves no price-sheet link, access code or saved prices and rates in this browser.
+  function clearLocal() { ['pfMkt', 'pfFx'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }); }
   function signOut(c) {
-    var go = function () { if (C.unwatch) { try { C.unwatch(); } catch (e) {} C.unwatch = null; } sidSet(null); C.outNote = 'You have signed out. Sign in again to continue.'; C.F.signOut(); };
+    var go = function () { if (C.unwatch) { try { C.unwatch(); } catch (e) {} C.unwatch = null; } sidSet(null); clearLocal(); C.outNote = 'You have signed out. Sign in again to continue.'; C.F.signOut(); };
     save(c).then(go, go);
   }
 

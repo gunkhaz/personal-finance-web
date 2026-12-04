@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-GUx3UfNGWoEBt48ZFn78lSwuggCzI+pXjNqR7lgc4CY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-kx00DVnvtuF9UX//nrBs0P4RHmqVzlcBqW0la/XodAQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3227,35 +3227,44 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         hasHx: true, hxLbl: 'Export the disbursement', hx: function () { repGo('dsv'); } };
       var Z8 = [0, 0, 0, 0, 0, 0, 0, 0];
       dsCard.repHead = [H('Bank'), H('Description'), H('Income', 'n'), H('Allocated', 'n'), H('Shared', 'n'), H('Extra', 'n'), H('Transfer in', 'n'), H('Transfer out', 'n'), H('Send', 'n')];
-      dsCard.repRows = function () { if (!DV || DV.over) return DV ? [{ cls: '', cells: [ro('Over budget: ' + DV.errs[0], 'neg')].concat(Z8.map(function () { return ro(''); })) }] : [];
+      dsCard.repRows = function () { return dsRepRows(DV); };
+      function dsRepRows(DV) { if (!DV || DV.over) return DV ? [{ cls: '', cells: [ro('Over budget: ' + DV.errs[0], 'neg')].concat(Z8.map(function () { return ro(''); })) }] : [];
         var rows = DV.accs.map(function (o) { return { cls: '', cells: [ro(o.a, 'bl'), ro(o.desc)].concat([o.B, o.H, o.F + o.G, o.Cx, o.D, o.E, o.I].map(function (v, k) { var x = toIDR(v, DV.C); return ro(fmx(x, DV.C), 'n' + tone(v) + (k === 6 ? ' b' : '')); })) }; });
         if (DV.mods.length) rows.push({ cls: 'sec', cells: [ro('Modifiers', 'bl')].concat(Z8.map(function () { return ro(''); })) });
-        DV.mods.forEach(function (x) { rows.push({ cls: '', cells: [ro(x.k, 'in1'), ro(x.ty)].concat([0, 0, 0, 0, 0, 0].map(function () { return ro(''); })).concat([ro(fmx(toIDR(x.v, DV.C), DV.C), 'n')]) }); }); return rows; };
+        DV.mods.forEach(function (x) { rows.push({ cls: '', cells: [ro(x.k, 'in1'), ro(x.ty)].concat([0, 0, 0, 0, 0, 0].map(function () { return ro(''); })).concat([ro(fmx(toIDR(x.v, DV.C), DV.C), 'n')]) }); }); return rows;  }
 
       // ---- Ledger-style tables (drawn by dbRun) ----
       var selInc = PI ? { g: PI[1], t: PI[2], c: PI[3] || MAINC } : null, IC = selInc ? selInc.c : MAINC;
       function inIC(idr) { return conv(idr, IC); }
       var SC = curList.indexOf(st.subCur) >= 0 ? st.subCur : MAINC; // Subscription projection shown in this currency (Gunkhaz, 3 Dec 2026)
       function inSC(idr) { return conv(idr, SC); }
-      function ofInc(r) { return !!PI && owner(r) === PI; }
-      function fillInc(r) { if (PI) { r[0] = PI[1]; r[1] = PI[2]; while (r.length < 10) r.push(null); r[10] = PI[6] || null; } }
+      // several incomes ticked: Income banks and Modifiers list the rows of all of them, with an Income column (Gunkhaz, 4 Dec 2026)
+      var SELI = SEL.map(function (k) { return incs[k]; }).filter(Boolean);
+      function ofInc(r, I) { var o = owner(r); return I ? o === I : !!o && (MULTI ? SELI.indexOf(o) >= 0 : o === PI); }
+      function vInc(v) { if (MULTI && v && v[11]) for (var k = 0; k < SELI.length; k++) if ((SELI[k][0] || 'Income') === v[11]) return SELI[k]; return PI; } // income named in the pop-up's Income field
+      function incName(r) { var o = owner(r); return o ? o[0] || 'Income' : ''; }
+      function incDraft(v, row) { if (MULTI && (v[11] == null || v[11] === '')) v[11] = row ? incName(row) : (PI ? PI[0] || 'Income' : ''); }
+      function fillInc(r) { var I = vInc(r); if (r.length > 11) r.length = 11; if (I) { r[0] = I[1]; r[1] = I[2]; while (r.length < 10) r.push(null); r[10] = I[6] || null; } }
       // percents may not add up past 100% (Gunkhaz, 3 Dec 2026): income banks of the income; modifiers of each bank (Total-income percents count as their share of that bank)
       function pNum(x) { if (x == null || String(x).trim() === '') return 0; var n = +x; return isFinite(n) ? n / 100 : 0; } // pop-up values are plain numbers (2.5), not 2,5
       // in the pop-up, a row with a percent shows its worked-out Amount at once (Gunkhaz, 3 Dec 2026)
-      function pctDraft(v, ty) { var p = pNum(v[8]); if (!PI || !(p > 0) || (ty || v[2]) === 'Transfer') return; var r = []; r[2] = ty || v[2]; r[3] = v[3]; r[5] = v[5] || IC; r[8] = p; r[9] = v[9] || 'Bank'; v[6] = numDone(String(pctAmt(r, PI))); }
+      function pctDraft(v, ty) { var I = vInc(v), p = pNum(v[8]); if (!I || !(p > 0) || (ty || v[2]) === 'Transfer') return; var r = []; r[2] = ty || v[2]; r[3] = v[3]; r[5] = v[5] || IC; r[8] = p; r[9] = v[9] || 'Bank'; v[6] = numDone(String(pctAmt(r, I))); }
       function pTxt(f) { return fN(f * 100, 2) + '%'; }
       function editedOut(rows, isEd) { var skip = {}; if (isEd) rows.forEach(function (R) { skip[R.i] = 1; }); return skip; }
-      function chkBank(rows, isEd) { var skip = editedOut(rows, isEd), t = 0;
-        (self.state.d.earning || []).forEach(function (r, i) { if (!skip[i] && Array.isArray(r) && r[2] === 'Income' && ofInc(r)) t += +r[8] || 0; });
+      function perInc(rows, isEd, one) { var seen = [], msg = ''; rows.forEach(function (R) { var I = vInc(R.v); if (I && seen.indexOf(I) < 0) seen.push(I); });
+        seen.forEach(function (I) { if (!msg) msg = one(rows.filter(function (R) { return vInc(R.v) === I; }), editedOut(rows, isEd), I); }); return msg; }
+      function chkBank(rows, isEd) { return perInc(rows, isEd, function (rows, skip, I) { var t = 0;
+        (self.state.d.earning || []).forEach(function (r, i) { if (!skip[i] && Array.isArray(r) && r[2] === 'Income' && ofInc(r, I)) t += +r[8] || 0; });
         rows.forEach(function (R) { t += pNum(R.v[8]); });
-        return t > 1.00005 ? 'Percents of this income add up to ' + pTxt(t) + '. Keep the total at 100% or less.' : ''; }
-      function chkMod(rows, isEd) { if (!PI) return ''; var skip = editedOut(rows, isEd), A = +PI[4] || 0, B = {}, P = {};
-        (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && enabled(r) && ofInc(r)) B[r[3]] = (B[r[3]] || 0) + (+r[8] > 0 ? A * r[8] : pairRate(r[5] || MAINC, PI[3] || MAINC) * (+r[6] || 0)); });
+        return t > 1.00005 ? 'Percents of ' + (MULTI ? I[0] || 'this income' : 'this income') + ' add up to ' + pTxt(t) + '. Keep the total at 100% or less.' : ''; }); }
+      function chkMod(rows, isEd) { return perInc(rows, isEd, function (rows, skip, I) { var A = +I[4] || 0, B = {}, P = {};
+        (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && enabled(r) && ofInc(r, I)) B[r[3]] = (B[r[3]] || 0) + (+r[8] > 0 ? A * r[8] : pairRate(r[5] || MAINC, I[3] || MAINC) * (+r[6] || 0)); });
         function add(acc, ty, p, base) { if (!acc || ty === 'Transfer' || !(p > 0)) return; P[acc] = (P[acc] || 0) + (base === 'Total income' ? (B[acc] > 0 ? A * p / B[acc] : Infinity) : p); }
-        (self.state.d.earning || []).forEach(function (r, i) { if (!skip[i] && Array.isArray(r) && r[2] !== 'Income' && ofInc(r)) add(r[3], r[2], +r[8] || 0, r[9]); });
+        (self.state.d.earning || []).forEach(function (r, i) { if (!skip[i] && Array.isArray(r) && r[2] !== 'Income' && ofInc(r, I)) add(r[3], r[2], +r[8] || 0, r[9]); });
         rows.forEach(function (R) { add(R.v[3], R.v[2], pNum(R.v[8]), R.v[9]); });
         var bad = Object.keys(P).filter(function (a) { return P[a] > 1.00005; })[0];
-        return bad ? 'Percents on ' + bad + ' add up to ' + (isFinite(P[bad]) ? pTxt(P[bad]) : 'more than its income') + '. Keep each bank at 100% or less.' : ''; }
+        return bad ? 'Percents on ' + bad + (MULTI ? ' (' + (I[0] || 'Income') + ')' : '') + ' add up to ' + (isFinite(P[bad]) ? pTxt(P[bad]) : 'more than its income') + '. Keep each bank at 100% or less.' : ''; }); }
+      var INCCOL = MULTI ? [['Income', incName, 'tx', 1], ['Income', 11, 'pinc', 0, 'fx']] : []; // table shows the owner; the pop-up lets you pick it
       var BCFG = {
         BudReg: { noSpec: true, noPer: true, key: 'incomes', t: ['Budget', 'Planning'], len: 6, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Regular income', exp: function () { repGo('BudReg'); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Regular income', hasSub: true, sub: 'Income you get regularly, such as salary, side jobs or commission. Pick one in Disbursement value.' },
@@ -3267,20 +3276,20 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         // income banks: the Income rows of the picked income, one row per bank of its account group; Amount or % of the income
         BudBank: { noSpec: true, noPer: true, rowOk: function (r) { return r[2] === 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Income banks', exp: function () { repGo('BudBank'); },
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Income & disbursement', hasSub: true, sub: 'Pick an income: see what to send to each bank, and set which banks get it.' },
-          cols: [['Bank', 3, 'ibank'], ['Description', 4], ['($)', 5, 'cur'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkBank, onDraft: function (v) { pctDraft(v, 'Income'); },
-          req: [3, 5, 7],
-          lists: function (ty, col, rv) { if (ty === 'ibank') { var g = selInc ? selInc.g : PGRP[0], used = {}; (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && ofInc(r) && r[3]) used[r[3]] = 1; }); return grpBanks(g).filter(function (a) { return !used[a] || a === rv[3]; }); } return null; },
+          cols: INCCOL.concat([['Bank', 3, 'ibank'], ['Description', 4], ['($)', 5, 'cur'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']]), extra: [], check: chkBank, onDraft: function (v, row) { incDraft(v, row); pctDraft(v, 'Income'); },
+          req: MULTI ? [11, 3, 5, 7] : [3, 5, 7],
+          lists: function (ty, col, rv) { if (ty === 'pinc') return SELI.map(function (I) { return I[0] || 'Income'; }); if (ty === 'ibank') { var I = vInc(rv), g = I ? I[1] : PGRP[0], used = {}; (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && I && ofInc(r, I) && r[3]) used[r[3]] = 1; }); return grpBanks(g).filter(function (a) { return !used[a] || a === rv[3]; }); } return null; },
           addDef: function (v) { v[5] = IC; v[7] = 'Yes'; },
-          calc: function (r) { fillInc(r); r[2] = 'Income'; if (+r[8] > 0 && PI) r[6] = pctAmt(r, PI); else if (r[6] == null) r[6] = 0; },
-          sums: function (vis, sm) { var t = sumBy(vis, function (r) { return enabled(r) ? toIDR(+r[6] || 0, r[5]) : 0; }); return [sm('Allocated · ' + IC, inIC(t)), sm('Unallocated · ' + IC, PI ? (+PI[4] || 0) * pairRate(PI[3] || MAINC, IC) - inIC(t) : 0)]; } },
+          calc: function (r) { var I = vInc(r); fillInc(r); r[2] = 'Income'; if (+r[8] > 0 && I) r[6] = pctAmt(r, I); else if (r[6] == null) r[6] = 0; },
+          sums: function (vis, sm) { var t = sumBy(vis, function (r) { return enabled(r) ? toIDR(+r[6] || 0, r[5]) : 0; }), A = 0; (MULTI ? SELI : PI ? [PI] : []).forEach(function (I) { A += (+I[4] || 0) * pairRate(I[3] || MAINC, IC); }); return [sm('Allocated · ' + IC, inIC(t)), sm('Unallocated · ' + IC, A - inIC(t))]; } },
         // the rest of the modifiers for the picked income: Shared (worked out first), Allocated, Transfer and Extra
         BudMod: { noSpec: true, noPer: true, rowOk: function (r) { return r[2] !== 'Income' && ofInc(r); }, key: 'earning', t: ['Budget', 'Planning'], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], ynToggle: true, title: 'Modifiers', exp: function () { repGo('BudMod'); },
-          card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: PI ? 'Modifiers · ' + (PI[0] || 'Income') : 'Modifiers', hasSub: true, sub: 'Shared, Allocated, Transfer and Extra for the picked income. Shared is worked out first. Percent works on all but Transfer.' },
-          cols: [['Type', 2, 'mty'], ['Account', 3, 'macc'], ['Description', 4], ['($)', 5, 'cur'], ['Percent of', 9, 'pbase'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']], extra: [], check: chkMod, onDraft: function (v) { pctDraft(v); },
-          req: [2, 3, 5, 7],
-          lists: function (ty, col, rv) { if (ty === 'pbase') return ['Bank', 'Total income']; if (ty === 'mty') return EARNMOD.filter(function (x) { return x !== 'Income'; }); if (ty === 'macc') { var b = []; (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && ofInc(r) && r[3] && b.indexOf(r[3]) < 0) b.push(r[3]); }); /* only banks declared in this income's Income banks (Gunkhaz, 3 Dec 2026) */ if (rv[2] !== 'Transfer') return b; var o = []; b.forEach(function (x) { b.forEach(function (y) { if (x !== y) o.push(x + '  --> ' + y); }); }); return o; } return null; },
+          card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: MULTI ? 'Modifiers · ' + SELI.length + ' incomes' : PI ? 'Modifiers · ' + (PI[0] || 'Income') : 'Modifiers', hasSub: true, sub: 'Shared, Allocated, Transfer and Extra for the ' + (MULTI ? 'ticked incomes' : 'picked income') + '. Shared is worked out first. Percent works on all but Transfer.' },
+          cols: INCCOL.concat([['Type', 2, 'mty'], ['Account', 3, 'macc'], ['Description', 4], ['($)', 5, 'cur'], ['Percent of', 9, 'pbase'], ['Percent', 8, 'p'], ['Amount', 6, 'n'], ['Enabled', 7, 'yn']]), extra: [], check: chkMod, onDraft: function (v, row) { incDraft(v, row); pctDraft(v); },
+          req: MULTI ? [11, 2, 3, 5, 7] : [2, 3, 5, 7],
+          lists: function (ty, col, rv) { if (ty === 'pinc') return SELI.map(function (I) { return I[0] || 'Income'; }); if (ty === 'pbase') return ['Bank', 'Total income']; if (ty === 'mty') return EARNMOD.filter(function (x) { return x !== 'Income'; }); if (ty === 'macc') { var b = [], I = vInc(rv); (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && I && ofInc(r, I) && r[3] && b.indexOf(r[3]) < 0) b.push(r[3]); }); /* only banks declared in this income's Income banks (Gunkhaz, 3 Dec 2026) */ if (rv[2] !== 'Transfer') return b; var o = []; b.forEach(function (x) { b.forEach(function (y) { if (x !== y) o.push(x + '  --> ' + y); }); }); return o; } return null; },
           addDef: function (v) { v[2] = 'Allocated'; v[5] = IC; v[7] = 'Yes'; },
-          calc: function (r) { fillInc(r); if (!hasPct(r)) { r[8] = null; r[9] = null; if (r[6] == null) r[6] = 0; return; } if (r[9] !== 'Total income') r[9] = 'Bank'; if (PI) r[6] = pctAmt(r, PI); },
+          calc: function (r) { var I = vInc(r); fillInc(r); if (!hasPct(r)) { r[8] = null; r[9] = null; if (r[6] == null) r[6] = 0; return; } if (r[9] !== 'Total income') r[9] = 'Bank'; if (I) r[6] = pctAmt(r, I); },
           sums: function (vis, sm) { function T(ty) { return inIC(sumBy(vis, function (r) { return enabled(r) && r[2] === ty ? toIDR(+r[6] || 0, r[5]) : 0; })); } return [sm('Shared · ' + IC, T('Shared')), sm('Allocated · ' + IC, -T('Allocated')), sm('Extra · ' + IC, T('Extra'))]; } },
         BudSub: { noSpec: true, noPer: true, key: 'annual', t: ['Budget', 'Planning'], len: 4, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Subscription projection', exp: function () { repGo('BudSub'); },
           card: { wrap: 'flex: 2 1 420px; min-width: 0', hasTitle: true, title: 'Subscription projection', hasSub: true, sub: 'Yearly subscriptions and what they cost per year and per month.' },
@@ -3308,6 +3317,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
           if (sT && sT.repRows) { var rr0 = sT.repRows; if (sT.repHead && sT.repHead[2]) sT.repHead[2] = H(sT.repHead[2].label, 'n');
             sT.repRows = function () { var rows = (typeof rr0 === 'function' ? rr0() : rr0) || [], y = 0; rows.forEach(function (r) { if (r.cells[2]) r.cells[2].cls = ((r.cells[2].cls || '') + ' n').trim(); y += +numIn0(String(r.cells[3] ? r.cells[3].v : '')).raw || 0; });
               return rows.concat([{ cls: 'tot', cells: [ro('Total', 'bl'), ro(''), ro(''), ro(f2(y), 'n b' + tone(y)), ro(f2(y / 12), 'n b' + tone(y))] }]); }; } }
+        else if (only === 'dsv' && MULTI) { // several incomes: each income's disbursement on its own, then all their income banks and modifiers (Gunkhaz, 4 Dec 2026)
+          SELI.forEach(function (I) { var D = I === PI ? DV : disb(I); out.tables.push({ wrap: dsCard.wrap, tcCls: dsCard.tcCls, hasTitle: true, title: 'Disbursement value · ' + (I[0] || 'Income') + ' · ' + I[1] + ' · ' + I[2], head: [], rows: [], repHead: dsCard.repHead, repRows: (function (D) { return function () { return dsRepRows(D); }; })(D) }); });
+          dbRun('BudBank'); var bT = out.tables[out.tables.length - 1]; if (bT) bT.title = 'Income banks · ' + SELI.length + ' incomes'; dbRun('BudMod'); }
         else if (only === 'dsv') out.tables.push(Object.assign(dsCard, { title: 'Disbursement value · ' + dsCard.dsTitle }));
         else if (only) dbRun(only);
         else {
@@ -3341,11 +3353,11 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
             ['isDsv', 'dsHasInc', 'dsIncs', 'dsHas', 'dsTitle', 'dsStat', 'dsAccs', 'dsHasTot', 'dsTot', 'dsHasErr', 'dsErrs', 'dsNoRows', 'dsHasExp', 'dsExp', 'dsHasMulti', 'dsMultiT', 'dsCombBad', 'dsHasCombBad', 'dsCurBox'].forEach(function (k) { bankT[k] = dsCard[k]; });
             bankT.hasHx = false; bankT.tcCls = (bankT.tcCls || 'tcard') + ' bpj1'; noSE(bankT);
             bankT.dsTools = (regT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'income').replace(/ selected income/, ' this income').replace(/^Add income$/, 'Add an income') }); });
-            bankT.dsModT = PI ? 'Income banks · ' + (PI[0] || 'Income') : 'Income banks';
+            bankT.dsModT = MULTI ? 'Income banks · ' + SELI.length + ' incomes' : PI ? 'Income banks · ' + (PI[0] || 'Income') : 'Income banks';
             var modT0 = out.tables.length; dbRun('BudMod'); var modT = out.tables[modT0]; if (modT) { modT.tcCls = (modT.tcCls || 'tcard') + ' bpj2'; noSE(modT); }
           }
         }
-        var repHdr = only === 'plan' ? [stat('Group', bpG, ''), stat('Year', String(BP.y), '')] : only === 'dsv' && PI ? [stat('Income', dsCard.dsTitle, ''), stat('Amount', fmx(toIDR(+PI[4] || 0, PI[3]), PI[3]) + ' ' + PI[3], 'g')] : only ? [stat('Table', (BCFG[only] || {}).title || '', '')] : null;
+        var repHdr = only === 'plan' ? [stat('Group', bpG, ''), stat('Year', String(BP.y), '')] : only === 'dsv' && PI ? (MULTI ? [stat('Incomes', SELI.map(function (I) { return I[0] || 'Income'; }).join(' + '), ''), stat('Total · ' + IC, f2(SELI.reduce(function (t, I) { return t + (+I[4] || 0) * pairRate(I[3] || MAINC, IC); }, 0)), 'g')] : [stat('Income', dsCard.dsTitle, ''), stat('Amount', fmx(toIDR(+PI[4] || 0, PI[3]), PI[3]) + ' ' + PI[3], 'g')]) : only ? [stat('Table', (BCFG[only] || {}).title || '', '')] : null;
         Object.assign(out, { hasTables: true, title1: 'Budget', title2: 'Planning', hdr: repHdr || hdrFx });
       };
     }
@@ -3731,7 +3743,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
         return null;
       }
       var inCols = allCols.filter(function (c) { return c[3] !== 1 && typeof c[1] === 'number'; });
-      function toDraft(row) { var v = {}; inCols.forEach(function (c) { var x = row ? row[c[1]] : null; if (c[2] === 'ast' && !x && row) x = 'Owned'; if (c[2] === 'yn') x = !row || x ? 'Yes' : 'No'; v[c[1]] = x == null ? '' : c[2] === 'n' && x !== '' && isNum(+x) ? numDone(String(Math.round(+x * 1e8) / 1e8)) : c[2] === 'p' && isNum(+x) ? String(Math.round(x * 1000000) / 10000) : c[2] === 'm' ? String(x).slice(0, 7) : String(x); if (c[2] === 'm' && row && (x == null || x === '')) v[c[1]] = 'NB'; }); if (cfg.onDraft) cfg.onDraft(v); return v; }
+      function toDraft(row) { var v = {}; inCols.forEach(function (c) { var x = row ? row[c[1]] : null; if (c[2] === 'ast' && !x && row) x = 'Owned'; if (c[2] === 'yn') x = !row || x ? 'Yes' : 'No'; v[c[1]] = x == null ? '' : c[2] === 'n' && x !== '' && isNum(+x) ? numDone(String(Math.round(+x * 1e8) / 1e8)) : c[2] === 'p' && isNum(+x) ? String(Math.round(x * 1000000) / 10000) : c[2] === 'm' ? String(x).slice(0, 7) : String(x); if (c[2] === 'm' && row && (x == null || x === '')) v[c[1]] = 'NB'; }); if (cfg.onDraft) cfg.onDraft(v, row); return v; }
       var adjFix = {};
       function fromDraft(base, v) {
         var row = base ? base.slice() : []; for (var k = row.length; k < cfg.len; k++) row.push(null);

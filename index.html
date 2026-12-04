@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-kx00DVnvtuF9UX//nrBs0P4RHmqVzlcBqW0la/XodAQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-XO/Fm9AKXGoC7Yky1s+I33j3L43dANtHJXsz9eL+iC4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1302,7 +1302,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
 .dsincw{flex:none;position:relative;display:flex}
 .dsitog{position:absolute;top:6px;right:6px;width:18px;height:18px;padding:0;border-radius:5px;border:2px solid #9DB0BA;background:#fff;display:grid;place-items:center;cursor:pointer}
 .dsitog svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;opacity:0}.dsitog.on{background:#3F7D2C;border-color:#3F7D2C}.dsitog.on svg{opacity:1}
-.dsinc{padding-right:32px}.dsinc.in{border-color:#3F7D2C;box-shadow:inset 0 0 0 1px #3F7D2C}
+.dsinc{padding-right:32px}.dsinc.in{border-color:#2F4550;box-shadow:inset 0 0 0 1px #2F4550;background:#F7F5EF}.app.dark .dsinc.in{background:#22313A;border-color:#FFE599;box-shadow:inset 0 0 0 1px #FFE599}
 .dsgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px 0;border-top:1px solid #EFEAE0;font-weight:800;color:#22323A;font-size:14px}.dsgh b{font-variant-numeric:tabular-nums;color:#3F7D2C}
 .dscomb{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:#F7F5EF}.dscomb .dsgh{border-top:0;padding-top:0;font-size:15px}.dscomb .dsgh b{font-size:18px}
 .dscrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 18px}.dscr{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#586F7C}
@@ -1313,11 +1313,8 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
 .sbox.dscur .shead,.sbox.ibstep .shead{font-size:10.5px;white-space:nowrap}
 .sbox.dscur .drop,.sbox.ibstep .drop{min-width:74px}
 .dstools{align-items:center}
-.dsinc.on{background:#2F4550;border-color:#2F4550;box-shadow:none;color:#fff}.dsinc.on span{color:#C9D6DC}.dsinc.on b{color:#BFE3A8}
-.dsinc.in{background:#EEF5EA;border:1.5px dashed #3F7D2C;box-shadow:none}
 .dsedt{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-left:8px;padding:1px 6px;border-radius:999px;background:#FFE599;color:#2F4550;vertical-align:2px}
-.dsincw .dsitog{border-color:#9DB0BA}.dsinc.on+.dsitog{border-color:#fff}
-.app.dark .dsinc.on{background:#FFE599;border-color:#FFE599;color:#22323A}.app.dark .dsinc.on span{color:#586F7C}.app.dark .dsinc.on b{color:#3F7D2C}.app.dark .dsinc.in{background:#1F3326;border-color:#6FCF7F}
+.dsincw .dsitog{border-color:#9DB0BA}
 @media (max-width:640px){.dstools{flex-wrap:wrap}}
 .bpsubc .ibar-tools{flex-wrap:wrap;row-gap:8px}.sbox.ibstep{margin-left:auto}
 @media (max-width:640px){.dstools .sbox.dscur{flex:1 1 auto;margin-right:auto}.dstools{flex-wrap:nowrap;gap:6px}.sbox.dscur .shead{display:none}}
@@ -3209,7 +3206,7 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
       SEL.forEach(function (k) { var I = incs[k], D = k === pick ? null : disb(I); if (k === pick) return; if (D.over) { combBad.push(I[0] || 'Income'); return; } CARDS.push(rawCards(D)); });
       var dsCard = { wrap: 'flex: 1 1 100%', tcCls: 'tcard bpc', hasTitle: true, title: 'Disbursement value', hasSub: true, sub: 'Pick an income to see how much to send to each bank.', head: [], rows: [],
         isDsv: true, dsHasInc: incs.length > 0,
-        dsIncs: incs.map(function (r, k) { return { name: r[0] || 'Income', meta: (r[1] || '') + ' · ' + (r[2] || ''), amt: fmx(toIDR(+r[4] || 0, r[3] || MAINC), r[3] || MAINC) + ' ' + (r[3] || MAINC), cls: 'dsinc' + (k === pick ? ' on' : '') + (SEL.indexOf(k) >= 0 && k !== pick ? ' in' : ''), on: k === pick ? 'true' : 'false', edTag: k === pick && MULTI, inc: SEL.indexOf(k) >= 0 ? 'true' : 'false', tcls: 'dsitog' + (SEL.indexOf(k) >= 0 ? ' on' : ''), tog: togInc(k), tip: SEL.indexOf(k) >= 0 ? 'Leave out' : 'Add to the total (or Ctrl + click)', click: clickInc(k) }; }),
+        dsIncs: incs.map(function (r, k) { return { name: r[0] || 'Income', meta: (r[1] || '') + ' · ' + (r[2] || ''), amt: fmx(toIDR(+r[4] || 0, r[3] || MAINC), r[3] || MAINC) + ' ' + (r[3] || MAINC), cls: 'dsinc' + (k === pick ? ' on' : '') + (SEL.indexOf(k) >= 0 && k !== pick ? ' in' : ''), on: k === pick ? 'true' : 'false', edTag: false, inc: SEL.indexOf(k) >= 0 ? 'true' : 'false', tcls: 'dsitog' + (SEL.indexOf(k) >= 0 ? ' on' : ''), tog: togInc(k), tip: SEL.indexOf(k) >= 0 ? 'Leave out' : 'Add to the total (or Ctrl + click)', click: clickInc(k) }; }),
         dsHas: !!DV, dsTitle: PI ? (PI[0] || 'Income') + ' · ' + PI[1] + ' · ' + PI[2] : '',
         // Gunkhaz, 3 Dec 2026: the first figure is Allocated (what the income bank rows take), then Unallocated or Over budget
         // Allocated = this income's amount, typed in place; the currency stays as set on the income (Gunkhaz, 3 Dec 2026)

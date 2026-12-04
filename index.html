@@ -913,11 +913,17 @@ section.fxcard .xt th:last-child,section.fxcard .xt td:last-child{display:none}
   .qnav .qnb.qnadd::after{content:"New entry"}
   .qnav .qnb svg,.qnav .qnb.qnadd svg{width:18px;height:18px}
   .qnav .qnmenu{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(100% + 8px);max-height:min(60vh,480px)}
-  /* 4 Dec 2026: some phone browsers leave a gap under the bar when their toolbar hides; the bar is moved down to the
-     real screen bottom (scripts/addons/phone-bar.js) and its colour runs on below it, so page content never shows underneath. */
-  .qnav::after{content:"";position:absolute;left:0;right:0;top:100%;height:160px;background:inherit;pointer-events:none}
+  /* 4 Dec 2026: some phone browsers leave a gap under the bar when their toolbar hides; scripts/addons/phone-bar.js
+     moves the bar down to the real screen bottom. The bar itself is always exactly one row tall. */
   .sheet{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   .toast,.utoast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  /* 4 Dec 2026 (Gunkhaz): table card notes read the left column first, then the right one:
+     description, then the second note, then the date on its own line at the right. */
+  .tnote{display:flex;flex-direction:column;gap:6px}
+  .tnote .tnl1{display:contents}
+  .tnote .tnl1>span:not(.pdate){order:1}
+  .tnote .tnl2{order:2;margin:0}
+  .tnote .tnl1 .pdate{order:3;align-self:flex-end;margin-left:0}
 
   /* Settings: sections as a 4 x 2 grid of tabs instead of a tall list */
   .setwrap{gap:14px}

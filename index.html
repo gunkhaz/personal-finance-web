@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-fHTgEeRBPn+aD7CnZbltp2ZWryYzFh4Y4xFr11XvTJ0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Jp/7bc24XUvX1ro/JkghYH/OaHzAnU8MfM/g+9yWPYM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4598,8 +4598,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         PV.inv.forEach(function (iv) {
           var key = iv.method === 'Trading' ? 'trading' : 'investing', a = nd[key].slice(), R = iv.row, lname = iv.method;
           if (iv.oc === 'Open') {
-            if (iv.rows.length) { var h = a[iv.rows[0]].slice(), q0 = +h[6] || 0, nq = q0 + R[7]; h[5] = (h[5] * q0 + R[8] * R[7]) / nq; h[6] = nq; a[iv.rows[0]] = calcRow(lname, h); }
-            else a.push(calcRow(lname, [R[0], R[3], R[4], R[5], R[6], R[8], R[7], 'HOLD', null, R[9], null, null, null, null, null, null, null]));
+            // forex (Excel Function_Investment): r[17] Forex Type, r[18] Forex Rate; a top-up averages the rate like the price
+            if (iv.rows.length) { var h = a[iv.rows[0]].slice(), q0 = +h[6] || 0, nq = q0 + R[7]; h[5] = (h[5] * q0 + R[8] * R[7]) / nq; if (R[10]) { while (h.length < 19) h.push(null); var fr0 = +h[18] || 0; h[18] = fr0 ? (fr0 * q0 + (+R[11] || 0) * R[7]) / nq : +R[11] || 0; if (!h[17]) h[17] = R[10]; } h[6] = nq; a[iv.rows[0]] = calcRow(lname, h); }
+            else a.push(calcRow(lname, [R[0], R[3], R[4], R[5], R[6], R[8], R[7], 'HOLD', null, R[9], null, null, null, null, null, null, null, R[10] || null, R[10] ? +R[11] || 0 : null]));
           } else {
             var need = R[7];
             iv.rows.forEach(function (ix) { if (need <= 1e-9) return; var h2 = a[ix].slice(), q = +h2[6] || 0; if (q <= need + 1e-9) { h2[7] = 'SOLD'; h2[8] = R[0]; h2[10] = R[8]; a[ix] = calcRow(lname, h2); need -= q; } else { var sold = h2.slice(); sold[6] = need; sold[7] = 'SOLD'; sold[8] = R[0]; sold[10] = R[8]; h2[6] = q - need; a[ix] = calcRow(lname, h2); a.push(calcRow(lname, sold)); need = 0; } });

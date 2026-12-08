@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-0Q//utuPYVAYhw1pRZvL1TxG8l81mw92Q1GepI6TULU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-3VqkQB236Txf0EfIFjLx7A/B+gV+rwEj4qhvyf6r5tk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4651,13 +4651,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         asOn = push('asset', 'Record as asset', 'check', ['No', 'Yes'], 'No', 'Add to Asset page') === 'Yes';
         if (asOn) { var atl0 = (typeof ASSET_TYPES !== 'undefined' ? ASSET_TYPES : []).slice(); (d.assets || []).forEach(function (r) { if (r[2] && atl0.indexOf(r[2]) < 0) atl0.push(r[2]); });
           var amt0 = fv('amount', '') !== '' && +fv('amount', '') === 0; asKeep = ft === 'Income' ? amt0 : !amt0;
-          push('apos', 'In possession', 'text', null, '', '', asKeep ? 'Auto Yes' : 'Auto No');
           // leaving possession: pick one of the assets you hold, and the sale or donation is written onto that asset
           var heldA = []; (d.assets || []).forEach(function (r, ix) { if (r[1] && String(r[5]) !== 'No' && r[5] !== 'Sold' && r[5] !== 'Disposed' && !(r[11])) heldA.push({ n: r[1], i: ix }); });
           var anm = push('aname', 'Asset name', 'combo', asKeep ? [] : heldA.map(function (h) { return h.n; }), ''); if (asKeep) sug('aname', val.desc, 'description');
           if (!asKeep) heldA.forEach(function (h) { if (asX < 0 && h.n === anm) asX = h.i; });
           var setA = asX >= 0 ? 'Set on the asset' : '', A0 = asX >= 0 ? d.assets[asX] : null;
-          push('type', 'Asset type', 'combo', atl0, '', '', setA); push('aval', 'Asset value', 'number', null, '', '', setA); if (!setA && fv('amount', '') !== '' && +fv('amount', '') !== +fv('aval', '')) SUG.aval = { v: String(+fv('amount', '')), t: 'Use Finance amount' };
+          push('type', 'Asset type', 'sel', (typeof ASSET_TYPES !== 'undefined' ? ASSET_TYPES : []).slice(), '', '', setA); push('aval', 'Asset value', 'number', null, '', '', setA); if (!setA && fv('amount', '') !== '' && +fv('amount', '') !== +fv('aval', '')) SUG.aval = { v: String(+fv('amount', '')), t: 'Use Finance amount' };
           push('life', 'Useful life (years)', 'number', null, '', '', setA); push('dep', 'Depreciation per year (%)', 'number', null, '', '', setA);
           if (A0) { val.type = A0[2] || ''; val.aval = +A0[3] || 0; val.life = +A0[6] || 0; val.dep = (+A0[7] || 0) * 100; } }
       } else if (fn === 'Transfer') {
@@ -4917,7 +4916,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         // Details (primary/secondary account, primary/secondary classification, description, notes, counterparty, list) and Finance
         // (currency, amount or price, terms or quantity, lots, rate type, rate); the app's Asset section follows when Record as asset is ticked
         var BASIC = ['date', 'bper', 'fn', 'ft', 'grp'], FIN = ['cur', 'amount', 'price', 'terms', 'qty', 'split', 'unit', 'ctype', 'fxt', 'rate', 'fxr', 'life', 'dep'];
-        var OPT = ['desc', 'notes', 'merch', 'debtor', 'market', 'terms', 'sub', 'fxr', 'fxt', 'split', 'asset', 'apos', 'type', 'life', 'dep', 'bper', 'ctype', 'rate'].concat(asOn ? [] : ['aname']), AST = fn === 'Transaction' ? ['apos', 'aname', 'type', 'aval', 'life', 'dep'] : [];
+        var OPT = ['desc', 'notes', 'merch', 'debtor', 'market', 'terms', 'sub', 'fxr', 'fxt', 'split', 'asset', 'apos', 'type', 'life', 'dep', 'bper', 'ctype', 'rate'].concat(asOn ? [] : ['aname']), AST = fn === 'Transaction' ? ['aname', 'type', 'aval', 'life', 'dep'] : [];
         var secs = [{ id: 'basic', title: 'Basic', fields: [] }, { id: 'details', title: 'Details', fields: [] }, { id: 'how', title: 'Finance', fields: [] }, { id: 'asset', title: 'Asset', fields: [] }];
         var selF = sels.map(function (h, ix) { return { key: ix ? 'ft' : 'fn', label: h.label, lcls: 'req', wide: h.mcls, isSel: true, value: h.value, change: h.change, selPh: h.ph, options: h.options, isOff: / off/.test(h.mcls), hasDef: false, hasSug: false, hasHelp: false, isInp: false, isCal: false, isChk: false, isCombo: false }; });
         var allF = out.formFields.concat(selF);

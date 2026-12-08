@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-dE0U3feUw5DOE19kG8OHla0vPcKgerOaOb3xjqWXguI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-zExty51HZBg45ZChw+qisYuS9yfGrg1i/NgV/kn93ls=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2415,8 +2415,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Memo: items a full balance sheet would value but your accounts do not record
       // Fixed assets (Asset page): owned on the date, in the selected account group (group of the paying account), valued with assetAt()
       var fixedR = d.assets.filter(function (r) { return r[1] && r[0] && assetAt(r, asD).owned && (D.g === 'All' || grpOf(r[9]) === D.g); });
-      var fixedI = fixedR.map(function (r) { return { label: r[1], v: toIDR(assetAt(r, asD).val, r[4] || 'IDR') }; });
-      out.fxAssets = fixedR.map(function (r) { var A0 = assetAt(r, asD); return { name: r[1], type: r[2] || '', date: String(r[0]).slice(0, 10), price: toIDR(+r[3] || 0, r[4] || 'IDR'), val: toIDR(A0.val, r[4] || 'IDR'), dep: toIDR(A0.dep, r[4] || 'IDR'), left: A0.left }; });
+      var fixedI = fixedR.map(function (r) { return { label: r[1], v: toIDR(assetAt(r, asD).val, r[4] || 'IDR'), type: r[2] || 'No type' }; });
+      // Fixed assets grouped by asset type (Gunkhaz, 5 Dec 2026): types in Settings order, then any other type, then No type
+      var fxTypeOrd = (Array.isArray(dbt.assetTypes) ? dbt.assetTypes.map(function (r) { return Array.isArray(r) ? r[0] : r; }).filter(Boolean) : ['Property', 'Vehicle', 'Electronics', 'Appliance', 'Furniture', 'Equipment', 'Jewellery', 'Collectibles', 'Other']).slice(); // same starter list as the Asset page (record-tables.js ASSET_DEF)
+      fixedI.forEach(function (x) { if (x.type !== 'No type' && fxTypeOrd.indexOf(x.type) < 0) fxTypeOrd.push(x.type); }); fxTypeOrd.push('No type');
+      var fixedG = fxTypeOrd.map(function (t) { return { label: t, items: fixedI.filter(function (x) { return x.type === t; }) }; }).filter(function (gp) { return gp.items.length; });
+      out.fxAssets = fixedR.map(function (r) { var A0 = assetAt(r, asD); return { name: r[1], type: r[2] || '', date: String(r[0]).slice(0, 10), price: toIDR(+r[3] || 0, r[4] || 'IDR'), val: toIDR(A0.val, r[4] || 'IDR'), dep: toIDR(A0.dep, r[4] || 'IDR'), left: A0.left }; }).sort(function (p, q) { return fxTypeOrd.indexOf(p.type || 'No type') - fxTypeOrd.indexOf(q.type || 'No type'); });
       var fixT = grpSum(fixedI), extra = cnt ? fixT + unreal : 0, tA = D.sA + extra, tNW = D.sA - D.sL + extra;
       var A = D.balAll, byT = function (t, pos) { return A.filter(function (x) { return x.type === t && (pos ? x.idr > 0.004 : x.idr < -0.004); }); };
       var cashI = byT('Cash', true).map(function (x) { return { label: x.a, v: x.idr }; }), bankI = byT('Bank', true).map(function (x) { return { label: x.a, v: x.idr }; });
@@ -2433,14 +2437,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (bby === 'By asset type') {
           L('sec2', 'Current assets', ''); section('', [{ label: 'Cash on hand', items: cashI }, { label: 'Bank accounts', items: bankI }, { label: 'Receivables and loans given', items: recvI }]); L('tot2', 'Total current assets', cur);
           L('sec2', cnt ? 'Investments (at market value)' : 'Investments (at cost)', ''); section('', invGroups.concat([{ label: 'Cash at brokers', items: brokCash }])); if (cnt) L('sub', 'Unrealized gain on open positions (latest prices)', unreal); L('tot2', 'Total investments', invT + (cnt ? unreal : 0));
-          if (cnt && fixedI.length) { L('sec2', 'Fixed assets (estimated value after depreciation)', ''); fixedI.forEach(function (x) { L('wh', x.label, x.v); }); L('tot2', 'Total fixed assets', fixT); }
+          if (cnt && fixedI.length) { L('sec2', 'Fixed assets (estimated value after depreciation)', ''); section('', fixedG); L('tot2', 'Total fixed assets', fixT); }
           if (otherA.length) { L('sec2', 'Other assets', ''); otherA.forEach(function (x) { L('wh', x.label, x.v); }); }
         } else {
           [['Cash', 'Cash accounts'], ['Bank', 'Bank accounts'], ['Broker', 'Broker accounts'], ['Outstanding', 'Receivables and loans given'], ['Credit', 'Credit accounts in credit']].forEach(function (p) {
             var it = byT(p[0], true); if (!it.length) return; var t = 0; it.forEach(function (x) { t += x.idr; });
             L('sub', p[1], t); it.forEach(function (x) { L('wh', x.a + ' · ' + x.cur, x.idr); });
           });
-          if (cnt) { if (fixedI.length) { L('sub', 'Fixed assets (estimated value after depreciation)', fixT); fixedI.forEach(function (x) { L('wh', x.label, x.v); }); } L('sub', 'Unrealized gain on open positions (latest prices)', unreal); }
+          if (cnt) { fixedG.forEach(function (gp) { L('sub', 'Fixed assets · ' + gp.label, grpSum(gp.items)); gp.items.forEach(function (x) { L('wh', x.label, x.v); }); }); L('sub', 'Unrealized gain on open positions (latest prices)', unreal); }
         }
         L('tot', 'Total assets', tA);
       }

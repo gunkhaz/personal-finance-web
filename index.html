@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ASjbdtCeGPUoVIxQwa7LvFMpFCRIbS+3KBh88gZV6T4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-0fgocB+KlVP5R2VAS4++rlLy7yWB1h0IXqd5admLlNQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3864,18 +3864,18 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Credit and Receivable show the same columns (Gunkhaz, 30 Nov 2026): Lump Sum Principal (typed) drives a Lump Sum's Next Payment and Remaining;
       // it and Current Interest (Excel Total Interest) are formula (fx) columns shown with the Formula button. Initial Billed Date is no longer shown.
       Credit: { key: 'credit', t: ['Credit', 'Ledger'], len: 16,
-        cols: [['Date', 0, 'd'], ['Account', 1, 'a:Credit'], ['Description', 2], ['Merchant', 3], ['Notes', 4], ['($)', 5, 'cur'], ['Principal', 6, 'n'], ['Lump Sum Principal', 15, 'n', 0, 'fx'], ['Type', 7, 'it'], ['Interest', 8, 'p'], ['Term', 9, 'i'], ['Paid', 10, 'i'], ['Next Payment', 12, 'n', 1], ['Current Interest', 14, 'n', 1, 'fx'], ['Remaining Debt', 13, 'n', 1]],
+        cols: [['Date', 0, 'd'], ['Account', 1, 'a:Credit'], ['Description', 2], ['Merchant', 3], ['Notes', 4], ['($)', 5, 'cur'], ['Principal', 6, 'n'], ['Lump Sum Principal', 15, 'n', 0, 'fx'], ['Type', 7, 'it'], ['Interest', 8, 'p'], ['Term', 9, 'i'], ['Paid', 10, 'i'], ['Next Payment', 12, 'n', 1], ['Current Interest', 14, 'n', 1, 'fx'], ['Remaining Debt', 13, 'n', 1], ['Group', 'grpa', 't', 1, 'hid']],
         extra: [] },
       Receivable: { key: 'receivable', t: ['Receivable', 'Ledger'], len: 15,
-        cols: [['Date', 0, 'd'], ['Account', 1, 'a:Outstanding'], ['Description', 2], ['Debtors', 3], ['Notes', 4], ['($)', 5, 'cur'], ['Principal', 6, 'n'], ['Lump Sum Principal', 7, 'n', 0, 'fx'], ['Type', 8, 'it'], ['Interest', 9, 'p'], ['Term', 10, 'i'], ['Paid', 11, 'i'], ['Next Owed', 12, 'n', 1], ['Current Interest', 14, 'n', 1, 'fx'], ['Remaining Owed', 13, 'n', 1]],
+        cols: [['Date', 0, 'd'], ['Account', 1, 'a:Outstanding'], ['Description', 2], ['Debtors', 3], ['Notes', 4], ['($)', 5, 'cur'], ['Principal', 6, 'n'], ['Lump Sum Principal', 7, 'n', 0, 'fx'], ['Type', 8, 'it'], ['Interest', 9, 'p'], ['Term', 10, 'i'], ['Paid', 11, 'i'], ['Next Owed', 12, 'n', 1], ['Current Interest', 14, 'n', 1, 'fx'], ['Remaining Owed', 13, 'n', 1], ['Group', 'grpa', 't', 1, 'hid']],
         extra: [] },
       Trading: { key: 'trading', t: ['Trading', 'Diary'], len: 19,
         cols: [['Buy Date', 0, 'd'], ['Sell Date', 8, 'd', 0, 'fx'], ['Account', 1, 'b:Trading'], ['Instrument', 2, 'ins'], ['Name', 3], ['Market Index', 9, '', 0, 'fx'], ['Forex Type', 17, 'fxt', 0, 'fx'], ['Forex Rate', 18, 'n', 0, 'fx'], ['($)', 4, 'cur'], ['Avg Entry', 5, 'n'], ['Qty', 6, 'i'], ['Position', 7, 'pos'], ['Market Price', 16, 'n', 1], ['Exit', 10, 'n'], ['Value Invested', 'vi', 'n', 1], ['Value Sold', 'vs', 'n', 1, 'fx'], ['Gain/Loss', 'pl', 'n', 1], ['(%)', 'pct', 'p', 1],
-          ['Ticker', 14, '', 1, 'hid'], ['Value Invested (' + MAINC + ')', 11, 'n', 1, 'hid'], ['Value Sold (' + MAINC + ')', 12, 'n', 1, 'hid'], ['Gain/Loss (' + MAINC + ')', 13, 'n', 1, 'hid']],
+          ['Ticker', 14, '', 1, 'hid'], ['Group', 'grpa', 't', 1, 'hid'], ['Value Invested (' + MAINC + ')', 11, 'n', 1, 'hid'], ['Value Sold (' + MAINC + ')', 12, 'n', 1, 'hid'], ['Gain/Loss (' + MAINC + ')', 13, 'n', 1, 'hid']],
         extra: [] },
       Investing: { key: 'investing', t: ['Investment', 'Diary'], len: 19,
         cols: [['Buy Date', 0, 'd'], ['Sell Date', 8, 'd', 0, 'fx'], ['Account', 1, 'b:Investing'], ['Instrument', 2, 'ins'], ['Name', 3], ['Market Index', 9, '', 0, 'fx'], ['Forex Type', 17, 'fxt', 0, 'fx'], ['Forex Rate', 18, 'n', 0, 'fx'], ['($)', 4, 'cur'], ['Avg Entry', 5, 'n'], ['Qty', 6, 'i'], ['Position', 7, 'pos'], ['Market Price', 16, 'n', 1], ['Exit', 10, 'n'], ['Value Invested', 'vi', 'n', 1], ['Value Sold', 'vs', 'n', 1, 'fx'], ['Gain/Loss', 'pl', 'n', 1], ['(%)', 'pct', 'p', 1],
-          ['Ticker', 14, '', 1, 'hid'], ['Value Invested (' + MAINC + ')', 11, 'n', 1, 'hid'], ['Value Sold (' + MAINC + ')', 12, 'n', 1, 'hid'], ['Gain/Loss (' + MAINC + ')', 13, 'n', 1, 'hid']],
+          ['Ticker', 14, '', 1, 'hid'], ['Group', 'grpa', 't', 1, 'hid'], ['Value Invested (' + MAINC + ')', 11, 'n', 1, 'hid'], ['Value Sold (' + MAINC + ')', 12, 'n', 1, 'hid'], ['Gain/Loss (' + MAINC + ')', 13, 'n', 1, 'hid']],
         extra: [] },
       // Asset (revised 5 Dec 2026, Gunkhaz): no Account or Notes columns (kept in the Add/Edit pop-up: the account gives the Dashboard group), In Possession
       // beside Types, Asset Value (was Purchase Price), Age and Life Left as formula columns, Depreciation (%) and Sale (%) against the asset value, no Gain/Loss on Sale
@@ -3904,7 +3904,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       if (c[1] === 'ddp') { var P0 = +r[3] || 0; return P0 ? assetAt(r).dep / P0 : null; }
       // Sale (%) against the asset's value when sold: value at the sold date, or the projected final value once past its useful life (Gunkhaz, 5 Dec 2026)
       if (c[1] === 'slp') { var BK = assetAt(r).book; return BK && r[12] != null && r[12] !== '' ? ((+r[12] || 0) - BK) / BK : null; }
-      if (c[1] === 'grp') return grpOf(r[9]);
+      if (c[1] === 'grp') return grpOf(r[9]); // Asset: account in r[9]
+      if (c[1] === 'grpa') return grpOf(r[1]); // Credit, Receivable, Trading, Investing: account in r[1] (always hidden, like Excel's group)
       if (c[2] === 'ast') return inPos(r[c[1]]) ? 'Yes' : 'No';
       // Trading/Investing in the row's own currency (Gunkhaz, 30 Nov 2026): Value Invested = Qty × Avg Entry; Value Sold (SOLD only) = Qty × Exit;
       // Gain/Loss = Value Sold − Value Invested (HOLD with an Exit: Exit × Qty − Value Invested, as Excel). The MainCurrency values stay in the row for totals.

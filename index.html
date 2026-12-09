@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-SGwYPT1C7OnUvuBW1nwanEUoWjPHrYNCRF4lGWdPf2E=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-NkMRdE6h8EGid1i4igmqxa3DWIsnKys6McFSZq7c1k4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4186,7 +4186,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var spDef = sp; if (!cfg.noSpec && ls.spc && ls.spc.d && ls.spc.d.length) { var spcD = ls.spc.d; sp = { custom: true, tip: 'Your special filter', chip: ruleTxt(spcD), test: function (r) { return passAll(r, spcD); } }; }
       // the special filter also holds a sort (Gunkhaz, 9 Dec 2026): set from the Sort pop-up's special filter section; turning the special filter on also sorts by it
       var sps = !cfg.noSpec && ls.spc && Array.isArray(ls.spc.s) ? ls.spc.s.filter(function (x) { return allCols[x.c]; }) : [], hasSps = sps.length > 0;
-      var spSortTxt = hasSps ? 'Sort: ' + sps.map(function (x) { return allCols[x.c][0] + (x.asc ? ' A→Z' : ' Z→A'); }).join(', ') : '';
       var src = data.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return !isTot(x.r) && (!cfg.rowOk || cfg.rowOk(x.r)); });
       // the search looks within the filters and the special filter, it never turns them off (Gunkhaz, 5 Dec 2026)
       if (sp && ls.spec) src = src.filter(function (x) { return sp.test(x.r); });
@@ -4221,12 +4220,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         setL({ sel: s.length === 1 && s[0] === i ? [] : [i], anchor: i });
       }; }
       // ---- header click sorts; Shift+click adds the column as the next sort level ----
+      // a hand-made sort turns the special filter off but keeps the rows filtered: its rules move into the normal filters (Gunkhaz, 9 Dec 2026)
+      function sOff(o) { var l = getL(); if (!l.spec) return o; var keep = !l.filters.length && l.spc && Array.isArray(l.spc.d) && l.spc.d.length ? { filters: l.spc.d.map(function (f) { return Object.assign({}, f); }) } : {}; return Object.assign({ spec: false }, keep, o); }
       function headClick(k) { return function (e) {
         var l = getL(), s = l.sort.slice(), at = -1; s.forEach(function (x, j) { if (x.c === k) at = j; });
         if (e && e.shiftKey) { if (at >= 0) s[at] = { c: k, asc: !s[at].asc }; else s.push({ c: k, asc: true }); }
         else s = [{ c: k, asc: at >= 0 && s.length === 1 ? !s[0].asc : !isNumT(allCols[k][2]) && allCols[k][2] !== 'd' }];
         try { window.getSelection().removeAllRanges(); } catch (x) {}
-        setL({ sort: s, page: 0 });
+        setL(sOff({ sort: s, page: 0 }));
       }; }
       // rows per page: 50 (default) or 100 (Gunkhaz, 1 Dec 2026)
       var PER = ls.per === 100 ? 100 : 50, pages = Math.max(1, Math.ceil(src.length / PER)), page = Math.min(ls.page, pages - 1);
@@ -4280,7 +4281,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         cwSum = 52; cols.forEach(function (c, k0) { var kk = kindOf(c), w0 = kk ? kMax[kk] : cwW[k0]; cwSum += w0; head[k0 + 1].w = String(w0); head[k0 + 1].st = cmp ? '' : 'width:' + w0 + 'px;min-width:' + w0 + 'px'; });
       }
       // ---- chips above the table: every active sort level and filter, click to remove ----
-      var chips = sorts.map(function (s, j) { return { label: 'Sort ' + (j + 1) + ': ' + allCols[s.c][0] + (s.asc ? ' A→Z' : ' Z→A') + '  ×', tip: 'Remove this sort level', click: function () { setL(function (l) { var a = l.sort.slice(); a.splice(j, 1); return { sort: a, page: 0 }; }); } }; })
+      var chips = sorts.map(function (s, j) { return { label: 'Sort ' + (j + 1) + ': ' + allCols[s.c][0] + (s.asc ? ' A→Z' : ' Z→A') + '  ×', tip: 'Remove this sort level', click: function () { setL(function (l) { var a = l.sort.slice(); a.splice(j, 1); return sOff({ sort: a, page: 0 }); }); } }; })
         .concat(fChips());
       // Active chips (Gunkhaz, 5 Dec 2026): the whole filter is one short chip, keeping AND / OR and brackets, e.g.
       // "Filter: (Trans ≥ 25 Nov AND Trans ≤ 24 Dec) OR Bud: Dec 2026". The full rule shows on hover, or on a long press on a phone; a click clears the filter.
@@ -4427,13 +4428,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
               op: s.asc ? '1' : '0', ops: [opt('1', 'A → Z (ascending)'), opt('0', 'Z → A (descending)')], chOp: function (e) { setPop(function (p) { p.d[j].asc = e.target.value === '1'; return p; }); },
               hasVal: false, val: '', chVal: null, lid: '', vlist: [], rm: function () { setPop(function (p) { p.d.splice(j, 1); return p; }); } }; }),
             dbLvlAdd: function () { setPop(function (p) { var used = p.d.map(function (x) { return x.c; }), nx = 0; while ((used.indexOf(nx) >= 0 || allCols[nx][4] === 'pop') && nx < allCols.length - 1) nx++; p.d.push({ c: nx, asc: true }); return p; }); },
-            dbHasSpec: !cfg.noSpec, dbSpecLbl: 'Special filter', dbSpecTxt: sp || hasSps ? (sp && !sp.custom ? 'Default' : 'Yours') + (ls.spec ? ', on' : ', off') : 'None set',
-            dbSpecList: (sp ? (sp.custom ? ls.spc.d.map(ruleOne) : [{ join: '', txt: sp.chip }]) : []).concat(hasSps ? [{ join: '', txt: spSortTxt }] : []), dbSpecSetDis: !sortOk(P.d), dbSpecResetDis: !hasSps,
+            dbHasSpec: !cfg.noSpec, dbSpecLbl: 'Special filter sort', dbSpecTxt: hasSps ? 'Yours' + (ls.spec ? ', on' : ', off') : 'None set',
+            dbSpecList: hasSps ? sps.map(function (x, j) { return { join: String(j + 1) + '.', txt: allCols[x.c][0] + (x.asc ? ' A→Z' : ' Z→A') }; }) : [], dbSpecSetDis: !sortOk(P.d), dbSpecResetDis: !hasSps,
             dbSpecSet: function () { var d2 = getL().pop.d; if (!sortOk(d2)) return; var cp = d2.map(function (x) { return { c: x.c, asc: !!x.asc }; }); setL(function (l) { return { spc: Object.assign({}, l.spc || {}, { s: cp }), spec: true, filters: [], q: '', sort: cp.map(function (x) { return { c: x.c, asc: x.asc }; }), page: 0, sel: [], pop: null }; }); note('This sort is now part of the special filter. Reset special removes it.'); },
             dbSpecReset: function () { setL(function (l) { var o = Object.assign({}, l.spc || {}); delete o.s; return { spc: o.d && o.d.length ? o : null, page: 0, sel: [], pop: null }; }); note('Sort removed from the special filter.'); },
-            dbBtns: [{ label: 'Clear sort', cls: 'xb dbl', click: function () { setL({ pop: null, sort: [], page: 0 }); note('Sort cleared.'); } },
+            dbBtns: [{ label: 'Clear sort', cls: 'xb dbl', click: function () { setL(sOff({ pop: null, sort: [], page: 0 })); note('Sort cleared.'); } },
               { label: 'Cancel', cls: 'xb', click: closeP },
-              { label: 'Apply sort', cls: 'xb green', dis: !sortOk(P.d), click: function () { var d2 = getL().pop.d; if (!sortOk(d2)) return; setL({ pop: null, sort: d2, page: 0 }); note(d2.length ? 'Sorted by ' + d2.length + ' column' + (d2.length > 1 ? 's' : '') + '.' : 'Sort cleared.'); } }] });
+              { label: 'Apply sort', cls: 'xb green', dis: !sortOk(P.d), click: function () { var d2 = getL().pop.d; if (!sortOk(d2)) return; setL(sOff({ pop: null, sort: d2, page: 0 })); note(d2.length ? 'Sorted by ' + d2.length + ' column' + (d2.length > 1 ? 's' : '') + '.' : 'Sort cleared.'); } }] });
         }
         if (P.kind === 'filter') {
           // pick-only columns (Gunkhaz, 2 Dec 2026): a column chosen from a list when adding rows is chosen from a list here too (values that exist);
@@ -4458,10 +4459,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
               rm: function () { setPop(function (p) { p.d.splice(j, 1); return p; }); } }; }),
             dbLvlAdd: function () { setPop(function (p) { p.d.push({ c: 0, op: 'has', v: '', j: 'and' }); return p; }); },
             // special filter buttons (Gunkhaz, 2 Dec 2026): Set saves these rules as the page's one special filter (it replaces the one before); Reset brings back the default
-            dbHasSpec: !cfg.noSpec, dbSpecLbl: 'Special filter', dbSpecTxt: (sp || hasSps ? (sp && !sp.custom ? 'Default' : 'Yours') + (ls.spec ? ', on' : ', off') : 'None set'),
-            dbSpecList: (sp ? (sp.custom ? ls.spc.d.map(ruleOne) : [{ join: '', txt: sp.chip }]) : []).concat(hasSps ? [{ join: '', txt: spSortTxt }] : []), dbSpecSetDis: !allOk(P.d), dbSpecResetDis: !(sp && sp.custom) && !hasSps,
+            dbHasSpec: !cfg.noSpec, dbSpecLbl: 'Special filter', dbSpecTxt: (sp ? (sp.custom ? 'Yours' : 'Default') + (ls.spec ? ', on' : ', off') : 'None set'),
+            dbSpecList: sp ? (sp.custom ? ls.spc.d.map(ruleOne) : [{ join: '', txt: sp.chip }]) : [], dbSpecSetDis: !allOk(P.d), dbSpecResetDis: !(sp && sp.custom),
             dbSpecSet: function () { var d2 = validF(getL().pop.d); if (!d2.length) return; setL(function (l) { return Object.assign({ spc: Object.assign({}, l.spc || {}, { d: d2 }), spec: true, filters: [], q: '', page: 0, sel: [], pop: null }, l.spc && Array.isArray(l.spc.s) && l.spc.s.length ? { sort: l.spc.s.map(function (x) { return { c: x.c, asc: x.asc }; }) } : {}); }); note('Special filter set. Reset removes it.'); },
-            dbSpecReset: function () { setL({ spc: null, spec: !!(spDef && spDef.def), page: 0, sel: [], pop: null }); note(spDef ? 'Special filter back to the default.' : 'Special filter removed.'); },
+            dbSpecReset: function () { setL(function (l) { var o = Object.assign({}, l.spc || {}); delete o.d; var has = Array.isArray(o.s) && o.s.length; return { spc: has ? o : null, spec: has ? !!l.spec : !!(spDef && spDef.def), page: 0, sel: [], pop: null }; }); note(spDef ? 'Special filter back to the default.' : 'Special filter rules removed.'); },
             // Clear filters clears at once and leaves the pop-up open with one empty rule, so closing it keeps the filters cleared (Gunkhaz, 2 Dec 2026)
             dbBtns: [{ label: 'Clear filters', cls: 'xb dbl', click: function () { setL({ pop: { kind: 'filter', d: [{ c: 0, op: 'has', v: '', j: 'and' }] }, filters: [], spec: false, page: 0 }); note('Filters and the special filter cleared.'); } },
               { label: 'Cancel', cls: 'xb', click: closeP },

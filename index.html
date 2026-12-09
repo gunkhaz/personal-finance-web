@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-WjmcDRmZ67/1OE6Mgokqkz05DH0FKLQaEUdKckUQOmA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-YKMA6cMHjnvKAVWMtH87JnXW7K8US/KzLFDagdb/50Y=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2254,7 +2254,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // Dashboard (Gunkhaz, 2 Dec 2026): Investment is always its own line before Cash flow and never inside Expense, whatever the
     // Investment buys setting. So the Dashboard and its reports read the stored rows (buys stay transfers); restored at the end of this file.
     var _dInvV = d; if (d && self.state.d && self.state.d.tx && d.tx !== self.state.d.tx) d = Object.assign({}, d, { tx: self.state.d.tx });
-    if (_bp) st = Object.assign({}, st, { cur: st.bCur, grp: st.bGrp || 0, balAt: 0, start: '', end: '', month: 12, view: 0, bsCnt: st.bsCntB });
+    // Statement page (Gunkhaz, 9 Dec 2026): the balance sheet is on the last day of the header's Year and Period
+    if (_bp) st = Object.assign({}, st, { cur: st.bCur, grp: st.bGrp || 0, balAt: 1, start: '', end: '', year: +st.fsY || st.year, month: st.fsP ? (st.fsP - 1) % 12 : 12, view: 0, bsCnt: st.bsCntB });
     if (st.sheet === 'Dashboard' || st.report || _bp) dash = buildDash();
 
     if (_bp) out = Object.assign({}, out);
@@ -2824,6 +2825,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Statement page header (Gunkhaz, 9 Dec 2026): Account group and Currency (shared with the Balance page), then the
       // Year, Period and Count by of the income and cash flow statements. No Assets / Liabilities / Net worth here.
       Object.assign(out, { title1: 'Financial', title2: 'Statement', hdr: [sel('Account group', GROUPS, 'bGrp', { __drop: true }), sel('Currency', CURS, 'bCur'), selYear('Year', 'fsY'), sel('Period', PL, 'fsP', { __drop: true }), sel('Count by', VIEWS, 'fsV')] });
+      // the balance sheet (dashboard.js) is on the last day of the same Year and Period
+      var endD = fp ? new Date(fy, fp, 0) : new Date(fy, 12, 0), endL = endD.getDate() + ' ' + MONTHS[endD.getMonth()].slice(0, 3) + ' ' + fy;
+      out.bsDate = 'Period end · ' + endL; if (out.bsTitle) out.bsTitle = out.bsTitle.replace(/^Balance sheet/, 'Balance sheet · ' + endL);
       out.hasPop = !!(out.hasPop || (S0.wide || {}).is || (S0.wide || {}).cf);
     })();
     function finishReport(repName) {

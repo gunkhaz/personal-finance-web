@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-YpO56azZJdcu6SQCWacWBNPWE5fwZzunwPL/d7xLL5Y=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-5XlWIzVIsHSPYExGYnWrx7jKXKXV3XMoONtUlPCWIxs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -863,6 +863,8 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .dbtop .tchip{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* search clear button (5 Dec 2026); the browser's own clear mark is hidden so there is only one */
 .ibsearch input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}.ibsearch .ibclr{flex:none;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.7}.ibsearch .ibclr:hover{opacity:1;background:rgba(0,0,0,.06)}.ibsearch .ibclr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.app.dark .ibsearch .ibclr:hover{background:rgba(255,255,255,.08)}
+/* filter chip keeps full column names on one line; a long rule ends in … (full rule on hover or long press). Gunkhaz, 9 Dec 2026 */
+.dbtop .tfl{min-width:0;max-width:100%}.dbtop .tchips{min-width:0;max-width:100%}.dbtop .tchips .tchip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* Dashboard: Trends and Advisor cards (30 Nov 2026) */
 .trrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:16px;align-items:stretch;margin:16px 0}
 .trrow>section.card{margin:0}
@@ -4246,15 +4248,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         .concat(fChips());
       // Active chips (Gunkhaz, 5 Dec 2026): the whole filter is one short chip, keeping AND / OR and brackets, e.g.
       // "Filter: (Trans ≥ 25 Nov AND Trans ≤ 24 Dec) OR Bud: Dec 2026". The full rule shows on hover, or on a long press on a phone; a click clears the filter.
-      function fChips() {
-        var AB = { transaction: 'Trans', budget: 'Bud', category: 'Cat', sub: 'Sub', description: 'Desc', merchant: 'Merch', account: 'Acct', amount: 'Amt', instrument: 'Instr', position: 'Pos', principal: 'Princ', interest: 'Int', remaining: 'Rem', purchase: 'Purch', depreciation: 'Depr', market: 'Mkt', value: 'Val', projected: 'Proj', useful: 'Life', notes: 'Notes', debtors: 'Debtors', quantity: 'Qty', avg: 'Avg', forex: 'FX', name: 'Name', types: 'Type', type: 'Type', paid: 'Paid', term: 'Term', next: 'Next', current: 'Cur', lump: 'Lump', sold: 'Sold', sale: 'Sale', buy: 'Buy', sell: 'Sell', end: 'End', life: 'Life', age: 'Age', 'in': 'In', exit: 'Exit', gain: 'G/L' };
-        function ab(w) { var k = w.toLowerCase().replace(/[^a-z/%$()]/g, ''); return AB[k] || (w.length > 6 ? w.slice(0, 5) : w); }
-        function sh1(c) { var ws = c[0].split(' '); return ab(ws[0]); }
-        var cnt = {}; allCols.forEach(function (c) { var k = sh1(c); cnt[k] = (cnt[k] || 0) + 1; });
-        function shN(c) { var ws = c[0].split(' '), a = sh1(c); return cnt[a] > 1 && ws[1] ? a + ' ' + ab(ws[1]) : a; }
+      function fChips() { // full column names (Gunkhaz, 9 Dec 2026: no shortening), one chip starting with "Filter:"
         var SYM = { has: ':', is: ':', isnt: ' ≠', not: ' not', gt: ' >', ge: ' ≥', lt: ' <', le: ' ≤', empty: ' empty', full: ' not empty' };
         function sv(f, c) { var v = String(f.v == null ? '' : f.v); if (c[2] === 'd' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var y = v.slice(0, 4); v = (+v.slice(8, 10)) + ' ' + MS[+v.slice(5, 7) - 1] + (y === String(new Date().getFullYear()) ? '' : ' ' + y); } return v; }
-        function one(f) { var c = allCols[f.c]; if (!c) return ''; var vs = Array.isArray(f.vs) && f.vs.length > 1 && MULTI[f.op] ? f.vs.join('/') : sv(f, c); return shN(c) + (SYM[f.op] || ':') + (f.op === 'empty' || f.op === 'full' ? '' : ' ' + vs); }
+        function one(f) { var c = allCols[f.c]; if (!c) return ''; var vs = Array.isArray(f.vs) && f.vs.length > 1 && MULTI[f.op] ? f.vs.join('/') : sv(f, c); return c[0] + (SYM[f.op] || ':') + (f.op === 'empty' || f.op === 'full' ? '' : ' ' + vs); }
         if (!ls.filters.length) return [];
         var txt = ls.filters.map(function (f, j) { return (j > 0 ? (f.j === 'or' ? ' OR ' : ' AND ') : '') + '('.repeat(+f.lp || 0) + one(f) + ')'.repeat(+f.rp || 0); }).join(''), full = ruleTxt(ls.filters);
         return [{ label: 'Filter: ' + txt + '  ×', tip: full + ' (click to clear the filter)', full: full,

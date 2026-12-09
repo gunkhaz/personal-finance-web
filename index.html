@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/wAioWliW8t9LNcCQAlvusUxm9YxbZLb7yhvWE+iRss=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-dmtvZ/EXAMh9Hy0JGcMXbKrr9KO5emkZMnRfMj/HAJU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1466,6 +1466,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 .dstools .ibtn{border-radius:50%;border:0;background:#EEF1F2;color:#22323A}.dstools .ibtn:hover{background:#E2E7E9}.dstools .ibtn.i-add{background:#2E3F48;color:#fff}.dstools .ibtn.i-add:hover{background:#22323A}.dstools .ibtn.off{opacity:.45}
 .app.dark .dstools .ibtn{background:#26343B;color:#E8EEF1}.app.dark .dstools .ibtn.i-add{background:#E8EEF1;color:#1B262C}
 .lx-r.bad .lx-s>span:first-child{color:#C0392B;font-weight:600}
+/* bank bar colours legend (9 Dec 2026) */
+.lx-leg{padding:0 6px}.lx-legr{padding:0 8px 2px}.lx-legr .lx-n{display:none}.lx-legr .lx-pp{gap:4px 14px}
+.lx-lg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#586F7C;text-transform:none;letter-spacing:0}.lx-lg::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.lx-lg.a{--c:#C0392B}.lx-lg.s{--c:#8E5A9B}.lx-lg.t{--c:#2E7D9A}.lx-lg.f{--c:#3F7D2C}.app.dark .lx-lg{color:#C5D0D5}
+.lx-lg.in::before{background:repeating-linear-gradient(135deg,var(--c) 0 3px,color-mix(in srgb,var(--c) 50%,transparent) 3px 6px)}
 /* Balance page statements (8 Dec 2026): on a phone the item names wrap so the amounts stay in view,
    for the balance sheet, income statement and cash flow statement alike. */
 @media (max-width: 640px) {
@@ -3816,10 +3821,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (!used[k] && P.from === b[3]) { used[k] = 1; subs.push(y); } else if (m[2] === 'Transfer' && P.to === b[3]) ins.push(y); });
           var inB = o ? toIDR(o.B, C) : bI, free = o ? toIDR(o.J, C) : bI, send = o ? toIDR(o.I, C) : bI, used2 = Math.max(0, inB - free);
           var main = Object.assign(lxBase(x, 'lx-r m' + (enabled(b) ? '' : ' z'), b[3] || 'this bank'), lxTog(x), { name: b[3] || 'Bank', desc: b[4] || '', v: f2(+b[6] || 0), vc: 'lx-v' + tone(+b[6] || 0),
-            hasBar: true, bar: ['background:#C0392B;' + lxW(inB > 0 ? used2 / inB : 0), 'background:#3F7D2C;' + lxW(inB > 0 ? Math.max(0, free) / inB : 0)],
+            hasBar: true, bar: o ? (function () { var T = o.B + Math.max(0, o.F) + Math.max(0, o.D) + Math.max(0, o.Cx), st = function (c) { return 'background:repeating-linear-gradient(135deg,' + c + ' 0 4px,' + c + '80 4px 8px);'; };
+              return [['background:' + LXC.Allocated + ';', -o.H], ['background:' + LXC.Shared + ';', -o.G], ['background:' + LXC.Transfer + ';', -o.E], ['background:#3F7D2C;', Math.max(0, o.J)], [st(LXC.Shared), o.F], [st(LXC.Transfer), o.D], [st('#3F7D2C'), o.Cx]]
+                .map(function (q) { return q[0] + lxW(T > 0 ? Math.max(0, q[1]) / T : 0); }); })() : ['background:#C0392B;' + lxW(inB > 0 ? used2 / inB : 0), 'background:#3F7D2C;' + lxW(inB > 0 ? Math.max(0, free) / inB : 0)], // out: allocated, Shared, transfers; free; in (striped): Shared pool, transfers, extra (Gunkhaz, 9 Dec 2026)
             l: (tot > 0 ? fN(bI / tot * 100, 1) : '0,0') + '% of income · ' + bc + (o && Math.abs(o.G) > 0.005 ? ' · Share −' + fmx(toIDR(Math.abs(o.G), C), bc) : '') + (MULTI ? ' · ' + incName(b) : ''),
             r: (Math.abs(send - free) > 0.005 ? 'Send ' + fmx(send, bc) + ' · ' : '') + 'Free ' + fmx(free, bc) });
           return { cls: 'lx-g', rows: [main].concat(subs.map(function (y) { return subRow(y, bI); }), ins.map(function (y) { return subRow(y, bI, true); })), hasAdd: !!mAdd, addT: 'Add a modifier to ' + (b[3] || 'this bank'), add: function () { window.__budPre = { bank: b[3], cur: b[5], inc: MULTI ? incName(b) : null }; mAdd(); } }; });
+        if (G.length) G.unshift({ cls: 'lx-leg', hasAdd: false, rows: [{ cls: 'lx-h lx-legr', name: '', desc: '', v: '', vc: '', hasChip: false, hasArrow: false, hasTog: false, hasEd: false, hasBar: false, l: '', r: '', pp: [['Allocated', 'a'], ['Shared out', 's'], ['Transfer out', 't'], ['Free', 'f'], ['Shared in', 's in'], ['Transfer in', 't in'], ['Extra in', 'f in']].map(function (q) { return { t: q[0], c: 'lx-lg ' + q[1] }; }) }] });
         var rest = mods.filter(function (y, k) { return !used[k]; });
         if (rest.length) G.push({ cls: 'lx-g lx-o', hasAdd: false, rows: [{ cls: 'lx-h', name: 'Not under a bank above', desc: '', v: '', vc: '', hasChip: false, hasArrow: false, hasTog: false, hasEd: false, hasBar: false, pp: [], l: '', r: '' }].concat(rest.map(function (y) { return subRow(y, 0); })) });
         Object.assign(bankT, { isLx: true, lxG: G, lxHasP: false, lxP: [], lxEmpty: !G.length, lxEmptyT: 'No income banks yet. Press + to add one.' }); bankT.tcCls += ' lxc'; lxPg(bankT);

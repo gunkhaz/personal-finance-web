@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-bPc5DKTKiTNR0pErQ/8nbE1TmNX8jKrvTrZzbTQFLzg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-2AJLxwIHPolt7KxJmZyI4dc9Q/5rbULx5X2UY0GdnZs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3209,12 +3209,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var now = new Date(), nowK = now.getFullYear() + '-' + pad(now.getMonth() + 1), yN0 = +ry;
         // v2 (Gunkhaz, 8 Dec 2026): no month slider. The calendar opens on 12 month cards for the Record year; pick one to see its days.
         // v3 (Gunkhaz, 9 Dec 2026): month cards follow Count by (budget month or transaction date); days open only with Count by = Transaction date
-        // v5 (Gunkhaz, 9 Dec 2026): renamed "Transaction by month"; always by transaction date, whatever Count by says
-        var isDays = !!(st.rCalM && st.rCalM.slice(0, 4) === ry);
+        var byTx = st.rView === 1, isDays = byTx && !!(st.rCalM && st.rCalM.slice(0, 4) === ry);
         // v4 (9 Dec 2026): switching Count by to Budget month while days show goes straight back to the month cards (and forgets the month)
+        if (!byTx && (st.rCalM || st.rCalD) && !self._rcClr) { self._rcClr = true; setTimeout(function () { self._rcClr = false; self.setState({ rCalM: null, rCalD: null }); }, 0); }
         var cm = isDays ? st.rCalM : (nowK.slice(0, 4) === ry ? nowK : ry + '-' + (yN0 < now.getFullYear() ? '12' : '01'));
         var mon = MS.map(function () { return { i: 0, e: 0, t: 0, n: 0 }; });
-        LTX.forEach(function (t) { var x = String(t[0] || ''); if (x.slice(0, 4) !== ry || (rg !== 'All' && t[13] !== rg)) return; var o = mon[+x.slice(5, 7) - 1]; if (!o) return; var v = +t[12] || 0;
+        LTX.forEach(function (t) { var x = String(t[rdi] || ''); if (x.slice(0, 4) !== ry || (rg !== 'All' && t[13] !== rg)) return; var o = mon[+x.slice(5, 7) - 1]; if (!o) return; var v = +t[12] || 0;
           if (t[2] === 'Income') o.i += v; else if (t[2] === 'Expense') o.e += v; else if (t[2] === 'Transfer' && t[3] === 'From') o.t += Math.abs(v); else return; o.n++; });
         var cy = +cm.slice(0, 4), cmi = +cm.slice(5, 7) - 1, nd = new Date(cy, cmi + 1, 0).getDate(), lead = (new Date(cy, cmi, 1).getDay() + 6) % 7;
         var day = {}; for (var q = 1; q <= nd; q++) day[q] = { i: 0, e: 0, t: 0, tn: 0, n: 0, rows: [] };
@@ -3241,10 +3241,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var mCards = mon.map(function (o, i) { var k = ry + '-' + pad(i + 1), L = [];
           if (Math.abs(o.i) > 0.0049) L.push({ cls: 'rcv inc', v: fm(o.i, rcur), sv: shortA(o.i) }); if (Math.abs(o.e) > 0.0049) L.push({ cls: 'rcv exp', v: fm(o.e, rcur), sv: shortA(o.e) }); if (o.t > 0.0049) L.push({ cls: 'rcv trf', v: '⇄ ' + fm(o.t, rcur), sv: '⇄ ' + shortA(o.t) });
           return { cls: 'rcmon' + (o.n ? ' has' : ''), dis: 'false', m: MN[i], ms: MS[i], lines: L, n: o.n ? o.n + ' transaction' + (o.n === 1 ? '' : 's') : 'No transactions',
-            al: MN[i] + ' ' + ry + ': income ' + fm(o.i, rcur) + ', expense ' + fm(o.e, rcur) + ', transfers ' + fm(o.t, rcur) + '. Open its days.', click: setM(k) }; });
+            al: MN[i] + ' ' + ry + ': income ' + fm(o.i, rcur) + ', expense ' + fm(o.e, rcur) + ', transfers ' + fm(o.t, rcur) + '. Open its days.', click: byTx ? setM(k) : function () { self.setState({ rView: 1, rCalM: k, rCalD: null }); note('Count by switched to Transaction date to show the days.'); } }; });
         Object.assign(out, { rcIsDays: isDays, rcIsMonths: !isDays, rcMonCards: mCards, rcBack: function () { self.setState({ rCalM: null, rCalD: null }); },
-          rcSub: isDays ? 'Every transaction on the day it happened. Click a day to see its list.' : 'Counted by transaction date. Pick a month to see its days.',
-          rcTitle: 'Transaction by month · ' + (isDays ? MN[cmi] + ' ' + cy : ry),
+          rcSub: isDays ? 'Every transaction on the day it happened. Click a day to see its list.' : (byTx ? 'Pick a month to see its days. Counted by transaction date.' : 'Counted by budget month. Pick a month to see its days by transaction date.'),
+          rcTitle: 'Transaction calendar · ' + (isDays ? MN[cmi] + ' ' + cy : ry),
           rcWeek: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], rcCells: cells,
           rcFoot: !isDays ? [{ k: 'Income', v: fm(yT.i, rcur), cls: 'mrow inc' }, { k: 'Expense', v: fm(yT.e, rcur), cls: 'mrow exp' }, { k: 'Transfers', v: fm(yT.t, rcur), cls: 'mrow' }, { k: 'Transactions', v: String(yT.n), cls: 'mrow' }] : [{ k: 'Income', v: fm(mI, rcur), cls: 'mrow inc' }, { k: 'Expense', v: fm(mE, rcur), cls: 'mrow exp' }, { k: 'Transfers', v: fm(mT, rcur), cls: 'mrow' }, { k: 'Transactions', v: String(mN), cls: 'mrow' }],
           rcHasDay: isDays && !!sd, rcDayTitle: sd ? sel + ' ' + MN[cmi] + ' ' + cy + ' · ' + sd.n + ' transaction' + (sd.n === 1 ? '' : 's') : '', rcDayRows: sd ? sd.rows.map(trow) : [], rcDayEmpty: !!(sd && !sd.n), rcDayClose: function () { self.setState({ rCalD: null }); },
@@ -3254,7 +3254,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         rr.push(R([rc('Total', 'bl'), rc(fm(mI, rcur), 'n pos'), rc(fm(mE, rcur), 'n neg'), rc(fm(mT, rcur), 'n'), rc(String(mN), 'n')], 'tot'));
         if (!isDays) { rr = mon.map(function (o, i) { return R([rc(MN[i], 'bl'), rc(fm(o.i, rcur), 'n' + (o.i > 0.0049 ? ' pos' : '')), rc(fm(o.e, rcur), 'n' + (o.e < -0.0049 ? ' neg' : '')), rc(fm(o.t, rcur), 'n'), rc(String(o.n), 'n')], 'gold'); });
           rr.push(R([rc('Total', 'bl'), rc(fm(yT.i, rcur), 'n pos'), rc(fm(yT.e, rcur), 'n neg'), rc(fm(yT.t, rcur), 'n'), rc(String(yT.n), 'n')], 'tot')); }
-        out.rcRep = { title: 'Transaction by month', head: [isDays ? 'Day' : 'Month', 'Income', 'Expense', 'Transfers', 'Transactions'], rows: rr };
+        out.rcRep = { title: 'Transaction calendar', head: [isDays ? 'Day' : 'Month', 'Income', 'Expense', 'Transfers', 'Transactions'], rows: rr };
       })();
       Object.assign(out, { isRecord: true, hasTables: true, netCur: rcur, netTitle: 'Monthly summary · ' + st.rYear, netSub: 'Income, expense, investment and net cash flow for each month.', title1: 'Record', title2: 'Summary',
         hdr: [sel('Account group', GROUPS, 'rGrp', { __drop: true }), sel('Currency', CURS, 'rCur', { __drop: true }), selYear('Year', 'rYear'), sel('Count by', VIEWS, 'rView', { __note: st.rView === 0 ? 'Count by budget month: an entry counts in the month it is budgeted for. Your salary paid on 24 Nov for December counts in December.' : 'Count by transaction date: an entry counts on the day the money actually moved. Your salary paid on 24 Nov counts in November.' }), sel('View by', ['Categories', 'Sub Categories'], 'rCat')] });

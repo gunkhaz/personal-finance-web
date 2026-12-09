@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-lu2cbm/w2hbG5nq2UKX3qp6UVuOpNjtVY/nWD847sPg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ys555NFYJ9EunMuKbd59fiWFH5evrtnMduLyh0IFk0E=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1517,6 +1517,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 .tgrid>section.spj{border-radius:0;margin-bottom:-16px;box-shadow:none;border-top:0}
 .tgrid>section.spj.spjL{border-bottom-left-radius:20px;border-bottom-right-radius:20px;margin-bottom:0}
 .tgrid>section.spj>.spmodh{margin:0 20px;padding-top:14px}
+.i-port{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012h12%22%2F%3E%3Cpath%20d%3D%22M12%207l5%205-5%205%22%2F%3E%3Cpath%20d%3D%22M20%204v16%22%2F%3E%3C%2Fsvg%3E")}
 /* Balance page statements (8 Dec 2026): on a phone the item names wrap so the amounts stay in view,
    for the balance sheet, income statement and cash flow statement alike. */
 @media (max-width: 640px) {
@@ -3822,7 +3823,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           cols: [['Item', 0], ['($)', 1, 'cur'], ['Amount', 2, 'n'], ['Shared by', function (r) { return r[3] || 'Everyone'; }, 'tx', 1], ['Shared by', 3, 'ms', 0, 'pop'], ['Paid by', 6, 'sppl'], ['Fixed part for', 4, 'sppl'], ['Fixed part', 5, 'n']], extra: [], req: [0, 1, 2, 6], // a fixed part: that person pays it in full, the rest of the line is split among the others
           lists: function (ty) { if (ty === 'ms') return SPL.bill.slice(); if (ty === 'sppl') return SPL.names.slice(); return null; },
           addDef: function (v) { v[1] = SPL.CUR; v[6] = SPL.me || ''; },
-          check: function (rows) { if (!SPL.PID) return 'Add a bill first, then add its expenses.'; if (!SPL.names.length) return 'Add the people of this bill first.'; var b = rows.filter(function (R) { return R.v && R.v[4] && !(+R.v[5] > 0); })[0]; return b ? 'A fixed part needs an amount above 0.' : ''; },
+          check: function (rows) { if (!SPL.PID) return 'Add a bill first, then add its expenses.'; if (!SPL.names.length) return 'Add the people of this bill first.'; if (rows.some(function (R) { return +R.v[2] < 0 || +R.v[5] < 0; })) return 'Amounts cannot be negative.'; var b = rows.filter(function (R) { return R.v && R.v[4] && !(+R.v[5] > 0); })[0]; return b ? 'A fixed part needs an amount above 0.' : ''; },
           calc: function (r) { r[8] = SPL.PID; if (r[2] == null) r[2] = 0; if (!r[4]) r[5] = null; },
           sums: function (vis, sm) { return [sm('Total · ' + SPL.CUR, SPL.c(sumBy(vis, function (r) { return toIDR(+r[2] || 0, r[1]); })))]; } },
         SplPay: { noSpec: true, noPer: true, key: 'splitPays', rowOk: function (r) { return !!SPL.PID && r[6] === SPL.PID; }, t: ['Budget', 'Planning'], len: 6, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Payments',
@@ -3830,7 +3831,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           cols: [['Date', 0, 'd'], ['From', 1, 'sppl'], ['To', 2, 'sppl'], ['($)', 3, 'cur'], ['Amount', 4, 'n']], extra: [], req: [0, 1, 2, 3, 4],
           lists: function (ty) { if (ty === 'sppl') return SPL.names.slice(); return null; },
           addDef: function (v) { v[0] = splToday(); v[2] = SPL.me || ''; v[3] = SPL.CUR; },
-          check: function (rows) { if (!SPL.PID) return 'Add a split first.'; var bad = rows.filter(function (R) { return R.v[1] && R.v[1] === R.v[2]; }).length; return bad ? 'From and To must be different people.' : ''; },
+          check: function (rows) { if (!SPL.PID) return 'Add a split first.'; if (rows.some(function (R) { return +R.v[4] < 0; })) return 'Amounts cannot be negative.'; var bad = rows.filter(function (R) { return R.v[1] && R.v[1] === R.v[2]; }).length; return bad ? 'From and To must be different people.' : ''; },
           calc: function (r) { r[6] = SPL.PID; },
           sums: function (vis, sm) { return [sm('Paid · ' + SPL.CUR, SPL.c(sumBy(vis, function (r) { return toIDR(+r[4] || 0, r[3]); })))]; } },
         SplRule: { noSpec: true, noPer: true, key: 'splitRules', rowOk: function (r) { return !!SPL.PID && r[6] === SPL.PID; }, t: ['Budget', 'Planning'], len: 6, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Payment rules',
@@ -3858,6 +3859,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         // the sheet's order (Gunkhaz picked option A, 9 Dec 2026): 1 Bill, 2 People, 3 Expenses, 4 Payment rules (+ paid before), 5 Result; one joined section
         var W = 'flex: 1 1 100%', T = { wrap: W, tcCls: 'tcard', hasTitle: true, thCls: '', title: 'Split expenses', hasSub: true, sub: 'Pick a bill: see what each person owes, and set its people, expenses and payments. Drag a bill to move it; tick it when completed.', head: [], rows: [], hasPager: false, isSpl: true, splTop: true };
         out.tables.push(T);
+        // carry over (Gunkhaz, 9 Dec 2026): a new bill with the same people; each amount still unpaid becomes a line owed by that person to the one it is owed to
+        var port = guard(function () { if (!SPL.P) { note('Pick a bill first.'); return; } if (!SPL.set.length) { note('Nothing is unpaid in this bill.'); return; }
+          var d = self.state.d, nid = 'sp' + Date.now().toString(36), L = (d.splits || []).slice(), from = SPL.P[0] || 'Bill'; L.push(['Carried from ' + from, splToday(), null, nid, null]);
+          var Pp = (d.splitPeople || []).concat((d.splitPeople || []).filter(function (r) { return Array.isArray(r) && r[3] === SPL.PID; }).map(function (r) { var c = r.slice(); c[3] = nid; return c; }));
+          var I = (d.splitItems || []).concat(SPL.set.map(function (x) { return ['Unpaid from ' + from, MAINC, Math.round(conv(x.v, MAINC) * 100) / 100, x.f, null, null, x.t, null, nid]; }));
+          self.setState({ d: Object.assign({}, d, { splits: L, splitPeople: Pp, splitItems: I }), splPick: nid }); note('New bill made with ' + SPL.set.length + ' unpaid amount' + (SPL.set.length > 1 ? 's' : '') + '.'); });
         var copy = guard(function () { if (!SPL.P) { note('Pick a split to copy first.'); return; } var d = self.state.d, nid = 'sp' + Date.now().toString(36), L = (d.splits || []).slice(); L.push([(SPL.P[0] || 'Bill') + ' (copy)', splToday(), SPL.P[2] || null, nid, null]);
           var I = (d.splitItems || []).concat(SPL.items.map(function (r) { var c = r.slice(); c[8] = nid; return c; })), Ru = d.splitRules || [], Pp = (d.splitPeople || []).concat((d.splitPeople || []).filter(function (r) { return Array.isArray(r) && r[3] === SPL.PID; }).map(function (r) { var c = r.slice(); c[3] = nid; return c; })), nd = Object.assign({}, d, { splits: L, splitItems: I, splitRules: Ru, splitPeople: Pp }); self.setState({ d: nd, splPick: nid }); note('Bill copied with its people and expenses. Paid before starts empty.'); });
         // completed = a tick on the bill (splits r[5]); bills move by drag like the incomes (Gunkhaz, 9 Dec 2026)
@@ -3872,7 +3879,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             return { name: r[0] || 'Split', meta: (r[1] ? fmtD(r[1]) : '') + ' · ' + n + ' item' + (n === 1 ? '' : 's') + (r[5] === true ? ' · completed' : ''), cls: 'dsinc' + (k === SPL.pk ? ' on' : '') + (r[5] === true ? ' done' : ''), on: k === SPL.pk ? 'true' : 'false', click: function () { self.setState({ splPick: r[3] }); },
               tcls: 'dsitog' + (r[5] === true ? ' on' : ''), done: r[5] === true ? 'true' : 'false', tip: r[5] === true ? 'Completed: untick to open it again' : 'Tick when this bill is completed', tog: splDoneOf(k) }; }).filter(Boolean),
           splTools: (lT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'split').replace(/ selected split/, ' this split').replace(/^Add split$/, 'Add a split') }); })
-            .concat([{ isBtn: true, cls: 'ibtn i-copy' + (SPL.P ? '' : ' off'), tip: 'Copy this bill with its people and expenses', click: copy }]),
+            .concat([{ isBtn: true, cls: 'ibtn i-copy' + (SPL.P ? '' : ' off'), tip: 'Copy this bill with its people and expenses', click: copy }, { isBtn: true, cls: 'ibtn i-port' + (SPL.P && SPL.set.length ? '' : ' off'), tip: 'Carry what is still unpaid into a new bill', click: port }]),
           splStats: [{ k: 'Total · ' + SPL.CUR, v: SPL.f(SPL.tot), c: SPL.tot > 0.005 ? 'pos' : '' }, { k: 'Still to settle · ' + SPL.CUR, v: SPL.f(SPL.left), c: SPL.left > 0.005 ? 'neg' : '' }],
           splCurBox: { label: 'Show in', value: SPL.CUR, options: curList, change: function (e) { self.setState({ splCur: e.target.value }); }, prev: function () { var k = curList.indexOf(SPL.CUR); self.setState({ splCur: curList[(k - 1 + curList.length) % curList.length] }); }, next: function () { var k = curList.indexOf(SPL.CUR); self.setState({ splCur: curList[(k + 1) % curList.length] }); } },
           splExp: function () { repGo('spl'); },
@@ -3880,7 +3887,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             return { cls: 'dsacc', name: x.n, desc: st2, send: SPL.f(Math.abs(x.b)), sendCls: 'dssend' + (x.b > 0 ? ' pos' : x.b < 0 ? ' neg' : ''),
               lines: [{ k: 'Share', v: SPL.f(-x.sh), c: 'dsv' + tone(-x.sh), lc: '' }, { k: 'Paid for items', v: SPL.f(x.pd), c: 'dsv' + tone(x.pd), lc: '' }, { k: 'Payments', v: SPL.f(x.py), c: 'dsv' + tone(x.py), lc: '' }] }; }),
           // payment check (Gunkhaz, 9 Dec 2026): what each person should hand over (share − paid for items) against what they did (Paid before), so anything overdue or overpaid shows
-          splHasChk: SPL.rows.length > 0, splChk: SPL.chk.map(function (c) { return { n: c.n, due: SPL.f(c.due), dc: tone(-c.due).trim(), paid: SPL.f(c.paid), pc: tone(c.paid).trim(), st: c.st, sc: 'spck-s ' + c.sc }; }),
+          splHasChk: false, // payment check removed (Gunkhaz, 9 Dec 2026) splChk: SPL.chk.map(function (c) { return { n: c.n, due: SPL.f(c.due), dc: tone(-c.due).trim(), paid: SPL.f(c.paid), pc: tone(c.paid).trim(), st: c.st, sc: 'spck-s ' + c.sc }; }),
           splHasSet: SPL.set.length > 0, splSet: SPL.set.map(function (x) { return { f: x.f, t: x.t, v: SPL.f(x.v) + ' ' + SPL.CUR }; }),
           splItT: '' });
         // one section like Income & disbursement (Gunkhaz, 9 Dec 2026): bill picker, result with its export, then People, Expenses and Payment under small headings in the same card
@@ -3904,8 +3911,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (SPL.set.length || SPL.pays.length) out.tables.push({ wrap: W, tcCls: 'tcard bpc', hasTitle: true, title: 'Who pays whom', head: [], rows: [], repHead: [H('From'), H('To'), H('Status'), H('Amount', 'n')],
           repRows: function () { return SPL.pays.map(function (r) { return { cls: '', cells: [ro(r[1] || '', 'bl'), ro(r[2] || ''), ro('Paid' + (r[0] ? ' ' + fmtD(r[0]) : '')), ro(SPL.f(toIDR(+r[4] || 0, r[3] || MAINC)), 'n')] }; })
             .concat(SPL.set.map(function (x) { return { cls: '', cells: [ro(x.f, 'bl'), ro(x.t), ro('To pay'), ro(SPL.f(x.v), 'n b')] }; })); } });
-        out.tables.push({ wrap: W, tcCls: 'tcard bpc', hasTitle: true, title: 'Payment check', head: [], rows: [], repHead: [H('Person'), H('Should hand over', 'n'), H('Handed over', 'n'), H('Status')],
-          repRows: function () { return SPL.chk.map(function (c) { return { cls: '', cells: [ro(c.n, 'bl'), ro(SPL.f(c.due), 'n'), ro(SPL.f(c.paid), 'n'), ro(c.st, c.sc === 'bad' ? 'neg' : '')] }; }); } });
         var i0 = out.tables.length; dbRun('SplItem'); if (out.tables[i0]) out.tables[i0].title = 'Expenses'; }
       // no search and no export on the tables of this page (Gunkhaz, 3 Dec 2026); the disbursement export covers banks and modifiers
       // ---- list style (Gunkhaz picked option B, 9 Dec 2026): tables drawn as rows like the planner and Subscription ----

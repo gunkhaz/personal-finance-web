@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-vZMOXPcE1jahWDSgrikwnAXmpE4+P/p0o2TbUANSfqY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-lsd21pv8MQMMB7r5XasfNwePr02+HkSnCwyGLYL0ebQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1953,7 +1953,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     function fm(idr, cur) { var v = conv(idr, cur); if (Math.abs(v) < 0.005) v = 0; return rOf(cur) >= 1000 ? f2(v) : f0(v); }
     function set(o) { return function () { self.setState(o); }; }
     function note(m) { self.setState({ msg: m }); }
-    function pendDel(p) { if (self.state.locked) { note('The workbook is locked. Unlock it with the lock icon on the Dashboard before changing data.'); return; } var o = self.state.pend; clearTimeout(window.__pfPendT); window.__pfPendFor = null; if (o && o.run) o.run(); self.setState({ pend: p, msg: '' }); }
+    function pendDel(p) { if (self.state.locked) { note('The workbook is locked. Unlock it with the lock icon on the Dashboard before changing data.'); return; } pendFlush(); self.setState({ pend: p, msg: '' }); }
+    // 9 Dec 2026 (Gunkhaz): when a new confirmation starts while one is still counting down, the waiting one goes ahead now
+    function pendFlush() { var o = self.state.pend; if (!o) return; clearTimeout(window.__pfPendT); window.__pfPendFor = null; self.setState({ pend: null }); if (o.run) o.run(); }
     function guard(fn) { return function (e) { if (self.state.locked) { note('The workbook is locked. Unlock it with the lock icon on the Dashboard before changing data.'); return; } fn(e); }; }
     function cyc(key, list, dir) { return function () { var o = {}; o[key] = (self.state[key] + dir + list.length) % list.length; self.setState(o); }; }
     function sel(label, list, key, after) {
@@ -4340,7 +4342,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var on = !!selSet[x.i], tr = name === 'Log' && x.r[2] === 'Transfer';
         return { cls: 'dbr' + (on ? ' rsel' : '') + (pendIds[x.i] ? ' dbpend' : ''), click: rowClick(x.i), raw: x.r, di: x.i, // raw/di/ed/del: pages that draw rows as lists with their own edit and delete buttons (Budget)
           ed: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setL({ sel: [x.i], anchor: x.i, pop: { kind: 'edit', all: {}, rows: [{ i: x.i, v: toDraft(data[x.i] || self.state.d[key][x.i]) }] } }); },
-          del: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setL({ sel: [x.i], anchor: x.i, pop: { kind: 'del', ids: [x.i] } }); },
+          del: function (e) { if (e && e.stopPropagation) e.stopPropagation(); var ids = delFlush([x.i]); if (!ids.length) return; setL({ sel: ids, anchor: ids[0], pop: { kind: 'del', ids: ids } }); },
           cells: [(function () { var b = ro('', 'dbck'); b.ro = false; b.cb = true; b.v = on ? 'true' : 'false'; b.rv = ''; b.cbcls = 'dbcb' + (on ? ' on' : ''); b.ch = function () {}; b.al = (on ? 'Unselect' : 'Select') + ' this row'; return b; })()].concat(cols.map(function (c, k) {
             var v = cellVal(x.r, c), t = cellTxt(v, c[2]), nm = isNumT(c[2]);
             var tone = toneOf(x.r, c, v);
@@ -4632,7 +4634,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var nS = ls.sel.length, nF = ls.filters.length, nO = sorts.length;
       var needSel = function (what) { note('Select one or more rows first, then press ' + what + '.'); };
       var openEd = guard(function () { var l = getL(); if (!l.sel.length) { needSel('Edit'); return; } var ids = l.sel.slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }); setL({ pop: { kind: 'edit', all: {}, rows: ids.map(function (i) { return { i: i, v: toDraft(data[i] || self.state.d[key][i]) }; }) } }); });
-      var openDel = guard(function () { var l = getL(); if (!l.sel.length) { needSel('Delete'); return; } setL({ pop: { kind: 'del', ids: l.sel.slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }) } }); });
+      // 9 Dec 2026 (Gunkhaz): opening a new Delete confirmation lets a delete still counting down go ahead first.
+      // Rows are matched by the row itself, not by position, because the earlier delete moves the positions.
+      function delFlush(ids) { var cur = self.state.d[key], refs = ids.map(function (i) { return cur[i]; }); pendFlush(); var now = self.state.d[key]; if (now === cur) return ids; return refs.map(function (r) { return now.indexOf(r); }).filter(function (i) { return i >= 0; }); }
+      var openDel = guard(function () { var l = getL(); if (!l.sel.length) { needSel('Delete'); return; } var ids = delFlush(l.sel.slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); })); if (!ids.length) return; setL({ sel: ids, pop: { kind: 'del', ids: ids } }); });
       var openAdd = guard(function () { var v = toDraft(null); if (cfg.addDef) cfg.addDef(v); /* every field starts empty (Gunkhaz, 2 Dec 2026) */ setL({ pop: { kind: 'add', rows: [{ v: v }] } }); });
       function ib(tip, ic, click, o) { return Object.assign({ isBtn: true, isSep: false, isSearch: false, isSel: false, cls: 'ibtn ' + ic, tip: tip, click: click, dis: false, hasN: false, n: '' }, o || {}); }
       var SEP = { isSep: true, isBtn: false, isSearch: false, isSel: false };

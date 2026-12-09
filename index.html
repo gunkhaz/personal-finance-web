@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-3rsomqX3QKJLe+iElYQgjITpruDzYZD77bSW3bnhYzk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-YpO56azZJdcu6SQCWacWBNPWE5fwZzunwPL/d7xLL5Y=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1600,7 +1600,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       cur: 0, grp: 1, month: 12, year: 2026, view: 0, start: '', end: '', cal: null, pv: {}, wide: {}, help: {}, setTab: 0, addv: {},
       budIdx: 0, budSort: false, bfMode: 0, ieCat: 0, bsBy: 0, bsCnt: 0, ieType: 1, ieTop: 0, ieSort: true, accIdx: 0, accSort: true, invM: 0, balAt: 0, balDate: '', invK: 0, invSort: true, bsIdx: 0,
       rGrp: 1, rCur: 0, rYear: 2026, rView: 0, rCat: 0, rChart: 0, rCalM: null, rCalD: null,
-      bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsP: 0, fsV: 0, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
+      bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsM: 12, fsV: 0, fsBal: 1, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
       pGrp: 0, pInc: 0, pCur: 0, budSel: -1, annSel: -1, earnSel: -1,
       led: {}, dbSel: {},
       sTk: 0, sYear: 2026, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
@@ -2283,8 +2283,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // Dashboard (Gunkhaz, 2 Dec 2026): Investment is always its own line before Cash flow and never inside Expense, whatever the
     // Investment buys setting. So the Dashboard and its reports read the stored rows (buys stay transfers); restored at the end of this file.
     var _dInvV = d; if (d && self.state.d && self.state.d.tx && d.tx !== self.state.d.tx) d = Object.assign({}, d, { tx: self.state.d.tx });
-    // Statement page (Gunkhaz, 9 Dec 2026): the balance sheet is on the last day of the header's Year and Period
-    if (_bp) st = Object.assign({}, st, { cur: st.bCur, grp: st.bGrp || 0, balAt: 1, start: '', end: '', year: +st.fsY || st.year, month: st.fsP ? (st.fsP - 1) % 12 : 12, view: 0, bsCnt: st.bsCntB });
+    // Statement page (Gunkhaz, 9 Dec 2026): the balance sheet follows the header's Month, Year and Balances (period end or projected);
+    // always the full sheet with fixed assets and unrealized gains counted (no Section or Fixed assets & gains pickers there)
+    if (_bp) st = Object.assign({}, st, { cur: st.bCur, grp: st.bGrp || 0, balAt: st.fsBal == null ? 1 : st.fsBal, start: '', end: '', year: +st.fsY || st.year, month: st.fsM == null ? 12 : st.fsM, view: 0, bsIdx: 0, bsCnt: 1 });
     if (st.sheet === 'Dashboard' || st.report || _bp) dash = buildDash();
 
     if (_bp) out = Object.assign({}, out);
@@ -2787,7 +2788,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var S0 = self.state, mc = CURS[S0.bCur], g = GROUPS[S0.bGrp || 0], tx = (S0.d && S0.d.tx) || d.tx;
       var fv = (S0.fsV || 0) % 2, di = fv === 0 ? 1 : 0;
       var fy = +S0.fsY || +S0.year; st.fsY = fy; // any year from 1900 (typed or picked), like the top-bar year
-      var PL = ['Full year'].concat(MONTHS), fp = (S0.fsP || 0) % PL.length;
+      var ML = MONTHS.concat(['Full year']), fm0 = S0.fsM == null ? 12 : S0.fsM % 13, fp = fm0 === 12 ? 0 : fm0 + 1; // same Month list as the Dashboard
       var from = fy + '-' + (fp ? pad(fp) : '01') + '-01', to = fy + '-' + (fp ? pad(fp) : '12') + '-31';
       var per = (fp ? MONTHS[fp - 1] : 'Full year') + ' ' + fy;
       var rowsP = tx.filter(function (t) { var x = String(t[di] || ''); return x >= from && x <= to && (g === 'All' || t[13] === g); });
@@ -2800,7 +2801,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           prev: function () { setV((i + list.length - 1) % list.length); }, next: function () { setV((i + 1) % list.length); },
           change: function (e) { setV(Math.max(0, list.map(String).indexOf(e.target.value))); } };
       }
-      st.fsP = fp; st.fsV = fv; // the page header (below) reads them from st
+      st.fsM = fm0; st.fsV = fv; st.fsBal = S0.fsBal == null ? 1 : S0.fsBal % 2; // the page header (below) reads them from st
       function wideOf(k, name) { var on = !!(S0.wide || {})[k]; return { cls: on ? 'card balbs wide' : 'card balbs', on: on ? 'true' : 'false', label: (on ? 'Shrink ' : 'Expand ') + name, d: on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', click: function () { var o = Object.assign({}, self.state.wide); o[k] = !o[k]; self.setState({ wide: o }); } }; }
       function view(rows) { return [].concat.apply([], rows.map(function (r, ri) { return r.cls === 'sec' && ri > 0 ? [{ cls: 'gap', line: '', amt: '', acls: '' }, r] : [r]; })); }
 
@@ -2853,10 +2854,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       });
       // Statement page header (Gunkhaz, 9 Dec 2026): Account group and Currency (shared with the Balance page), then the
       // Year, Period and Count by of the income and cash flow statements. No Assets / Liabilities / Net worth here.
-      Object.assign(out, { title1: 'Financial', title2: 'Statement', hdr: [sel('Account group', GROUPS, 'bGrp', { __drop: true }), sel('Currency', CURS, 'bCur'), selYear('Year', 'fsY'), sel('Period', PL, 'fsP', { __drop: true }), sel('Count by', VIEWS, 'fsV')] });
+      Object.assign(out, { title1: 'Financial', title2: 'Statement', hdr: [sel('Account group', GROUPS, 'bGrp', { __drop: true }), sel('Currency', CURS, 'bCur'), sel('Month', ML, 'fsM', { __drop: true }), selYear('Year', 'fsY'), sel('Count by', VIEWS, 'fsV', { __note: 'Count by applies to the income and cash flow statements. Balances always count by transaction date.' }), sel('Balances', ['Projected', 'Period end'], 'fsBal', { __note: 'Period end: balances on the last day of the month or year above. Projected: every entry, including future-dated ones such as instalments.' })] });
       // the balance sheet (dashboard.js) is on the last day of the same Year and Period
       var endD = fp ? new Date(fy, fp, 0) : new Date(fy, 12, 0), endL = endD.getDate() + ' ' + MONTHS[endD.getMonth()].slice(0, 3) + ' ' + fy;
-      out.bsDate = 'Period end · ' + endL; if (out.bsTitle) out.bsTitle = out.bsTitle.replace(/^Balance sheet/, 'Balance sheet · ' + endL);
+      var proj = st.fsBal === 0, bby0 = (out.bsSels || []).filter(function (x) { return x.label === 'balance sheet breakdown'; })[0];
+      out.bsDate = proj ? 'Projected · all entries' : 'Period end · ' + endL;
+      out.bsTitle = 'Balance sheet · ' + per + ' · ' + (proj ? 'projected' : 'as of ' + endL) + (bby0 ? ' · ' + bby0.value.replace('By ', 'by ') : '');
+      out.bsSels = bby0 ? [bby0] : [];
       out.hasPop = !!(out.hasPop || (S0.wide || {}).is || (S0.wide || {}).cf);
     })();
     function finishReport(repName) {
@@ -3026,7 +3030,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     }
     // Income and cash flow statements (8 Dec 2026): period and count-by come from the statement cards, not the Balance page defaults
     if (_bp && (st.report === 'IncomeStmt' || st.report === 'CashFlow') && out.repInfo) out.repInfo = out.repInfo.map(function (m) { return m.label === 'Period' ? { label: 'Period', value: out.fsPer, cls: m.cls } : m.label === 'Count by' ? { label: 'Count by', value: out.fsView, cls: m.cls } : m; });
-    if (_bp && st.report === 'Balance' && out.repInfo) out.repInfo = out.repInfo.filter(function (m) { return m.label !== 'Count by' && m.label !== 'Period'; }).map(function (m) { return m.label === 'Period' ? { label: 'Period', value: out.bsDate, cls: m.cls } : m; });
+    // Statement page balance sheet report: the header's period and the Balances choice instead of Count by
+    if (_bp && st.report === 'Balance' && out.repInfo) out.repInfo = out.repInfo.filter(function (m) { return m.label !== 'Count by'; }).map(function (m) { return m.label === 'Period' ? { label: 'Period', value: out.fsPer, cls: m.cls } : m; }).concat([{ label: 'Balances', value: st.fsBal === 0 ? 'Projected' : 'Period end' }]);
     st = _st0;
     // ---------- Record ----------
     if (st.sheet === 'Record') {

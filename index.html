@@ -725,6 +725,15 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
   .navrow::-webkit-scrollbar{display:none}
   .navrow>.tab{flex:0 0 auto;white-space:nowrap;padding-left:clamp(6px,calc(2.734vw - 28px),14px);padding-right:clamp(6px,calc(2.734vw - 28px),14px)}
 }
+
+/* Pop-up forms size to their content (design thread, 9 Dec 2026). The Add, Edit and Delete rows pop-ups
+   were always almost full screen wide, even for a table with only 4 columns. On desktop they now shrink to
+   fit their columns, never wider than before (full width less 16px) and never narrower than 720px.
+   The hint and warning lines wrap to that width instead of stretching the window. */
+@media (min-width:641px){
+  .modalbg .dbmodal.wide{width:fit-content;min-width:min(720px,calc(100vw - 16px));max-width:calc(100vw - 16px)}
+  .dbmodal.wide .dbhint,.dbmodal.wide .dbwarn{contain:inline-size}
+}
 /* Database pages (Transaction, Credit, Receivable, Trading, Investing): button tool bar, selection, pop-ups. 30 Nov 2026. */
 .xhdr.bar .xb.tb{display:inline-flex;align-items:center;gap:6px}
 .xhdr.bar .xb.tb::before{content:"";width:15px;height:15px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}

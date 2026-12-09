@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-IlGig7UtHVZsjtsUhP8mzfwUNiOKBdhhzq79t220uRs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-OYi7OMWnvMAgwYTAkYBEwrs4TwYbCmO5Bfuh95VnRvI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1462,6 +1462,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 @media (max-width:640px){.lxbar{padding:6px 14px 8px}.lxpill .lxbl{display:none}.lxpill{padding:0 10px}
   .lx-r{grid-template-columns:minmax(0,1fr) auto auto}.lx-r .lx-tg{grid-row:1/2;justify-self:end}.lx-r .lx-ics{grid-column:3;grid-row:2/4;justify-self:end}.lx-r:not(:has(.lx-tg)) .lx-ics{grid-row:1/4}
   .lx-ic{width:24px;height:24px}.lx-add{margin-left:16px}}
+/* income and split pickers: round buttons like Settings and the lists (Gunkhaz, 9 Dec 2026) */
+.dstools .ibtn{border-radius:50%;border:0;background:#EEF1F2;color:#22323A}.dstools .ibtn:hover{background:#E2E7E9}.dstools .ibtn.i-add{background:#2E3F48;color:#fff}.dstools .ibtn.i-add:hover{background:#22323A}.dstools .ibtn.off{opacity:.45}
+.app.dark .dstools .ibtn{background:#26343B;color:#E8EEF1}.app.dark .dstools .ibtn.i-add{background:#E8EEF1;color:#1B262C}
 /* Balance page statements (8 Dec 2026): on a phone the item names wrap so the amounts stay in view,
    for the balance sheet, income statement and cash flow statement alike. */
 @media (max-width: 640px) {
@@ -3888,7 +3891,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             // one card: pick an income, its disbursement per bank, then its income banks table; the other modifiers follow in their own card
             dbRun('BudBank'); var bankT = out.tables[out.tables.length - 1];
             ['isDsv', 'dsHasInc', 'dsIncs', 'dsHas', 'dsTitle', 'dsStat', 'dsAccs', 'dsHasTot', 'dsTot', 'dsHasErr', 'dsErrs', 'dsNoRows', 'dsHasExp', 'dsExp', 'dsHasMulti', 'dsMultiT', 'dsCombBad', 'dsHasCombBad', 'dsCurBox'].forEach(function (k) { bankT[k] = dsCard[k]; });
-            bankT.hasHx = false; bankT.tcCls = (bankT.tcCls || 'tcard') + ' bpj1'; noSE(bankT);
+            bankT.hasHx = false; noSE(bankT); // its own card again: the Modifiers card it joined is gone (9 Dec 2026)
             bankT.dsTools = (regT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'income').replace(/ selected income/, ' this income').replace(/^Add income$/, 'Add an income') }); });
             bankT.dsModT = MULTI ? 'Income banks · ' + SELI.length + ' incomes' : PI ? 'Income banks · ' + (PI[0] || 'Income') : 'Income banks';
             var Lm = self.state.led || {}; if (Lm.BudMod && ((Lm.BudMod.sort || []).length || (Lm.BudMod.filters || []).length)) { var Lm2 = Object.assign({}, Lm); Lm2.BudMod = Object.assign({}, Lm.BudMod, { sort: [], filters: [], page: 0 }); self.state.led = Lm2; st.led = Lm2; } // modifiers follow their bank; no sort or filter of their own

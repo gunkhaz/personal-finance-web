@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ddMojW+90GnALZC9oC0YOgvAv7Sahg1QAIu3sWuwVz8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-WjmcDRmZ67/1OE6Mgokqkz05DH0FKLQaEUdKckUQOmA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1571,7 +1571,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       cur: 0, grp: 1, month: 12, year: 2026, view: 0, start: '', end: '', cal: null, pv: {}, wide: {}, help: {}, setTab: 0, addv: {},
       budIdx: 0, budSort: false, bfMode: 0, ieCat: 0, bsBy: 0, bsCnt: 0, ieType: 1, ieTop: 0, ieSort: true, accIdx: 0, accSort: true, invM: 0, balAt: 0, balDate: '', invK: 0, invSort: true, bsIdx: 0,
       rGrp: 1, rCur: 0, rYear: 2026, rView: 0, rCat: 0, rChart: 0, rCalM: null, rCalD: null,
-      bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
+      bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsP: 0, fsV: 0, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
       pGrp: 0, pInc: 0, pCur: 0, budSel: -1, annSel: -1, earnSel: -1,
       led: {}, dbSel: {},
       sTk: 0, sYear: 2026, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
@@ -2756,9 +2756,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     if (st.sheet === 'Statement' && out.isStmtPage) (function () {
       var S0 = self.state, mc = CURS[S0.bCur], g = GROUPS[S0.bGrp || 0], tx = (S0.d && S0.d.tx) || d.tx;
       var fv = (S0.fsV || 0) % 2, di = fv === 0 ? 1 : 0;
-      // Years with entries (counted the selected way), plus the year picked on the Dashboard
-      var yrs = {}; tx.forEach(function (t) { var y = +String(t[di] || '').slice(0, 4); if (y >= 1900) yrs[y] = 1; }); yrs[S0.year] = 1;
-      var YL = Object.keys(yrs).map(Number).sort(function (a, b) { return a - b; }), fy = S0.fsY != null && yrs[S0.fsY] ? S0.fsY : S0.year;
+      var fy = +S0.fsY || +S0.year; st.fsY = fy; // any year from 1900 (typed or picked), like the top-bar year
       var PL = ['Full year'].concat(MONTHS), fp = (S0.fsP || 0) % PL.length;
       var from = fy + '-' + (fp ? pad(fp) : '01') + '-01', to = fy + '-' + (fp ? pad(fp) : '12') + '-31';
       var per = (fp ? MONTHS[fp - 1] : 'Full year') + ' ' + fy;
@@ -2772,10 +2770,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           prev: function () { setV((i + list.length - 1) % list.length); }, next: function () { setV((i + 1) % list.length); },
           change: function (e) { setV(Math.max(0, list.map(String).indexOf(e.target.value))); } };
       }
-      var shared = [
-        sel3('Year', 'statement year', YL, fy, function (i) { self.setState({ fsY: YL[i] }); }),
-        sel3('Period', 'statement period', PL, PL[fp], function (i) { self.setState({ fsP: i }); }),
-        sel3('Count by', 'statement count by', VIEWS, VIEWS[fv], function (i) { self.setState({ fsV: i }); })];
+      st.fsP = fp; st.fsV = fv; // the page header (below) reads them from st
       function wideOf(k, name) { var on = !!(S0.wide || {})[k]; return { cls: on ? 'card balbs wide' : 'card balbs', on: on ? 'true' : 'false', label: (on ? 'Shrink ' : 'Expand ') + name, d: on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', click: function () { var o = Object.assign({}, self.state.wide); o[k] = !o[k]; self.setState({ wide: o }); } }; }
       function view(rows) { return [].concat.apply([], rows.map(function (r, ri) { return r.cls === 'sec' && ri > 0 ? [{ cls: 'gap', line: '', amt: '', acls: '' }, r] : [r]; })); }
 
@@ -2818,16 +2813,17 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       Object.assign(out, {
         fsPer: per, fsView: VIEWS[fv], fsSub: sub,
         isTitle: 'Income statement · ' + per + ' · ' + IDT[idt].replace('By ', 'by '), isRows: isR, isRowsView: view(isR),
-        isSels: shared.concat([sel3('Detail', 'income statement detail', IDT, IDT[idt], function (i) { self.setState({ isDet: i }); })]),
+        isSels: [sel3('Detail', 'income statement detail', IDT, IDT[idt], function (i) { self.setState({ isDet: i }); })],
         isFoot: [{ k: 'Income', v: fm(tI, mc), cls: 'mrow inc' }, { k: 'Expenses', v: fm(tE, mc), cls: 'mrow exp' }, { k: 'Net income', v: fm(netOp, mc), cls: 'mnet ' + (netOp < -0.0049 ? 'neg' : 'pos') }],
         isCls: isW.cls, isWideOn: isW.on, isWideLabel: isW.label, isWideD: isW.d, isOnWide: isW.click, isExport: function () { self.setState({ report: 'IncomeStmt' }); },
         cfTitle: 'Cash flow statement · ' + per + ' · ' + CDT[cdt].toLowerCase(), cfRows: cfR, cfRowsView: view(cfR),
-        cfSels: shared.concat([sel3('Detail', 'cash flow statement detail', CDT, CDT[cdt], function (i) { self.setState({ cfDet: i }); })]),
+        cfSels: [sel3('Detail', 'cash flow statement detail', CDT, CDT[cdt], function (i) { self.setState({ cfDet: i }); })],
         cfFoot: [{ k: 'Day-to-day', v: fm(netOp, mc), cls: 'mrow ' + (netOp < -0.0049 ? 'exp' : 'inc') }, { k: 'Investing', v: fm(-inv, mc), cls: 'mrow inv' }, { k: 'Net cash flow', v: fm(ncf, mc), cls: 'mnet ' + (ncf < -0.0049 ? 'neg' : 'pos') }],
         cfCls: cfW.cls, cfWideOn: cfW.on, cfWideLabel: cfW.label, cfWideD: cfW.d, cfOnWide: cfW.click, cfExport: function () { self.setState({ report: 'CashFlow' }); }
       });
-      // Statement page header: same Account group and Currency as the Balance page (shared settings)
-      Object.assign(out, { title1: 'Financial', title2: 'Statement', hdr: [sel('Account group', GROUPS, 'bGrp', { __drop: true }), sel('Currency', CURS, 'bCur'), stat('Assets', out.bsAssets, 'g'), stat('Liabilities', out.bsLiab, 'r'), stat('Net worth', out.bsEq)] });
+      // Statement page header (Gunkhaz, 9 Dec 2026): Account group and Currency (shared with the Balance page), then the
+      // Year, Period and Count by of the income and cash flow statements. No Assets / Liabilities / Net worth here.
+      Object.assign(out, { title1: 'Financial', title2: 'Statement', hdr: [sel('Account group', GROUPS, 'bGrp', { __drop: true }), sel('Currency', CURS, 'bCur'), selYear('Year', 'fsY'), sel('Period', PL, 'fsP', { __drop: true }), sel('Count by', VIEWS, 'fsV')] });
       out.hasPop = !!(out.hasPop || (S0.wide || {}).is || (S0.wide || {}).cf);
     })();
     function finishReport(repName) {

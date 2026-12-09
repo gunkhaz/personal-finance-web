@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-NkMRdE6h8EGid1i4igmqxa3DWIsnKys6McFSZq7c1k4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/wAioWliW8t9LNcCQAlvusUxm9YxbZLb7yhvWE+iRss=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1465,6 +1465,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 /* income and split pickers: round buttons like Settings and the lists (Gunkhaz, 9 Dec 2026) */
 .dstools .ibtn{border-radius:50%;border:0;background:#EEF1F2;color:#22323A}.dstools .ibtn:hover{background:#E2E7E9}.dstools .ibtn.i-add{background:#2E3F48;color:#fff}.dstools .ibtn.i-add:hover{background:#22323A}.dstools .ibtn.off{opacity:.45}
 .app.dark .dstools .ibtn{background:#26343B;color:#E8EEF1}.app.dark .dstools .ibtn.i-add{background:#E8EEF1;color:#1B262C}
+.lx-r.bad .lx-s>span:first-child{color:#C0392B;font-weight:600}
 /* Balance page statements (8 Dec 2026): on a phone the item names wrap so the amounts stay in view,
    for the balance sheet, income statement and cash flow statement alike. */
 @media (max-width: 640px) {
@@ -3616,7 +3617,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         (self.state.d.earning || []).forEach(function (r, i) { if (!skip[i] && Array.isArray(r) && r[2] === 'Income' && ofInc(r, I)) t += +r[8] || 0; });
         rows.forEach(function (R) { t += pNum(R.v[8]); });
         return t > 1.00005 ? 'Percents of ' + (MULTI ? I[0] || 'this income' : 'this income') + ' add up to ' + pTxt(t) + '. Keep the total at 100% or less.' : ''; }); }
-      function chkMod(rows, isEd) { return perInc(rows, isEd, function (rows, skip, I) { var A = +I[4] || 0, B = {}, P = {};
+      function chkMod(rows, isEd) { var bt = rows.filter(function (R) { return R.v && R.v[2] === 'Transfer' && !/-->/.test(String(R.v[3] || '')); })[0]; if (bt) return 'A transfer needs From --> To in Account (for example A --> B).'; return chkMod0(rows, isEd); }
+      function chkMod0(rows, isEd) { return perInc(rows, isEd, function (rows, skip, I) { var A = +I[4] || 0, B = {}, P = {};
         (self.state.d.earning || []).forEach(function (r) { if (Array.isArray(r) && r[2] === 'Income' && enabled(r) && ofInc(r, I)) B[r[3]] = (B[r[3]] || 0) + (+r[8] > 0 ? A * r[8] : pairRate(r[5] || MAINC, I[3] || MAINC) * (+r[6] || 0)); });
         function add(acc, ty, p, base) { if (!acc || ty === 'Transfer' || !(p > 0)) return; P[acc] = (P[acc] || 0) + (base === 'Total income' ? (B[acc] > 0 ? A * p / B[acc] : Infinity) : p); }
         (self.state.d.earning || []).forEach(function (r, i) { if (!skip[i] && Array.isArray(r) && r[2] !== 'Income' && ofInc(r, I)) add(r[3], r[2], +r[8] || 0, r[9]); });
@@ -3796,20 +3798,28 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Income banks + Modifiers as one list grouped by bank: each bank row, its modifiers under it
       function lxBanks(bankT, modT) {
         var mAdd = modT && ((modT.ibTools || []).filter(function (t) { return t.isBtn && /i-add\b/.test(t.cls || ''); })[0] || {}).click, mods = (modT && modT.rows || []).slice(), used = {}, ito = function (r) { return toIDR(+r[6] || 0, r[5]); };
-        function src(m) { return String(m[3] || '').split('-->')[0].trim(); }
-        function subRow(x, bIDR) { var m = x.raw, ty = m[2] || '', v = ito(m), en = enabled(m), sg = ty === 'Allocated' || ty === 'Transfer' ? -1 : 1, tr = ty === 'Transfer' ? String(m[3] || '').split('-->')[1] : null;
+        // numbers come from the same disbursement as the bank cards above (Shared pool and share, transfers in and out), so the list and the cards always match (9 Dec 2026)
+        var DVs = {}; function dvOf(I) { if (!I) return null; var k = SELI.indexOf(I); if (!(k in DVs)) DVs[k] = I === PI && DV ? DV : disb(I); return DVs[k]; }
+        function parts(m) { var a = String(m[3] || '').split('-->').map(function (x) { return x.trim(); }); return { from: a[0] || '', to: a.length > 1 ? a[1] || '' : null }; }
+        function subRow(x, bIDR, inn) { var m = x.raw, ty = m[2] || '', v = ito(m), en = enabled(m), P = parts(m), badT = ty === 'Transfer' && !P.to;
+          var sg = ty === 'Allocated' || (ty === 'Transfer' && !inn) ? -1 : 1, D = dvOf(owner(m));
           var pct = +m[8] > 0 ? fN(+m[8] * 100, 2).replace(/,?0+$/, '') + '% of ' + (m[9] === 'Total income' ? 'total income' : 'bank') : (bIDR > 0 ? fN(v / bIDR * 100, 1) : '0,0') + '% of bank';
-          return Object.assign(lxBase(x, 'lx-r sub' + (en ? '' : ' z'), m[4] || ty), lxTog(x), { hasChip: true, chip: ty, chipSt: '--c:' + (LXC[ty] || '#7A8B93'), name: m[4] || ty, hasArrow: !!tr, to: tr ? tr.trim() : '',
-            v: (sg < 0 && v > 0.005 ? '−' : '') + f2(Math.abs(+m[6] || 0)), vc: 'lx-v' + (v < 0.005 ? '' : ty === 'Shared' ? '' : sg < 0 ? ' neg' : ' pos'),
-            hasBar: true, bar: ['background:' + (LXC[ty] || '#C0392B') + ';opacity:.55;' + lxW(bIDR > 0 ? v / bIDR : 0)], l: pct + (MULTI ? ' · ' + incName(m) : ''), r: m[5] || '' }); }
+          var note = badT ? 'Pick From --> To in Account, or this transfer does nothing' : ty === 'Shared' && D && D.nAcc ? 'Pool kept here · each of ' + D.nAcc + ' accounts pays ' + fmx(toIDR(v / D.nAcc, m[5] || MAINC), m[5] || MAINC) : inn ? 'Comes in from ' + P.from : pct;
+          return Object.assign(lxBase(x, 'lx-r sub' + (en ? '' : ' z') + (badT ? ' bad' : ''), m[4] || ty), lxTog(x), { hasChip: true, chip: ty + (inn ? ' in' : ''), chipSt: '--c:' + (LXC[ty] || '#7A8B93'),
+            name: m[4] || (ty === 'Transfer' ? (inn ? P.from : P.from) : ''), hasArrow: ty === 'Transfer' && !!P.to, to: P.to || '',
+            v: (sg < 0 && v > 0.005 ? '−' : v > 0.005 ? '+' : '') + f2(Math.abs(+m[6] || 0)), vc: 'lx-v' + (v < 0.005 || badT ? '' : sg < 0 ? ' neg' : ' pos'),
+            hasBar: true, bar: ['background:' + (LXC[ty] || '#C0392B') + ';opacity:.55;' + lxW(bIDR > 0 ? v / bIDR : 0)], l: note + (MULTI ? ' · ' + incName(m) : ''), r: m[5] || '' }); }
         var tot = sumBy(bankT.rows || [], function (x) { return enabled(x.raw) ? ito(x.raw) : 0; });
-        var G = (bankT.rows || []).map(function (x) { var b = x.raw, bI = ito(b), own = owner(b);
-          var subs = []; mods.forEach(function (y, k) { if (used[k]) return; var m = y.raw; if (src(m) === b[3] && owner(m) === own) { used[k] = 1; subs.push(y); } });
-          var out2 = sumBy(subs, function (y) { var m = y.raw; return enabled(m) && (m[2] === 'Allocated' || m[2] === 'Transfer') ? ito(m) : 0; }), free = bI - out2;
+        var G = (bankT.rows || []).map(function (x) { var b = x.raw, bI = ito(b), own = owner(b), D = dvOf(own), C = D ? D.C : MAINC, bc = b[5] || MAINC;
+          var o = D ? D.accs.filter(function (a) { return a.a === b[3]; })[0] : null;
+          var subs = [], ins = []; mods.forEach(function (y, k) { var m = y.raw; if (owner(m) !== own) return; var P = parts(m);
+            if (!used[k] && P.from === b[3]) { used[k] = 1; subs.push(y); } else if (m[2] === 'Transfer' && P.to === b[3]) ins.push(y); });
+          var inB = o ? toIDR(o.B, C) : bI, free = o ? toIDR(o.J, C) : bI, send = o ? toIDR(o.I, C) : bI, used2 = Math.max(0, inB - free);
           var main = Object.assign(lxBase(x, 'lx-r m' + (enabled(b) ? '' : ' z'), b[3] || 'this bank'), lxTog(x), { name: b[3] || 'Bank', desc: b[4] || '', v: f2(+b[6] || 0), vc: 'lx-v' + tone(+b[6] || 0),
-            hasBar: true, bar: ['background:#C0392B;' + lxW(bI > 0 ? out2 / bI : 0), 'background:#3F7D2C;' + lxW(bI > 0 ? Math.max(0, free) / bI : 0)],
-            l: (tot > 0 ? fN(bI / tot * 100, 1) : '0,0') + '% of income · ' + (b[5] || '') + (MULTI ? ' · ' + incName(b) : ''), r: 'Free ' + fmx(free, b[5] || MAINC) });
-          return { cls: 'lx-g', rows: [main].concat(subs.map(function (y) { return subRow(y, bI); })), hasAdd: !!mAdd, addT: 'Add a modifier to ' + (b[3] || 'this bank'), add: function () { window.__budPre = { bank: b[3], cur: b[5], inc: MULTI ? incName(b) : null }; mAdd(); } }; });
+            hasBar: true, bar: ['background:#C0392B;' + lxW(inB > 0 ? used2 / inB : 0), 'background:#3F7D2C;' + lxW(inB > 0 ? Math.max(0, free) / inB : 0)],
+            l: (tot > 0 ? fN(bI / tot * 100, 1) : '0,0') + '% of income · ' + bc + (o && Math.abs(o.G) > 0.005 ? ' · Share −' + fmx(toIDR(Math.abs(o.G), C), bc) : '') + (MULTI ? ' · ' + incName(b) : ''),
+            r: (Math.abs(send - free) > 0.005 ? 'Send ' + fmx(send, bc) + ' · ' : '') + 'Free ' + fmx(free, bc) });
+          return { cls: 'lx-g', rows: [main].concat(subs.map(function (y) { return subRow(y, bI); }), ins.map(function (y) { return subRow(y, bI, true); })), hasAdd: !!mAdd, addT: 'Add a modifier to ' + (b[3] || 'this bank'), add: function () { window.__budPre = { bank: b[3], cur: b[5], inc: MULTI ? incName(b) : null }; mAdd(); } }; });
         var rest = mods.filter(function (y, k) { return !used[k]; });
         if (rest.length) G.push({ cls: 'lx-g lx-o', hasAdd: false, rows: [{ cls: 'lx-h', name: 'Not under a bank above', desc: '', v: '', vc: '', hasChip: false, hasArrow: false, hasTog: false, hasEd: false, hasBar: false, pp: [], l: '', r: '' }].concat(rest.map(function (y) { return subRow(y, 0); })) });
         Object.assign(bankT, { isLx: true, lxG: G, lxHasP: false, lxP: [], lxEmpty: !G.length, lxEmptyT: 'No income banks yet. Press + to add one.' }); bankT.tcCls += ' lxc'; lxPg(bankT);

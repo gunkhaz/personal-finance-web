@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Thx/mk2k1NOqFpDq+3ZaOKuu4VQKPRsOsHprMsPIRVA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-f+J3h32O5B4amKvTFYmv451+u+l4YYGQjGmvWMrHqc0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2167,26 +2167,27 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           val: budCat === 'All' ? fm(x.used, mc) + ' / ' + fm(x.set, mc) : fm(-x.used, mc), vcls: 'bv ' + (budCat !== 'All' || x.used > x.set ? 'neg' : 'pos') };
       });
       // Income / Expense
+      // money back (9 Dec 2026): an Expense row stored positive lowers its category and is left out of the top list (signed, not Math.abs)
       var IET = ['Income', 'Expense'], TOPS = ['General', 'Top 5', 'Top 10', 'Top 15'];
       var BFM = ['Budget', 'Expense', 'Income'], bfMode = BFM[(st.bfMode || 0) % 3];
       var typ = bfMode === 'Income' ? 'Income' : 'Expense', top = TOPS[st.ieTop], ieItems = [];
       var IECATS = ['All'].concat(typ === 'Income' ? incList : expList), ieCat = IECATS[(st.ieCat || 0) % IECATS.length];
       if (top === 'General' && ieCat === 'All') {
-        (typ === 'Income' ? incList : expList).forEach(function (c) { var v = 0; txR.forEach(function (t) { if (t[2] === typ && t[5] === c) v += Math.abs(t[12]); }); ieItems.push({ label: c, v: v }); });
+        (typ === 'Income' ? incList : expList).forEach(function (c) { var v = 0; txR.forEach(function (t) { if (t[2] === typ && t[5] === c) v += (typ === 'Expense' ? -t[12] : t[12]); }); ieItems.push({ label: c, v: v }); });
       } else if (top === 'General') {
         var ieSubs = dbt.sub.filter(function (r) { return r[0] === typ && r[1] === ieCat; }).map(function (r) { return r[2]; });
         txR.forEach(function (t) { if (t[2] === typ && t[5] === ieCat && t[6] && ieSubs.indexOf(t[6]) < 0) ieSubs.push(t[6]); });
-        ieSubs.forEach(function (sc) { var v = 0; txR.forEach(function (t) { if (t[2] === typ && t[5] === ieCat && t[6] === sc) v += Math.abs(t[12]); }); ieItems.push({ label: sc, v: v }); });
-        var noSub = 0; txR.forEach(function (t) { if (t[2] === typ && t[5] === ieCat && !t[6]) noSub += Math.abs(t[12]); }); if (noSub) ieItems.push({ label: 'No sub-category', v: noSub });
+        ieSubs.forEach(function (sc) { var v = 0; txR.forEach(function (t) { if (t[2] === typ && t[5] === ieCat && t[6] === sc) v += (typ === 'Expense' ? -t[12] : t[12]); }); ieItems.push({ label: sc, v: v }); });
+        var noSub = 0; txR.forEach(function (t) { if (t[2] === typ && t[5] === ieCat && !t[6]) noSub += (typ === 'Expense' ? -t[12] : t[12]); }); if (noSub) ieItems.push({ label: 'No sub-category', v: noSub });
       } else {
-        ieItems = txR.filter(function (t) { return t[2] === typ && (ieCat === 'All' || t[5] === ieCat); }).map(function (t) { return { label: (t[7] || t[6] || '') + (t[8] ? ' · ' + t[8] : ''), v: Math.abs(t[12]), cat: t[5], d: String(t[0] || '').slice(0, 10) }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, +top.split(' ')[1]);
+        ieItems = txR.filter(function (t) { return t[2] === typ && (ieCat === 'All' || t[5] === ieCat); }).map(function (t) { return { label: (t[7] || t[6] || '') + (t[8] ? ' · ' + t[8] : ''), v: (typ === 'Expense' ? -t[12] : t[12]), cat: t[5], d: String(t[0] || '').slice(0, 10) }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }).slice(0, +top.split(' ')[1]);
       }
       if (st.budSort) ieItems.sort(function (a, b) { return b.v - a.v; });
       var iemax = 1, ieTot = 0;
       ieItems.forEach(function (x) { iemax = Math.max(iemax, x.v); ieTot += x.v; });
       var col = typ === 'Income' ? '#6AA84F' : '#E06C5A';
       var ieSign = typ === 'Expense' ? -1 : 1;
-      var ieBars = ieItems.map(function (x) { var w = x.v / iemax * 100; var M3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], dt = x.d ? (+x.d.slice(8, 10)) + ' ' + M3[+x.d.slice(5, 7) - 1] + ' ' + x.d.slice(0, 4) : ''; return { label: x.label, date: dt, rcls: dt ? 'brow dated' : 'brow', segs: [{ style: 'width:' + w.toFixed(2) + '%;background:' + col, text: '' }], val: fm(ieSign * x.v, mc), vcls: 'bv ' + (ieSign < 0 ? 'neg' : 'pos') }; });
+      var ieBars = ieItems.map(function (x) { var w = Math.max(0, x.v) / iemax * 100; var M3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], dt = x.d ? (+x.d.slice(8, 10)) + ' ' + M3[+x.d.slice(5, 7) - 1] + ' ' + x.d.slice(0, 4) : ''; return { label: x.label, date: dt, rcls: dt ? 'brow dated' : 'brow', segs: [{ style: 'width:' + w.toFixed(2) + '%;background:' + col, text: '' }], val: fm(ieSign * x.v, mc), vcls: 'bv ' + (ieSign < 0 ? 'neg' : 'pos') }; });
       var tInc = 0, tExp = 0, allSet = 0, allUsed = 0;
       txR.forEach(function (t) { if (t[2] === 'Income') tInc += t[12]; else if (t[2] === 'Expense') { tExp -= t[12]; if (budCats.indexOf(t[5]) >= 0) allUsed -= t[12]; } });
       budCats.forEach(function (c) { allSet += setRange(c); });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-X0StrEyy1iVk/Msy84NxNDtK1RQUSVgBOjHdMaoEfOg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-npUfhDpYPrRt2p1KQFVXidsRJC9BiKcC8IX0fuZMm2I=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4999,6 +4999,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var newForm = function () { if (!self.state.form && self.state.formKeep) { self.setState({ form: self.state.formKeep, formKeep: null, formMin: false }); return; } if (self.state.form) { self.setState({ formMin: false }); return; } if (self.state.locked) { note('The workbook is locked. Unlock it with the lock icon on the Dashboard first.'); return; } self.setState({ form: { fn: null, ft: null, v: {}, pv: { logs: [], obl: [], pay: [], inv: [], ast: [] }, tip: '', qi: Math.floor(Math.random() * QUOTES.length) }, formMin: false }); };
     out.openForm = newForm;
     if (st.form) {
+      // account lists follow Settings > Accounts (each account type column, top to bottom), not the Balance entries (10 Dec 2026, Gunkhaz)
+      var efAll = []; accTypes.forEach(function (t, ci) { dbt.accounts.forEach(function (r) { var v = r[ci]; if (v && efAll.indexOf(v) < 0) efAll.push(v); }); });
+      function efOf(types) { return efAll.filter(function (a) { return types.indexOf(typeOf[a]) >= 0; }); }
       var F = st.form, FNS = ['Transaction', 'Transfer', 'Payment', 'Investment'], fn = F.fn == null ? '' : (FNS[F.fn] || '');
       var FT = { Transaction: ['Expense', 'Income'], Transfer: ['Regular', 'Receivable'], Payment: ['Credit', 'Receivable'], Investment: ['Trading', 'Investing'] }, ftl = fn ? FT[fn] : [], ft = (!fn || F.ft == null) ? (fn && ftl.length === 1 ? ftl[0] : '') : ftl[F.ft % ftl.length];
       var PV = F.pv || { logs: [], obl: [], pay: [], inv: [], ast: [] };
@@ -5048,9 +5051,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Budget period is available once the Date is in (Excel: Date, then Date (Budget))
       if (!fdate) { fields[1][4] = ''; fields[1][5] = 'Date'; fields[1][6] = true; val.bper = ''; }
       if (fn === 'Transaction') {
-        var types = accTypes.filter(function (t) { return acctsOf([t]).some(inG); });
+        var types = accTypes.filter(function (t) { return efOf([t]).some(inG); });
         var aty = push('atype', 'Account type', 'sel', types, types[0], '', grp ? '' : 'Account group');
-        var acc = push('account', 'Account', 'sel', acctsOf([aty]).filter(inG), '', '', aty ? '' : 'Account type');
+        var acc = push('account', 'Account', 'sel', efOf([aty]).filter(inG), '', '', aty ? '' : 'Account type');
         isCredit = aty === 'Credit';
         var cats = ft === 'Expense' ? expList : incList;
         splitCats = cats; splitOn = fv('split', 'No') === 'Yes';
@@ -5082,9 +5085,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           push('life', 'Useful life (years)', 'number', null, '', '', setA); push('dep', 'Depreciation per year (%)', 'number', null, '', '', setA);
           if (A0) { val.type = A0[2] || ''; val.aval = +A0[3] || 0; val.life = +A0[6] || 0; val.dep = (+A0[7] || 0) * 100; } }
       } else if (fn === 'Transfer') {
-        var srcL = allAccts.filter(function (a) { return inG(a) && typeOf[a] !== 'Outstanding'; });
+        var srcL = efAll.filter(function (a) { return inG(a) && typeOf[a] !== 'Outstanding'; });
         var src = push('from', 'Source account', 'sel', srcL, srcL[0], '', grp ? '' : 'Account group');
-        var dstL = ft === 'Regular' ? allAccts.filter(function (a) { return a !== src && typeOf[a] !== 'Outstanding'; }) : acctsOf(['Outstanding']);
+        var dstL = ft === 'Regular' ? efAll.filter(function (a) { return a !== src && typeOf[a] !== 'Outstanding'; }) : efOf(['Outstanding']);
         push('to', 'Destination account', 'sel', dstL, dstL[0], '', src ? '' : 'Source account');
         var trT = d.tx.filter(function (t) { return t[2] === 'Transfer'; });
         push('desc', 'Description', 'combo', uniq(trT.map(function (t) { return t[7]; })), '');
@@ -5096,9 +5099,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         // credit type and rate: every receivable transfer, and any transfer out of a credit account (Gunkhaz, 30 Nov 2026)
         if (ft === 'Receivable' || typeOf[src] === 'Credit') { push('ctype', 'Credit type', 'sel', CTYPES, 'Lump Sum'); push('rate', 'Credit rate (%)', 'number', null, '', 'Monthly interest'); }
       } else if (fn === 'Payment') {
-        var oblL = acctsOf([ft === 'Credit' ? 'Credit' : 'Outstanding']).filter(inG);
+        var oblL = efOf([ft === 'Credit' ? 'Credit' : 'Outstanding']).filter(inG);
         var obl = push('obl', ft === 'Credit' ? 'Credit account' : 'Receivable account', 'sel', oblL, oblL[0], '', grp ? '' : 'Account group');
-        push('src', ft === 'Credit' ? 'Source account' : 'Beneficiary account', 'sel', allAccts.filter(function (a) { return a !== obl && typeOf[a] !== 'Outstanding' && typeOf[a] !== 'Credit'; }), '', '', obl ? '' : (ft === 'Credit' ? 'Credit account' : 'Receivable account'));
+        push('src', ft === 'Credit' ? 'Source account' : 'Beneficiary account', 'sel', efAll.filter(function (a) { return a !== obl && typeOf[a] !== 'Outstanding' && typeOf[a] !== 'Credit'; }), '', '', obl ? '' : (ft === 'Credit' ? 'Credit account' : 'Receivable account'));
         var led = ft === 'Credit' ? d.credit : d.receivable, open = [];
         led.forEach(function (r, i) { if (r[1] === obl && Math.abs(+r[12] || 0) > 0.004) open.push({ r: r, i: i }); });
         var cp = push('cp', 'Counterparty', 'sel', obl ? ['[All]'].concat(uniq(open.map(function (x) { return x.r[3]; }))) : [], '', '', obl ? '' : (ft === 'Credit' ? 'Credit account' : 'Receivable account'));
@@ -5495,9 +5498,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (j === 1) return { t: 'calm', v: r[1], ref: r[0] };
             if (j === 2) return { t: 'sel', v: r[2] || null, o: wc(['Expense', 'Income', 'Transfer'], r[2]) };
             if (j === 3) return { t: 'sel', v: r[3] || null, o: wc(isT ? ['From', 'To'] : accTypes.filter(function (t) { return t !== 'Outstanding'; }), r[3]) };
-            if (j === 4) { var al = isT ? allAccts.filter(function (a) { return a !== r[6]; }) : (r[3] && accTypes.indexOf(r[3]) >= 0 ? acctsOf([r[3]]) : allAccts.slice()); return { t: 'sel', v: r[4] || null, o: wc(al, r[4]) }; }
+            if (j === 4) { var al = isT ? efAll.filter(function (a) { return a !== r[6]; }) : (r[3] && accTypes.indexOf(r[3]) >= 0 ? efOf([r[3]]) : efAll.slice()); return { t: 'sel', v: r[4] || null, o: wc(al, r[4]) }; }
             if (j === 5) { if (isT) return { t: 'sel', v: r[5] || null, o: wc(['From', 'To'], r[5]) }; var cl = !r[2] ? [] : r[2] === 'Income' ? incList : expList; return { t: 'sel', v: r[5] || null, o: wc(cl, r[5]) }; }
-            if (j === 6) { if (isT) return { t: 'sel', v: r[6] || null, o: wc(allAccts.filter(function (a) { return a !== r[4]; }), r[6]) }; var sl = [''].concat(dbt.sub.filter(function (q) { return q[0] === r[2] && q[1] === r[5]; }).map(function (q) { return q[2]; })); if (sl.indexOf(r[6] || '') < 0) sl.push(r[6]); return { t: 'sel', v: r[6] || '', o: so(sl) }; }
+            if (j === 6) { if (isT) return { t: 'sel', v: r[6] || null, o: wc(efAll.filter(function (a) { return a !== r[4]; }), r[6]) }; var sl = [''].concat(dbt.sub.filter(function (q) { return q[0] === r[2] && q[1] === r[5]; }).map(function (q) { return q[2]; })); if (sl.indexOf(r[6] || '') < 0) sl.push(r[6]); return { t: 'sel', v: r[6] || '', o: so(sl) }; }
             if (j === 7 || j === 8 || j === 9) return { t: 'text', v: r[j] };
             if (j === 10) return { t: 'sel', v: r[10], o: wc(curList, r[10]) };
             if (j === 11) return { t: 'num', v: r[11] };
@@ -5506,7 +5509,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (j === 0) return { t: 'cal', v: c[0] };
             if (j === 1) return { t: 'sel', v: obj.noKind ? null : obj.kind, o: so(['Credit', 'Receivable']) };
             if (j === 6) return { t: 'sel', v: c[5], o: so(curList.indexOf(c[5]) < 0 ? [c[5]].concat(curList) : curList) };
-            if (j === 2) { var ol = acctsOf([obj.kind === 'Credit' ? 'Credit' : 'Outstanding']); if (c[1] && ol.indexOf(c[1]) < 0) ol = [c[1]].concat(ol); return { t: 'sel', v: c[1] || null, o: so(ol) }; }
+            if (j === 2) { var ol = efOf([obj.kind === 'Credit' ? 'Credit' : 'Outstanding']); if (c[1] && ol.indexOf(c[1]) < 0) ol = [c[1]].concat(ol); return { t: 'sel', v: c[1] || null, o: so(ol) }; }
             if (j === 8) return { t: 'sel', v: c[ri], o: so(CTYPES) };
             if (j === 9) return { t: 'num', v: (+c[ri] || 0) * 100 };
             if (j === 7) return { t: 'num', v: obj.kind === 'Credit' ? ngv(c[6]) : Math.abs(+c[6] || 0) }; if (j === 10) return { t: 'num', v: c[ri] };
@@ -5514,7 +5517,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           if (k === 'pay') { var pr = obj.row; function wp(list, v) { list = list.slice(); if (v != null && v !== '' && list.indexOf(v) < 0) list.unshift(v); return so(list); }
             if (j === 0) return { t: 'cal', v: pr[0] };
             if (j === 1) return { t: 'sel', v: obj.noKind ? null : pr[1], o: so(['Credit', 'Receivable']) };
-            if (j === 2) return { t: 'sel', v: pr[2] || null, o: wp(acctsOf([obj.kind === 'Credit' ? 'Credit' : 'Outstanding']), pr[2]) };
+            if (j === 2) return { t: 'sel', v: pr[2] || null, o: wp(efOf([obj.kind === 'Credit' ? 'Credit' : 'Outstanding']), pr[2]) };
             if (j === 6) return { t: 'sel', v: pr[6] || null, o: wp(CTYPES, pr[6]) };
             if (j === 7) return { t: 'sel', v: pr[7], o: wp(curList, pr[7]) };
             // only Next Payment is typed; credit type and currency come from the item, Total, status and Remaining are worked out
@@ -5534,7 +5537,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (j === 10) return isFx ? { t: 'sel', v: iv[10] || null, o: so(FXT) } : null;
             if (j === 11) return isFx ? { t: 'num', v: iv[11] } : null;
             return null; }
-          if (k === 'ast') { if (j === 0) return { t: 'date', v: obj[0] }; if (j === 1 || j === 2) return { t: 'text', v: obj[j] }; if (j === 3 || j === 6) return { t: 'num', v: obj[j] }; if (j === 5) return { t: 'sel', v: String(obj[5]) === 'No' ? 'No' : 'Yes', o: so(['Yes', 'No']) }; if (j === 7) return { t: 'num', v: (+obj[7] || 0) * 100 }; if (j === 9) return { t: 'sel', v: obj[9] || '', o: so([''].concat(allAccts.filter(function (a) { return ['Cash', 'Bank', 'Credit'].indexOf(typeOf[a]) >= 0; }))) }; if (j === 10) return { t: 'text', v: obj[10] || '' }; return null; }
+          if (k === 'ast') { if (j === 0) return { t: 'date', v: obj[0] }; if (j === 1 || j === 2) return { t: 'text', v: obj[j] }; if (j === 3 || j === 6) return { t: 'num', v: obj[j] }; if (j === 5) return { t: 'sel', v: String(obj[5]) === 'No' ? 'No' : 'Yes', o: so(['Yes', 'No']) }; if (j === 7) return { t: 'num', v: (+obj[7] || 0) * 100 }; if (j === 9) return { t: 'sel', v: obj[9] || '', o: so([''].concat(efAll.filter(function (a) { return ['Cash', 'Bank', 'Credit'].indexOf(typeOf[a]) >= 0; }))) }; if (j === 10) return { t: 'text', v: obj[10] || '' }; return null; }
           return null;
         }
         function isMissing(k, o, j) { if (j === 1 && o && o.noKind) return true; if (k === 'logs') { if (j === 1) return o[1] == null; if (j === 0 || j === 2 || j === 3 || j === 4) return !o[j]; if (j === 5) return !o[5] && o[2] !== 'Transfer' && o[3] !== 'Broker'; if (j === 11) return !(+o[11]) && !astLog((PV.logs || []).indexOf(o)); return false; } if (k === 'obl') { if (j === 0 || j === 2) return !o.row[j === 0 ? 0 : 1]; if (j === 7) return !(+o.row[6] > 0); }

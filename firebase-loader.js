@@ -3,7 +3,7 @@
 // The Firebase SDK is self-hosted in vendor/firebase/ (same version for all three files).
 // Analytics is not loaded: nothing about use of the app is sent anywhere.
 import { initializeApp } from './vendor/firebase/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from './vendor/firebase/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from './vendor/firebase/firebase-auth.js';
 import { getFirestore, doc, getDoc, writeBatch, onSnapshot } from './vendor/firebase/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -19,6 +19,15 @@ window.__pfFbResolve({
   onAuth: (cb) => { ready.then(() => onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, email: u.email || '', name: u.displayName || '', photo: u.photoURL || '' } : null))); },
   signIn: () => ready.then(() => signInWithPopup(auth, provider)),
   signOut: () => signOut(auth),
+  // Backups to Google Drive (10 Dec 2026): asks Google for a short-lived (about 1 hour) key limited to the
+  // drive.file scope, so the app can only see files it made itself. Same account only (Firebase refuses another
+  // account). The key is returned to the app and kept in memory, never saved.
+  driveToken: () => ready.then(() => {
+    const u = auth.currentUser; if (!u) throw new Error('signed-out');
+    const p = new GoogleAuthProvider(); p.addScope('https://www.googleapis.com/auth/drive.file');
+    p.setCustomParameters({ login_hint: u.email || '' });
+    return reauthenticateWithPopup(u, p).then((r) => { const c = GoogleAuthProvider.credentialFromResult(r); if (!c || !c.accessToken) throw new Error('no-token'); return c.accessToken; });
+  }),
   get: (path) => getDoc(doc(db, ...path)).then((s) => (s.exists() ? s.data() : null)),
   watch: (path, cb) => onSnapshot(doc(db, ...path), (s) => cb(s.exists() ? s.data() : null), () => {}),
   batch: (ops, dels) => { const b = writeBatch(db); ops.forEach((o) => b.set(doc(db, ...o.path), o.data)); (dels || []).forEach((p) => b.delete(doc(db, ...p))); return b.commit(); }

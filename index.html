@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-f+J3h32O5B4amKvTFYmv451+u+l4YYGQjGmvWMrHqc0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-X0StrEyy1iVk/Msy84NxNDtK1RQUSVgBOjHdMaoEfOg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1931,7 +1931,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       isRecord: false, net: [], netCur: '', hasTables: false, tables: [], isGuides: false, guides: [],
       showTabs: !st.full, full: st.full, exitFull: function () { self.setState({ full: false }); },
       tabs: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'tab on' : 'tab', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s }); } }; }),
-      footYear: String(new Date().getFullYear()), footVer: '1.610',
+      footYear: String(new Date().getFullYear()), footVer: '1.700',
       qnavOpen: !!st.qnav, qnavToggle: function () { self.setState({ qnav: !self.state.qnav }); },
       toTop: function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } self.setState({ qnav: false }); },
       qnavItems: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'qni on' : 'qni', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s, qnav: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } }; }),
@@ -2187,7 +2187,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       ieItems.forEach(function (x) { iemax = Math.max(iemax, x.v); ieTot += x.v; });
       var col = typ === 'Income' ? '#6AA84F' : '#E06C5A';
       var ieSign = typ === 'Expense' ? -1 : 1;
-      var ieBars = ieItems.map(function (x) { var w = Math.max(0, x.v) / iemax * 100; var M3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], dt = x.d ? (+x.d.slice(8, 10)) + ' ' + M3[+x.d.slice(5, 7) - 1] + ' ' + x.d.slice(0, 4) : ''; return { label: x.label, date: dt, rcls: dt ? 'brow dated' : 'brow', segs: [{ style: 'width:' + w.toFixed(2) + '%;background:' + col, text: '' }], val: fm(ieSign * x.v, mc), vcls: 'bv ' + (ieSign < 0 ? 'neg' : 'pos') }; });
+      var ieBars = ieItems.map(function (x) { var w = Math.max(0, x.v) / iemax * 100; var M3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], dt = x.d ? (+x.d.slice(8, 10)) + ' ' + M3[+x.d.slice(5, 7) - 1] + ' ' + x.d.slice(0, 4) : ''; return { label: x.label, date: dt, rcls: dt ? 'brow dated' : 'brow', segs: [{ style: 'width:' + w.toFixed(2) + '%;background:' + col, text: '' }], val: fm(ieSign * x.v, mc), vcls: 'bv ' + (ieSign * x.v < -0.0049 ? 'neg' : ieSign * x.v > 0.0049 ? 'pos' : '') }; });
       var tInc = 0, tExp = 0, allSet = 0, allUsed = 0;
       txR.forEach(function (t) { if (t[2] === 'Income') tInc += t[12]; else if (t[2] === 'Expense') { tExp -= t[12]; if (budCats.indexOf(t[5]) >= 0) allUsed -= t[12]; } });
       budCats.forEach(function (c) { allSet += setRange(c); });

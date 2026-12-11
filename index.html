@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-GyZZcnrNBRniXqpNIjeUSWV0fmiUXBhuYeWNdPl2/hI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-jmhhAPAWgZa4ImYbHf7DvRGAktuK8dCnLaJbpPHfyIQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3458,7 +3458,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var bpWarn = [];
       function pctW0(a, b) { return b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : (a > 0 ? 100 : 0); }
       function yearTot(x) { var s = 0; if (x) for (var k = 0; k < 12; k++) s += vIDR(x, k); return s; } // in IDR
-      function inBox(x, sel, m) { var raw = x ? x.r[4 + m] : ''; return { v: raw == null || raw === '' ? '' : numLive(numDone(String(raw))), ch: guard(function (e) { putCell(sel, m, numTyped(e.target.value)); }), bl: function (e) { var r = numIn0(e.target.value).raw; e.target.value = numLive(numDone(r === '' ? '0' : r)); } }; }
+      // Number boxes keep what is typed while the box has focus (self._numBuf) and pad to 2 decimals only when it is left,
+      // so the cursor stays where it was when a warning appears or the totals change (Gunkhaz, 11 Dec 2026).
+      function bufV(key, n) { var b = self._numBuf; if (b && b.k === key && (b.b === '' || b.b === '-' || (isFinite(+b.b) && +b.b === +n))) return numLive(b.b); return n == null || n === '' ? '' : numLive(numDone(String(n))); }
+      function bufCh(key, e) { var raw = numTyped(e.target.value); self._numBuf = { k: key, b: raw }; return raw; }
+      function bufBl(key, e) { var r = numIn0(e.target.value).raw; e.target.value = numLive(numDone(r === '' ? '0' : r)); if (self._numBuf && self._numBuf.k === key) { self._numBuf = { k: null, b: '' }; self.setState({ numBlur: Date.now() }); } }
+      function inBox(x, sel, m) { var raw = x ? x.r[4 + m] : '', key = 'bp|' + sel + '|' + m; return { v: bufV(key, raw), ch: guard(function (e) { putCell(sel, m, bufCh(key, e)); }), bl: function (e) { bufBl(key, e); } }; }
       function rmRow(sel, label) { return guard(function () { var x = findRow(sel); if (!x) return; var row0 = x.r; pendDel({ t: 'Removing ' + label + ' from the ' + BP.y + ' ' + bpG + ' budget.', b: 'Undo', run: function () { patchD('budget', self.state.d.budget.filter(function (r) { return r !== row0; })); } }); }); }
       var unal = mainV - catSum, mainInfo = unal < -0.005 ? { t: 'Over by ' + fmx(-unal, mainCur), c: 'neg' } : { t: 'Unallocated ' + fmx(unal, mainCur), c: Math.abs(unal) < 0.005 ? '' : 'pos' };
       if (unal < -0.005) bpWarn.push('Categories are ' + fmx(-unal, mainCur) + ' ' + mainCur + ' above All (Main) in ' + MONTHS[m0] + '. Lower a category or raise All (Main).');
@@ -3627,9 +3632,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       dragInit();
       SEL.forEach(function (k) { var I = incs[k], D = k === pick ? null : disb(I); if (k === pick) return; if (D.over) { combBad.push(I[0] || 'Income'); return; } CARDS.push(rawCards(D)); });
       // several incomes: Allocated shows their total (read only) with each income's amount typed in below (Gunkhaz, 4 Dec 2026)
-      function incInp(k) { var I = incs[k]; return { n: I[0] || 'Income', cur: I[3] || MAINC, v: numLive(numDone(String(+I[4] || 0))), al: 'Amount of ' + (I[0] || 'this income'),
-        ch: guard(function (e) { var raw = numTyped(e.target.value), n = raw === '' || raw === '-' ? 0 : +raw; if (!isFinite(n)) return; var L = self.state.d.incomes.slice(), r = (L[k] || []).slice(); r[4] = n; L[k] = r; patchD('incomes', L); }),
-        bl: function (e) { var r = numIn0(e.target.value).raw; e.target.value = numLive(numDone(r === '' ? '0' : r)); } }; }
+      function incInp(k) { var I = incs[k], key = 'inc|' + k; return { n: I[0] || 'Income', cur: I[3] || MAINC, v: bufV(key, +I[4] || 0), al: 'Amount of ' + (I[0] || 'this income'),
+        ch: guard(function (e) { var raw = bufCh(key, e), n = raw === '' || raw === '-' ? 0 : +raw; if (!isFinite(n)) return; var L = self.state.d.incomes.slice(), r = (L[k] || []).slice(); r[4] = n; L[k] = r; patchD('incomes', L); }),
+        bl: function (e) { bufBl(key, e); } }; }
       function multiStat() { var tot = 0, left = 0, over = false, ro = [];
         SEL.forEach(function (k) { var I = incs[k], D = k === pick ? DV : disb(I); tot += toIDR(+I[4] || 0, I[3] || MAINC); if (D) { var l = toIDR(D.A - D.incSum, D.C); if (D.over) over = true; left += l;
           ro.push({ n: (I[0] || 'Income') + (D.over ? ' · over' : ''), v: fmx(Math.abs(l), D.C) + ' ' + D.C, c: D.over ? 'neg' : Math.abs(l) > 0.005 ? 'warn' : '' }); } });
@@ -3641,9 +3646,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         dsHas: !!DV, dsTitle: PI ? (PI[0] || 'Income') + ' · ' + PI[1] + ' · ' + PI[2] : '',
         // Gunkhaz, 3 Dec 2026: the first figure is Allocated (what the income bank rows take), then Unallocated or Over budget
         // Allocated = this income's amount, typed in place; the currency stays as set on the income (Gunkhaz, 3 Dec 2026)
-        dsStat: !DV ? [] : MULTI ? multiStat() : [{ k: 'Allocated', isInp: true, cur: DV.C, v: numLive(numDone(String(+PI[4] || 0))), al: 'Amount of ' + (PI[0] || 'this income'),
-            ch: guard(function (e) { var raw = numTyped(e.target.value), n = raw === '' || raw === '-' ? 0 : +raw; if (!isFinite(n)) return; var L = self.state.d.incomes.slice(), r = (L[pick] || []).slice(); r[4] = n; L[pick] = r; patchD('incomes', L); }),
-            bl: function (e) { var r = numIn0(e.target.value).raw; e.target.value = numLive(numDone(r === '' ? '0' : r)); }, c: '' },
+        dsStat: !DV ? [] : MULTI ? multiStat() : [{ k: 'Allocated', isInp: true, cur: DV.C, v: bufV('inc|' + pick, +PI[4] || 0), al: 'Amount of ' + (PI[0] || 'this income'),
+            ch: guard(function (e) { var raw = bufCh('inc|' + pick, e), n = raw === '' || raw === '-' ? 0 : +raw; if (!isFinite(n)) return; var L = self.state.d.incomes.slice(), r = (L[pick] || []).slice(); r[4] = n; L[pick] = r; patchD('incomes', L); }),
+            bl: function (e) { bufBl('inc|' + pick, e); }, c: '' },
           { k: DV.over ? 'Over budget' : 'Unallocated', notInp: true, v: fmx(toIDR(Math.abs(DV.A - DV.incSum), DV.C), DV.C) + ' ' + DV.C, c: DV.over ? 'neg' : DV.unalloc ? 'warn' : '' }],
         // each bank: its description top right; Income, then Allocated (with its parts), Shared and Extra; transfers when there are any
         dsAccs: !DV || DV.over ? [] : fmtCards(MULTI ? mergeCards([rawCards(DV)].concat(CARDS)) : rawCards(DV)),

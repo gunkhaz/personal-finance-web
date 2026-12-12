@@ -903,19 +903,19 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .trt th{cursor:default}
 .trt td:first-child,.trt th:first-child{width:34%}
 .advl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.advi{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'tag fig' 'tx tx';gap:2px 10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(127,127,127,.08);border-left:4px solid #9DB0BA}
-.advi.bad{border-left-color:#C0392B}.advi.warn{border-left-color:#E59A2F}.advi.good{border-left-color:#3F7D2C}.advi.info{border-left-color:#586F7C}
+/* Advisor card, Strip A (Gunkhaz, 12 Dec 2026): status written sideways in a coloured strip on the left; label, title and figure on the top line */
+.advi{display:grid;grid-template-columns:26px auto minmax(0,1fr) auto;grid-template-areas:'tag asp ttl fig' 'tag pts pts pts';gap:4px 10px;align-items:center;padding:8px 12px 8px 0;border-radius:12px;overflow:hidden;background:rgba(127,127,127,.08)}
 .app.dark .advi{background:rgba(255,255,255,.06)}
-.advtag{grid-area:tag;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#586F7C}
-.advi.bad .advtag{color:#C0392B}.advi.warn .advtag{color:#B0701A}.advi.good .advtag{color:#3F7D2C}
-.app.dark .advi.bad .advtag{color:#F08A7A}.app.dark .advi.warn .advtag{color:#E7BE68}.app.dark .advi.good .advtag{color:#6FCF7F}.app.dark .advtag{color:#9DB0BA}
-.advtx{grid-area:tx;display:flex;flex-direction:column;gap:2px;min-width:0}
+.advtag{grid-area:tag;align-self:stretch;margin:-8px 0;display:flex;align-items:center;justify-content:center;padding:6px 0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:#fff;background:#586F7C}
+.advi.bad .advtag{background:#C0392B}.advi.warn .advtag{background:#E59A2F}.advi.good .advtag{background:#3F7D2C}
+.advtx{display:contents}
+.advtx .advasp{grid-area:asp;align-self:center}.advtx strong{grid-area:ttl;min-width:0}.advpts{grid-area:pts}
 .advtx strong{font-size:13.5px}
 .advtx span{font-size:12px;opacity:.8;line-height:1.45}
 .advfig{grid-area:fig;font-size:13.5px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .advfig.pos{color:#3F7D2C}.advfig.neg{color:#C0392B}
 .app.dark .advfig.pos{color:#6FCF7F}.app.dark .advfig.neg{color:#F08A7A}
-@media (max-width:640px){.advl .advpts{grid-template-columns:1fr}}
+@media (max-width:640px){.advl .advpts{grid-template-columns:1fr}.advi{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:'tag asp fig' 'tag ttl ttl' 'tag pts pts'}.advtx .advasp{justify-self:start}}
 td.wr{white-space:normal!important;min-width:260px;line-height:1.45}
 .advasp{align-self:flex-start;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#E6DFD1;color:#2F4550;opacity:1!important;line-height:1.5}
 .app.dark .advasp{background:#26343B;color:#E8EEF1}

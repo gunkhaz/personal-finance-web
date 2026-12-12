@@ -903,19 +903,20 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .trt th{cursor:default}
 .trt td:first-child,.trt th:first-child{width:34%}
 .advl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-/* Advisor card, Strip A (Gunkhaz, 12 Dec 2026): status written sideways in a coloured strip on the left; label, title and figure on the top line */
-.advi{display:grid;grid-template-columns:26px auto minmax(0,1fr) auto;grid-template-areas:'tag asp ttl fig' 'tag pts pts pts';gap:4px 10px;align-items:center;padding:8px 12px 8px 0;border-radius:12px;overflow:hidden;background:rgba(127,127,127,.08)}
+/* Advisor card, Strip A + verdict B (Gunkhaz, 12 Dec 2026): status written sideways in a coloured strip on the left; label and figure on top, tips one per line, verdict at the bottom in the status colour */
+.advi{display:grid;grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:'tag asp fig' 'tag pts pts' 'tag ttl ttl';gap:4px 10px;align-items:center;padding:8px 12px 8px 0;border-radius:12px;overflow:hidden;background:rgba(127,127,127,.08)}
 .app.dark .advi{background:rgba(255,255,255,.06)}
 .advtag{grid-area:tag;align-self:stretch;margin:-8px 0;display:flex;align-items:center;justify-content:center;padding:6px 0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:#fff;background:#586F7C}
 .advi.bad .advtag{background:#C0392B}.advi.warn .advtag{background:#E59A2F}.advi.good .advtag{background:#3F7D2C}
 .advtx{display:contents}
-.advtx .advasp{grid-area:asp;align-self:center}.advtx strong{grid-area:ttl;min-width:0}.advpts{grid-area:pts}
-.advtx strong{font-size:13.5px}
+.advtx .advasp{grid-area:asp;align-self:center;justify-self:start}.advtx strong{grid-area:ttl;min-width:0;margin-top:4px;padding-top:6px;border-top:1px solid rgba(127,127,127,.25)}
+.advi.bad .advtx strong{color:#C0392B}.advi.warn .advtx strong{color:#B0701A}.advi.good .advtx strong{color:#3F7D2C}
+.app.dark .advi.bad .advtx strong{color:#F08A7A}.app.dark .advi.warn .advtx strong{color:#E7BE68}.app.dark .advi.good .advtx strong{color:#6FCF7F}.advpts{grid-area:pts}
+.advtx strong{font-size:13px}
 .advtx span{font-size:12px;opacity:.8;line-height:1.45}
 .advfig{grid-area:fig;font-size:13.5px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .advfig.pos{color:#3F7D2C}.advfig.neg{color:#C0392B}
 .app.dark .advfig.pos{color:#6FCF7F}.app.dark .advfig.neg{color:#F08A7A}
-@media (max-width:640px){.advl .advpts{grid-template-columns:1fr}.advi{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:'tag asp fig' 'tag ttl ttl' 'tag pts pts'}.advtx .advasp{justify-self:start}}
 td.wr{white-space:normal!important;min-width:260px;line-height:1.45}
 .advasp{align-self:flex-start;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#E6DFD1;color:#2F4550;opacity:1!important;line-height:1.5}
 .app.dark .advasp{background:#26343B;color:#E8EEF1}
@@ -946,7 +947,7 @@ td.wr{white-space:normal!important;min-width:260px;line-height:1.45}
 @media (max-width:1100px){.hgrid.hg3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.ovrow{grid-template-columns:1fr}.ovparts{grid-template-columns:1fr}.hgrid.hg3{grid-template-columns:1fr}}
 /* v1.30: Advisor points, justified */
-.advpts{margin:2px 0 0;padding-left:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 22px}
+.advpts{margin:2px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:1px}
 .advpts li{font-size:12px;line-height:1.45;opacity:.85;text-align:left}
 /* v1.30 rule: card footers with two parts sit on one row when they fit; when they wrap, the first row stays left and the second row goes right (phone too) */
 .app .pfoot.mleg>.mtots{margin-left:auto;justify-content:flex-end}

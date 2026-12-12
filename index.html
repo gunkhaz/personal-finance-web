@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-oMe5BdB3WHyWbPgZEL0Rh3mTQTJ9+Ft6wO93zDfQFik=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-v1SdlwNowtbP0iliNR8srvbxOgb1I6AN1Oy9Op/CA5Q=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2736,6 +2736,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var fmc = function (v) { return fm(v, mc); }, fpc = function (v) { return pct(v); };
         var ytdI = 0, ytdN = 0; W.forEach(function (k, i) { if (k.slice(0, 4) === String(ry)) { ytdN += net[i]; ytdI++; } });
         var left = 11 - rm, pace = ytdN + avg3(net) * left, cum = [], run = 0; W.forEach(function (k, i) { if (k.slice(0, 4) === String(ry)) run += net[i]; else run = 0; cum.push(k.slice(0, 4) === String(ry) ? run : 0); });
+        // Statement checks (Gunkhaz, 12 Dec 2026): net worth and cash & bank at each month end, from the same account balances as the Statement page
+        var nwA = [], liqA = [];
+        W.forEach(function (k) { var nw = 0, lq = 0; balances(k + '-31', 0, D.g).forEach(function (x) { nw += x.idr; if ((x.type === 'Cash' || x.type === 'Bank') && x.idr > 0) lq += x.idr; }); nwA.push(nw); liqA.push(lq); });
         out.trTiles = [
           tile('Spending', exp, -exp[11], fmc, false, 'All expense in ' + lab(ref)),
           tile('Earning', inc, inc[11], fmc, true, 'All income in ' + lab(ref)),
@@ -2744,9 +2747,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           tile('Net cash flow', net, net[11], fmc, true, 'Income minus expense and investment in ' + lab(ref)),
           tile('Savings rate', srA, srA[11], fpc, true, 'Share of income kept in ' + lab(ref), true),
           tile('Budget used', buA, buA[11], fpc, false, bud[11] > 0 ? 'Expense ' + fm(exp[11], mc) + ' of budget ' + fm(bud[11], mc) : 'No budget set for ' + lab(ref), true),
-          tile('Cash flow projection', cum, ytdN, fmc, true, left > 0 ? 'On pace for ' + fm(pace, mc) + ' by Dec ' + ry : 'Full year ' + ry, false)
+          tile('Cash flow projection', cum, ytdN, fmc, true, left > 0 ? 'On pace for ' + fm(pace, mc) + ' by Dec ' + ry : 'Full year ' + ry, false),
+          tile('Net worth', nwA, nwA[11], fmc, true, 'All accounts at the end of ' + lab(ref) + ' (assets minus debts)'),
+          tile('Cash and bank', liqA, liqA[11], fmc, true, 'Money ready to use at the end of ' + lab(ref) + ': ' + (avg3(exp) > 0 ? fN(liqA[11] / avg3(exp), 1) + ' months of spending' : 'no spending yet'))
         ];
-        ['Spending', 'Income', 'Credit', 'Investments', 'Cash flow', 'Savings', 'Budget', 'Projection'].forEach(function (a, i) { out.trTiles[i].aspect = a; });
+        ['Spending', 'Income', 'Credit', 'Investments', 'Cash flow', 'Savings', 'Budget', 'Projection', 'Net worth', 'Liquidity'].forEach(function (a, i) { out.trTiles[i].aspect = a; });
         // Budget used: show as a share (black when no budget), colour red when over 100%
         out.trTiles.forEach(function (t) { t.tcls = 'hcell trtile'; }); out.trTiles[0].tcls += ' trexp'; out.trTiles[2].tcls += ' trexp'; out.trTiles[6].tcls += ' trbud';
         var bt = out.trTiles[6]; bt.val = bud[11] > 0 ? pct(buA[11]) : '–'; bt.cls = 'kv' + (bud[11] > 0 ? (buA[11] > 1 ? ' neg' : ' pos') : '');
@@ -2814,6 +2819,21 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         A = 'Cash flow projection';
         if (left === 0) tip(ytdN >= 0 ? 'good' : 'bad', 'Year ' + ry + ' result', ['Cash flow for ' + ry + ': ' + fm(ytdN, mc)], fm(ytdN, mc), sg(ytdN).trim());
         else tip(pace >= 0 ? 'good' : 'bad', 'On pace for ' + fm(pace, mc), ['So far in ' + ry + ': ' + fm(ytdN, mc), 'Based on your last 3 months', pace < 0 ? 'Spend less or earn more to end the year positive' : ''], fm(pace, mc), sg(pace).trim());
+        // Statement checks in the Advisor (Gunkhaz, 12 Dec 2026): asset mix, return on open positions, reliance on one income
+        A = 'Asset mix';
+        var amT = {}, amS = 0; D.balAll.forEach(function (x) { if (x.idr > 0.0049) { amT[x.type] = (amT[x.type] || 0) + x.idr; amS += x.idr; } });
+        var amL = Object.keys(amT).map(function (k) { return { k: k, v: amT[k] }; }).sort(function (a, b) { return b.v - a.v; });
+        if (!amL.length) tip('info', 'No assets yet', ['No account holds money'], '0', '');
+        else { var amTop = amL[0].v / amS; tip(amTop > 0.7 ? 'warn' : 'good', amTop > 0.7 ? 'Most assets in ' + amL[0].k : 'Assets spread out', amL.slice(0, 3).map(function (x) { return x.k + ' ' + pct(x.v / amS); }).concat([amTop > 0.7 ? 'Over 70% in one type: spread some into other types' : 'No type above 70%']), pct(amTop), ''); }
+        A = 'Investment return';
+        var opC = 0, opG = 0; d.investing.concat(d.trading).forEach(function (r) { if (!r[1] || r[7] === 'SOLD' || (D.g !== 'All' && grpOf(r[1]) !== D.g)) return; opC += +r[11] || 0; opG += +r[13] || 0; });
+        if (opC <= 0.0049) tip('info', 'No open positions', ['Nothing held in Investing or Trading'], '0', '');
+        else { var opR = opG / opC; tip(opR < -0.1 ? 'bad' : opR < 0 ? 'warn' : 'good', 'Open positions ' + (opR >= 0 ? 'up ' : 'down ') + pct(Math.abs(opR)), ['Put in ' + fm(opC, mc) + ' (cost)', 'Gain not yet sold ' + fm(opG, mc), opR < -0.1 ? 'Down over 10%: review the weakest holdings' : (opR < 0 ? 'Slightly below cost' : 'Above what you paid')], fm(opG, mc), sg(opG).trim()); }
+        A = 'Income sources';
+        var isrc = {}, isT = 0; d.tx.forEach(function (t) { var k = String(t[D.di] || '').slice(0, 7), i = W.indexOf(k); if (i < 9 || t[2] !== 'Income' || (D.g !== 'All' && t[13] !== D.g)) return; var c = t[5] || 'Other'; isrc[c] = (isrc[c] || 0) + t[12]; isT += t[12]; });
+        var isL = Object.keys(isrc).map(function (k) { return { k: k, v: isrc[k] }; }).filter(function (x) { return x.v > 0.0049; }).sort(function (a, b) { return b.v - a.v; });
+        if (!(isT > 0.0049) || !isL.length) tip('info', 'No income in the last 3 months', ['Nothing to compare yet'], '0', '');
+        else { var isTop = isL[0].v / isT; tip(isTop > 0.8 ? 'warn' : 'good', isTop > 0.8 ? 'Relies on ' + isL[0].k : 'Income from several sources', isL.slice(0, 3).map(function (x) { return x.k + ' ' + pct(x.v / isT); }).concat(['Last 3 months to ' + R0, isTop > 0.8 ? 'Over 80% from one source: build a second income' : 'No source above 80%']), pct(isTop), ''); }
         A = 'Investments';
         tip(D.invTot < -0.0049 ? 'warn' : 'good', D.invTot < -0.0049 ? 'Sales at a loss' : (D.invTot > 0.0049 ? 'Sales in profit' : 'No sales yet'), ['Sold positions returned ' + fm(D.invTot, mc) + ', ' + D.rangeLabel, 'Moved into brokers in ' + R0 + ': ' + fm(invF[11], mc), '3-month average ' + fm(avg3(invF), mc), D.invTot < -0.0049 ? 'Review losing positions before buying more' : ''], fm(D.invTot, mc), sg(D.invTot).trim());
         var ORD = { bad: 0, warn: 1, info: 2, good: 3 }, TN = { bad: 'Act now', warn: 'Watch', info: 'Note', good: 'Good' };

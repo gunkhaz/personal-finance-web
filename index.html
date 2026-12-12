@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-v1SdlwNowtbP0iliNR8srvbxOgb1I6AN1Oy9Op/CA5Q=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ZaGj7kS3euGpbqHaqQNT3A4ZTDrTpqXTMYxEIxzMf2Y=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1524,6 +1524,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   .balgrid .card.balbs .xt td:first-child { white-space: normal; overflow-wrap: anywhere; }
   .balgrid .card.balbs .xt td:last-child { white-space: nowrap; }
 }
+/* Balance: the logged balance of an account that differs is a button that copies it into Reference Balance (12 Dec 2026) */
+.lbal { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; border: 0; background: transparent; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lbal:hover, .lbal:focus-visible { background: rgba(127, 127, 127, .14); text-decoration-style: solid; }
+.lbal .nchk { display: none; }
 /* Record: transaction calendar (5 Dec 2026) */
 .app .rcal{margin-top:16px}
 .app .rcgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -3315,7 +3319,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var brows = bl.map(function (x) {
         var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat);
         var diff = ref - x.nat, ok = Math.abs(diff) < 0.005, acc = !ok && !!ACC[x.a];
-        var cells = [ro(x.a, 'bl'), ro(x.grp), ro(x.cur, 'c'), ro(f2(x.nat), 'n' + (x.nat < -0.0049 ? ' neg' : (x.nat > 0.0049 ? ' pos' : '')))];
+        var cells = [ro(x.a, 'bl'), ro(x.grp), ro(x.cur, 'c'), ok ? ro(f2(x.nat), 'n' + (x.nat < -0.0049 ? ' neg' : (x.nat > 0.0049 ? ' pos' : '')))
+          // Click the logged balance to copy it into Reference Balance (Gunkhaz, 12 Dec 2026), after the 5-second confirm bar (Cancel / Confirm)
+          : { lnk: true, v: f2(x.nat), rv: f2(x.nat), lcls: 'lbal', cls: 'n' + (x.nat < -0.0049 ? ' neg' : (x.nat > 0.0049 ? ' pos' : '')), al: 'Set the reference balance of ' + x.a + ' to ' + f2(x.nat),
+              ch: function (e) { if (e) e.stopPropagation(); pendDel({ t: 'Setting the reference balance of ' + x.a + ' to ' + f2(x.nat) + '.', b: 'Cancel', run: function () { var o = Object.assign({}, self.state.refEdit); o[x.a] = x.nat; self.setState({ refEdit: o }); } }); } }];
         if (showRefs) cells = cells.concat([
           ci(ref, 'number', function (e) { var v = parseFloat(e.target.value); var o = Object.assign({}, self.state.refEdit); if (isNaN(v)) delete o[x.a]; else o[x.a] = v; self.setState({ refEdit: o }); }, 'Reference balance for ' + x.a, 'n rin', 2),
           ro(f2(ok ? 0 : diff), 'n' + (ok || acc ? '' : ' neg')),

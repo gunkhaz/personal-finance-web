@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ZaGj7kS3euGpbqHaqQNT3A4ZTDrTpqXTMYxEIxzMf2Y=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Ir7fOluXoPBp9R/kRTZAfRnqN/g9EII7bN4hphZGl9M=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -902,24 +902,26 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .trt th.n{text-align:right}
 .trt th{cursor:default}
 .trt td:first-child,.trt th:first-child{width:34%}
-.advl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.advi{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.08);border-left:4px solid #9DB0BA}
+.advl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.advi{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'tag fig' 'tx tx';gap:3px 8px;align-content:start;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(127,127,127,.08);border-left:4px solid #9DB0BA}
 .advi.bad{border-left-color:#C0392B}.advi.warn{border-left-color:#E59A2F}.advi.good{border-left-color:#3F7D2C}.advi.info{border-left-color:#586F7C}
 .app.dark .advi{background:rgba(255,255,255,.06)}
-.advtag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 0;color:#586F7C}
+.advtag{grid-area:tag;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#586F7C}
 .advi.bad .advtag{color:#C0392B}.advi.warn .advtag{color:#B0701A}.advi.good .advtag{color:#3F7D2C}
 .app.dark .advi.bad .advtag{color:#F08A7A}.app.dark .advi.warn .advtag{color:#E7BE68}.app.dark .advi.good .advtag{color:#6FCF7F}.app.dark .advtag{color:#9DB0BA}
-.advtx{display:flex;flex-direction:column;gap:2px;min-width:0}
-.advtx strong{font-size:13.5px}
+.advtx{grid-area:tx;display:flex;flex-direction:column;gap:2px;min-width:0}
+.advtx strong{font-size:12.5px;line-height:1.35}
 .advtx span{font-size:12px;opacity:.8;line-height:1.45}
-.advfig{font-size:13.5px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.advfig{grid-area:fig;font-size:12.5px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .advfig.pos{color:#3F7D2C}.advfig.neg{color:#C0392B}
 .app.dark .advfig.pos{color:#6FCF7F}.app.dark .advfig.neg{color:#F08A7A}
-@media (max-width:640px){.advi{grid-template-columns:1fr auto}.advtag{grid-column:1/-1;padding:0}}
+/* each status group (Act now, Watch, Note, Good) starts on a new row */
+.advi:not(.bad)+.advi.bad,.advi:not(.warn)+.advi.warn,.advi:not(.info)+.advi.info,.advi:not(.good)+.advi.good{grid-column-start:1}
+@media (max-width:640px){.advl{grid-template-columns:1fr}}
 td.wr{white-space:normal!important;min-width:260px;line-height:1.45}
 .advasp{align-self:flex-start;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#E6DFD1;color:#2F4550;opacity:1!important;line-height:1.5}
 .app.dark .advasp{background:#26343B;color:#E8EEF1}
-.card.wide .trgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card.wide .trgrid,.card.wide .advl{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:640px){.card.wide .trgrid{grid-template-columns:1fr}}
 /* Report charts (report window) */
 .rmode{display:inline-flex;margin-top:12px}
@@ -946,8 +948,8 @@ td.wr{white-space:normal!important;min-width:260px;line-height:1.45}
 @media (max-width:1100px){.hgrid.hg3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.ovrow{grid-template-columns:1fr}.ovparts{grid-template-columns:1fr}.hgrid.hg3{grid-template-columns:1fr}}
 /* v1.30: Advisor points, justified */
-.advpts{margin:2px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:1px}
-.advpts li{font-size:12px;line-height:1.45;opacity:.85;text-align:justify}
+.advpts{margin:2px 0 0;padding-left:14px;display:flex;flex-direction:column;gap:1px}
+.advpts li{font-size:11.5px;line-height:1.45;opacity:.85;text-align:left}
 /* v1.30 rule: card footers with two parts sit on one row when they fit; when they wrap, the first row stays left and the second row goes right (phone too) */
 .app .pfoot.mleg>.mtots{margin-left:auto;justify-content:flex-end}
 .app .pfoot.mleg>.legend:empty{display:none}
@@ -4143,11 +4145,23 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var FACT = ['Economic Growth', 'Inflation', 'Employment', 'Balance of Trade', 'Geopolitical Event', 'Central Bank Stance', 'Currency Category', 'Personal View'], SV = ['Neutral', 'Bullish', 'Bearish'], score = 0;
       var srows = FACT.map(function (f) { var v = st.senti[f] || 0; score += v === 1 ? 1 : v === 2 ? -1 : 0; return { cls: 'wh', cells: [ro(f, 'bl'), tg(SV[v], v === 1 ? 'bull' : v === 2 ? 'bear' : 'neu', function () { var o = Object.assign({}, self.state.senti); o[f] = ((o[f] || 0) + 1) % 3; self.setState({ senti: o }); }, f)] }; });
       srows.push({ cls: 'tot', cells: [ro('Overall', 'bl'), ro((score > 0 ? 'Bullish +' : score < 0 ? 'Bearish ' : 'Neutral ') + score, score > 0 ? 'ok' : score < 0 ? 'chk' : 'c')] });
+      // Open positions (Position HOLD) from the Trading and Investing ledgers, read-only (Gunkhaz, 12 Dec 2026). Values follow the ledgers' own formulas (invVals).
+      var hrows = [];
+      [['trading', 'Trading'], ['investing', 'Investing']].forEach(function (k) { (d[k[0]] || []).forEach(function (r) {
+        if (!Array.isArray(r) || r[7] !== 'HOLD') return;
+        var mp = r[16] != null && r[16] !== '' && isNum(+r[16]), V = invVals(r, mp ? +r[16] : null), gl = V.vs == null ? null : V.vs - V.vi, gp = gl != null && V.vi ? gl / V.vi : null, gc = function (v) { return v == null ? 'n' : v > 0 ? 'n pos' : v < 0 ? 'n neg' : 'n'; };
+        hrows.push({ k: String(r[0] || ''), row: { cls: 'wh', cells: [ro(k[1]), ro(String(r[0] || '').slice(0, 10)), ro(r[1] || ''), ro(r[2] || ''), ro(r[3] || '', 'bl'), ro(r[4] || ''), ro(r[5] == null || r[5] === '' ? '' : f2(+r[5]), 'n'), ro(r[6] == null || r[6] === '' ? '' : fN(+r[6], 4, 0), 'n'), ro(mp ? f2(+r[16]) : '', 'n'), ro(V.vi == null ? '' : f2(V.vi), 'n'), ro(V.vs == null ? '' : f2(V.vs), 'n'), ro(gl == null ? '' : f2(gl), gc(gl)), ro(gp == null ? '' : pct(gp), gc(gp))] } });
+      }); });
+      hrows.sort(function (x, y) { return x.k < y.k ? 1 : x.k > y.k ? -1 : 0; });
+      hrows = hrows.map(function (h) { return h.row; });
+      if (!hrows.length) hrows = [{ cls: 'wh', cells: [ro('No open positions.', 'bl')].concat(Array(12).fill(0).map(function () { return ro(''); })) }];
       out.tables = [
         { wrap: 'flex: 1 1 340px', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'How many lots to buy, based on your risk and stop loss.', head: [H('Input'), H('Value')], rows: lrows },
         { wrap: 'flex: 1 1 300px', hasTitle: true, title: 'Market Sentiment · Forex Analysis', hasSub: true, sub: 'Your view on each factor that moves the currency pair.', head: [H('Factor'), H('View')], rows: srows, hasNote: true, note: 'Click a view to cycle Neutral, Bullish, Bearish.' },
         { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Trading Watchlist', hasSub: true, sub: 'Stocks and pairs you watch, with stop loss and take profit levels.', head: ['Listed Date', 'Name', 'Instrument', 'Market Index', 'Active', 'SL', 'TP 1', 'TP 2', 'TP 3', 'Lowest Entry', 'Highest Entry', 'Market Price', 'Zone'].map(function (x) { return H(x); }), rows: wrows,
-          hasNote: true, note: (function () { var mk = dbt.mkt || {}; return mk.mode === 'Live' && mk.updated ? 'Market prices of active rows come from your Google Sheet (stocks, forex) and CoinGecko (crypto), last fetched ' + mk.updated + '. Set up in Settings, General, Live price integration.' : 'Market prices are the last values saved' + (mk.mode === 'Manual' ? ' in your workbook until the next live update.' : ' in your workbook until live prices are set up in Settings, General, Live price integration.'); })() }
+          hasNote: true, note: (function () { var mk = dbt.mkt || {}; return mk.mode === 'Live' && mk.updated ? 'Market prices of active rows come from your Google Sheet (stocks, forex) and CoinGecko (crypto), last fetched ' + mk.updated + '. Set up in Settings, General, Live price integration.' : 'Market prices are the last values saved' + (mk.mode === 'Manual' ? ' in your workbook until the next live update.' : ' in your workbook until live prices are set up in Settings, General, Live price integration.'); })() },
+        { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Current Holdings', hasSub: true, sub: 'Open positions (HOLD) from Trading and Investing, valued at market price.', head: ['Ledger', 'Buy Date', 'Account', 'Instrument', 'Name', '($)', 'Avg Entry', 'Qty', 'Market Price', 'Value Invested', 'Market Value', 'Gain/Loss', '(%)'].map(function (x) { return H(x); }), rows: hrows,
+          hasNote: true, note: 'Each row is in its own currency. Edit or sell positions on the Trading and Investing pages.' }
       ];
       Object.assign(out, { hasTables: true, title1: 'Screener &', title2: 'Watchlist',
         hdr: [sel('Ticker', W.map(function (r) { return r[1]; }), 'sTk'), selYear('Year', 'sYear'), sel('Quarter', QS, 'sQ'), stat('Market Price', f2(tk[11])), stat('Entry Zone', f2(tk[9]) + ' – ' + f2(tk[10])), stat('Status', zone(tk), zone(tk) === 'In entry zone' ? 'g' : 'r')] });

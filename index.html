@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ogPQ4ydu1lqIG4UMCktHT13JIkoAjKDxfojBiJu9EAo=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-atZMwuNdvbq+axCOXzxPGLvgqlYi0hloz8RyCKbUTCk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2806,7 +2806,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var cBill = cP + cI, cInc = inc[11] > 0.0049 ? inc[11] : i3, cIr = cP > 0.0049 ? cI / cP : 0, cBr = cInc > 0.0049 ? cBill / cInc : (cBill > 0.0049 ? 1 : 0);
         if (cBill <= 0.0049) tip('good', 'No instalments in ' + R0, ['No instalment due on cards, paylater or loans'], '0', '');
         else { var cOk = (cIr <= 0.1 ? 1 : 0) + (cBr <= 0.35 ? 1 : 0);
-          tip(cIr > 0.2 || cBr > 0.5 ? 'bad' : cOk === 2 ? 'good' : 'warn', 'Total instalments ' + pct(cBr) + ' of income', ['Principal ' + fm(cP, mc), 'Interest ' + fm(cI, mc) + ' (' + pct(cIr) + ' of principal)', 'Total (principal + interest) ' + fm(cBill, mc) + ' vs income ' + fm(cInc, mc) + (inc[11] > 0.0049 ? '' : ' (3-month average)'),
+          tip(cIr > 0.2 || cBr > 0.5 ? 'bad' : cOk === 2 ? 'good' : 'warn', 'Total credit ' + pct(cBr) + ' of income', ['Principal ' + fm(cP, mc), 'Interest ' + fm(cI, mc) + ' (' + pct(cIr) + ' of principal)', 'Total (principal + interest) ' + fm(cBill, mc) + ' vs income ' + fm(cInc, mc) + (inc[11] > 0.0049 ? '' : ' (3-month average)'),
             cOk === 2 ? 'Healthy: interest under 10%, instalments under 35% of income' : (cIr > 0.1 ? 'Interest over 10%: pay off the costliest loan first' : 'Instalments over 35% of income: hold back new credit')], fm(-cBill, mc), 'neg'); }
         var reg = Object.keys(descBy).filter(function (k) { var n = descBy[k].n; return n[0] > 0.0049 && n[1] > 0.0049 && n[2] > 0.0049; }).map(function (k) { return { k: k, a: (descBy[k].n[0] + descBy[k].n[1] + descBy[k].n[2]) / 3 }; }).sort(function (a, b) { return b.a - a.a; });
         A = 'Regular payments';
@@ -3936,7 +3936,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var qT = run('SplPpl', '', 'People', 'Who shares this bill.');
         var iT = run('SplItem', '', 'Expenses', 'Each line: its amount, who paid it, who shares it (everyone unless you pick) and any fixed part.');
         var rT = null; // no payment rules step in option B (Gunkhaz, 9 Dec 2026)
-        var pT = run('SplPay', ' spjL', 'Payment', 'Money already handed over for this bill, like Pembayaran Awal.');
+        var pT = run('SplPay', ' spjL', 'Payment', 'Money already handed over for this bill.');
         lxSplit(iT, pT, qT, rT);
       }
       function fmtD(x) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(x)); return m ? +m[3] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + m[1] : String(x); }

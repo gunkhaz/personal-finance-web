@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-e1qKqsE6C5rAz6C6i+6BfCea3+Z/s2kzWRqj1QBd2GU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-L/CtGq+AKIpUlqy3U3mIBQEavrcBSiJfb2WSnVSONRA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3297,15 +3297,25 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       ];
       // Budget set and Investment P/L moved here from the Dashboard (Gunkhaz, 12 Dec 2026), in the same table style
       function plain(rw) { rw.cells.forEach(function (c, ci) { if (ci && c.cls) c.cls = c.cls.replace(/\s*\bpos\b/g, ''); }); return rw; }
-      var setRows = budCats.map(function (c) { return plain(line(c, setCat[c], 'gold')); }).concat([plain(line('Total budget set', setMain, 'tot', 'bl'))]);
+      // Sub category view: each category, then only the sub categories that have a budget on the Planning page (Gunkhaz, 12 Dec 2026)
+      var subBud = {}; (d.budget || []).forEach(function (r) { var nm = String(r[0] || ''); if (!/^\s*-\s/.test(nm) || +r[2] !== +ry || (rg !== 'All' && r[1] !== rg)) return; var sn = nm.replace(/^\s*-\s*/, ''), pc = null; dbt.sub.forEach(function (x) { if (x[0] === 'Expense' && x[2] === sn) pc = x[1]; }); if (!pc) return; (subBud[pc] = subBud[pc] || []).indexOf(nm) < 0 && subBud[pc].push(nm); });
+      var setRows = (subMode ? [].concat.apply([], budCats.map(function (c) { return [plain(line(c, setCat[c], 'lb catr', 'bl'))].concat((subBud[c] || []).map(function (nm) { var a = z12(); for (var q = 0; q < 12; q++) a[q] = setFor(nm, ry, q, rg); return plain(line(nm.replace(/^\s*-\s*/, ''), a, 'gold', 'sl')); })); }))
+        : budCats.map(function (c) { return plain(line(c, setCat[c], 'gold')); })).concat([plain(line('Total budget set', setMain, 'tot', 'bl'))]);
       out.tables.splice(1, 0, { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Budget set by category', hasSub: true, sub: 'Budget set per category for each month.', head: head('Budget set'), rows: setRows,
-        hasNote: true, hasCal: true, calDate: 'Year ' + st.rYear, note: 'Budget set on the Planning page for each category and month.', hasL2: true, note2: 'Used and remaining are in the tables below.' });
-      var plBy = {}, plOrd = [], plTot = z12();
-      [['investing', 'Investing'], ['trading', 'Trading']].forEach(function (q) { (d[q[0]] || []).forEach(function (r) { var sd = String(r[8] || ''); if (r[7] !== 'SOLD' || sd.slice(0, 4) !== ry || !r[1] || (rg !== 'All' && grpOf(r[1]) !== rg)) return; var k = r[1]; if (!plBy[k]) { plBy[k] = z12(); plOrd.push(k); } var mi = +sd.slice(5, 7) - 1, g = +r[13] || 0; plBy[k][mi] += g; plTot[mi] += g; }); });
-      plOrd.sort(function (a, b) { return a < b ? -1 : 1; });
-      out.tables.push({ wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Investment P/L by account', hasSub: true, sub: 'Gain or loss on positions sold, by the month they were sold.', head: head('Account'),
-        rows: plOrd.map(function (k) { return line(k, plBy[k], 'gold'); }).concat([line('Total P/L', plTot, 'tot', 'bl')]),
-        hasNote: true, hasCal: true, calDate: 'Year ' + st.rYear, note: 'Every position sold, counted in the month of its sell date.', hasL2: true, note2: 'Green is a gain, red is a loss.' });
+        hasNote: true, hasCal: true, calDate: 'Year ' + st.rYear, note: 'Budget set on the Planning page for each category and month' + (subMode ? '; sub categories show only when they have their own budget there' : '') + '.', hasL2: true, note2: 'Used and remaining are in the tables below.' });
+      // Investing and Trading accounts grouped by method; the sub category view also lists each instrument under its account (Gunkhaz, 12 Dec 2026).
+      // Positions have no budget month, so this table always counts by sell date whatever Count by says.
+      var plM = {}, plTot = z12();
+      [['investing', 'Investing'], ['trading', 'Trading']].forEach(function (q) { (d[q[0]] || []).forEach(function (r) { var sd = String(r[8] || ''); if (r[7] !== 'SOLD' || sd.slice(0, 4) !== ry || !r[1] || (rg !== 'All' && grpOf(r[1]) !== rg)) return;
+        var mi = +sd.slice(5, 7) - 1, g = +r[13] || 0, M = plM[q[1]] = plM[q[1]] || { a: z12(), acc: {} }, A = M.acc[r[1]] = M.acc[r[1]] || { a: z12(), ins: {} }, nm = String(r[3] || r[2] || 'Other');
+        M.a[mi] += g; A.a[mi] += g; (A.ins[nm] = A.ins[nm] || z12())[mi] += g; plTot[mi] += g; }); });
+      var plRows = [];
+      ['Investing', 'Trading'].forEach(function (m) { var M = plM[m]; if (!M) return; plRows.push(line(m, M.a, 'lb catr', 'bl'));
+        Object.keys(M.acc).sort().forEach(function (a) { var A = M.acc[a]; plRows.push(line(a, A.a, subMode ? 'lb' : 'gold', subMode ? 'bl' : 'sl'));
+          if (subMode) Object.keys(A.ins).sort().forEach(function (nm) { plRows.push(line(nm, A.ins[nm], 'gold', 'sl')); }); }); });
+      out.tables.push({ wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: subMode ? 'Investment P/L by account and position' : 'Investment P/L by account', hasSub: true, sub: 'Gain or loss on positions sold in Investing and Trading, by the month they were sold.', head: head('Account'),
+        rows: plRows.concat([line('Total P/L', plTot, 'tot', 'bl')]),
+        hasNote: true, hasCal: true, calDate: 'Year ' + st.rYear, note: 'Every position sold, counted in the month of its sell date (positions have no budget month, so Count by does not change this table).', hasL2: true, note2: 'Green is a gain, red is a loss.' });
       var CH = ['Cash flow', 'Budget'], chi = st.rChart % 2, series = chi === 0 ? netCash : remMain;
       function ysum(a) { var t = 0; a.forEach(function (v) { t += v; }); return t; }
       function kv2(label, v, cls) { return { label: label, val: typeof v === 'string' ? v : fm(v, rcur), cls: 'kv ' + (cls || (v < -0.0049 ? 'neg' : 'pos')) }; }

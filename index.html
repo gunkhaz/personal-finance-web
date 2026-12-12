@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-jmhhAPAWgZa4ImYbHf7DvRGAktuK8dCnLaJbpPHfyIQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-oMe5BdB3WHyWbPgZEL0Rh3mTQTJ9+Ft6wO93zDfQFik=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1921,8 +1921,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // transfers, so balances, the Transaction page and the workbook export don't change. Withdrawals stay transfers.
     if (d && d.tx && d.dbt) d = this.invView(d);
     var __focus = !!(st.form && !st.formMin); if (__focus) st = Object.assign({}, st, { report: null, qnav: false, yOpen: null });
-    var SHEETS = ['Dashboard', 'Record', 'Balance', 'Statement', 'Plan', 'Screener', 'Scorecard', 'FinReport', 'Comparison', 'Log', 'Credit', 'Receivable', 'Trading', 'Investing', 'Assets', 'Database', 'Guides'];
-    var TABLABEL = { Record: 'Record', /* renamed from Ledger (Gunkhaz, 5 Dec 2026), as in his Excel */ Balance: 'Balance', Statement: 'Statement', Plan: 'Planning', /* renamed from Budget (Gunkhaz, 10 Dec 2026) */ Screener: 'Screener', Scorecard: 'Stock scorecard', FinReport: 'Financial report', Comparison: 'Comparison', Log: 'Transaction', Credit: 'Credit', Receivable: 'Receivable', Assets: 'Asset', Database: 'Settings', Guides: 'Guide' };
+    var SHEETS = ['Dashboard', 'Record', 'Balance', 'Statement', 'Plan', 'Screener', 'FinReport', 'Comparison', 'Log', 'Credit', 'Receivable', 'Trading', 'Investing', 'Assets', 'Database', 'Guides'];
+    var TABLABEL = { Record: 'Record', /* renamed from Ledger (Gunkhaz, 5 Dec 2026), as in his Excel */ Balance: 'Balance', Statement: 'Statement', Plan: 'Planning', /* renamed from Budget (Gunkhaz, 10 Dec 2026) */ Screener: 'Screener', FinReport: 'Financial report', Comparison: 'Comparison', Log: 'Transaction', Credit: 'Credit', Receivable: 'Receivable', Assets: 'Asset', Database: 'Settings', Guides: 'Guide' };
     var out = {
       hasMsg: !!st.msg, msg: st.msg, closeMsg: function () { self.setState({ msg: '' }); },
       loading: !d, loadText: st.failed ? 'Could not load the workbook data. Reload the page to try again.' : 'Loading your workbook data…', ready: !!d && !__focus,
@@ -3281,17 +3281,25 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var bc = CURS[st.bCur], showRefs = true;
       var bl = balances(null, 0, GROUPS[st.bGrp || 0]), wealth = 0, credit = 0;
       bl.forEach(function (x) { if (x.idr > 0) wealth += x.idr; else credit += x.idr; });
+      // Accept (Gunkhaz, 12 Dec 2026): a tick remembers the logged and reference balance it was given for ({ b, r }). Any new, edited or
+      // deleted entry that changes the logged balance, or a new reference balance, makes it stale: the tick clears itself and the row goes back
+      // to CHECK. Ticks saved before this (true) are taken as given for today's balances.
+      var ACC = {}, accFix = null;
+      bl.forEach(function (x) { var v = st.accept[x.a]; if (!v) return; var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat);
+        if (v === true) { ACC[x.a] = true; (accFix = accFix || {})[x.a] = { b: x.nat, r: ref }; return; }
+        if (Math.abs((+v.b || 0) - x.nat) < 0.005 && Math.abs((+v.r || 0) - ref) < 0.005) ACC[x.a] = true; else (accFix = accFix || {})[x.a] = null; });
+      if (accFix && !window.__pfAccFix) { window.__pfAccFix = true; setTimeout(function () { window.__pfAccFix = false; var o = Object.assign({}, self.state.accept); Object.keys(accFix).forEach(function (k) { if (accFix[k]) o[k] = accFix[k]; else delete o[k]; }); self.setState({ accept: o }); }, 0); }
       var bhead = [H('Account'), H('Group'), H('Currency'), H('Logged Balance')];
       if (showRefs) bhead = bhead.concat([H('Reference Balance'), H('Balance Difference'), H('Accept'), H('Status')]);
       bhead.push(H('Sum of Notes'));
       var brows = bl.map(function (x) {
         var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat);
-        var diff = ref - x.nat, ok = Math.abs(diff) < 0.005, acc = !ok && !!st.accept[x.a];
+        var diff = ref - x.nat, ok = Math.abs(diff) < 0.005, acc = !ok && !!ACC[x.a];
         var cells = [ro(x.a, 'bl'), ro(x.grp), ro(x.cur, 'c'), ro(f2(x.nat), 'n' + (x.nat < -0.0049 ? ' neg' : (x.nat > 0.0049 ? ' pos' : '')))];
         if (showRefs) cells = cells.concat([
           ci(ref, 'number', function (e) { var v = parseFloat(e.target.value); var o = Object.assign({}, self.state.refEdit); if (isNaN(v)) delete o[x.a]; else o[x.a] = v; self.setState({ refEdit: o }); }, 'Reference balance for ' + x.a, 'n rin', 2),
           ro(f2(ok ? 0 : diff), 'n' + (ok || acc ? '' : ' neg')),
-          ok ? ro('', 'c') : { cb: true, v: acc ? 'true' : 'false', rv: acc ? 'Yes' : '', cbcls: 'cbx' + (acc ? ' on' : ''), cls: 'c', al: 'Accept the difference for ' + x.a, ch: function () { var o = Object.assign({}, self.state.accept); if (o[x.a]) delete o[x.a]; else o[x.a] = true; self.setState({ accept: o }); } },
+          ok ? ro('', 'c') : { cb: true, v: acc ? 'true' : 'false', rv: acc ? 'Yes' : '', cbcls: 'cbx' + (acc ? ' on' : ''), cls: 'c', al: 'Accept the difference for ' + x.a, ch: function () { var o = Object.assign({}, self.state.accept); if (ACC[x.a]) delete o[x.a]; else o[x.a] = { b: x.nat, r: ref }; self.setState({ accept: o }); } },
           ro(ok ? 'OK' : (acc ? 'ACCEPTED' : 'CHECK'), ok ? 'ok' : (acc ? 'acc' : 'chk'))]);
         var nl = Array.isArray(st.notes[x.a]) ? st.notes[x.a] : [], ns = nl.reduce(function (s, q) { return s + q.a; }, 0), nm = nl.length > 0 && !ok && Math.abs(ns - diff) < 0.005;
         cells.push({ hasDel: nl.length > 0, delAl: 'Delete all notes for ' + x.a, del: function (e) { if (e) e.stopPropagation(); pendDel({ t: 'Deleting ' + nl.length + ' note' + (nl.length > 1 ? 's' : '') + ' for ' + x.a + '.', acc: x.a, all: true, run: function () { var o = Object.assign({}, self.state.notes); delete o[x.a]; self.setState({ notes: o }); } }); }, lnk: true, v: nl.length ? f2(ns) : 'Add', rv: f2(ns), cnt: nl.length ? String(nl.length) : '', hasCnt: nl.length > 0, lcls: 'nbtn' + (nl.length ? '' : ' empty') + (nm ? ' match' : '') + (st.pend && st.pend.all && (st.pend.acc === '*' || st.pend.acc === x.a) ? ' pend' : '') + (nl.length ? (ns < -0.0049 ? ' vneg' : (ns > 0.0049 ? ' vpos' : '')) : ''), cls: 'n', al: (nl.length ? nl.length + ' note(s) for ' : 'Add notes for ') + x.a + (nm ? ', notes match the difference' : ''), ch: function () { self.setState({ nOpen: x.a, nDraft: { d: '', t: '', a: '' } }); } });
@@ -3328,8 +3336,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           npBg: function (e) { if (e && e.target === e.currentTarget) self.setState({ nOpen: null }); },
           npTip: 'Add each entry for finding the gap. When Left to explain reaches 0, the notes match the difference.' });
       })();
-      var checks = bl.filter(function (x) { var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat); return Math.abs(ref - x.nat) >= 0.005 && !st.accept[x.a]; }).length, accN = bl.filter(function (x) { var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat); return Math.abs(ref - x.nat) >= 0.005 && st.accept[x.a]; }).length;
-      var balTodo = bl.filter(function (x) { var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat); return Math.abs(ref - x.nat) >= 0.005 && !st.accept[x.a]; }).map(function (x) { return x.a; });
+      var checks = bl.filter(function (x) { var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat); return Math.abs(ref - x.nat) >= 0.005 && !ACC[x.a]; }).length, accN = bl.filter(function (x) { var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat); return Math.abs(ref - x.nat) >= 0.005 && ACC[x.a]; }).length;
+      var balTodo = bl.filter(function (x) { var ref = st.refEdit[x.a] != null ? +st.refEdit[x.a] : (isNum(d.ref[x.a]) ? d.ref[x.a] : x.nat); return Math.abs(ref - x.nat) >= 0.005 && !ACC[x.a]; }).map(function (x) { return x.a; });
       out.tables = [{ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Accounts', hasSub: true, sub: 'Reconcile balance on each account.', head: bhead, rows: brows, hasNote: false, tcls: 'xt balacc', hasFoot: true, footLbl: balTodo.length ? 'To reconcile' : 'All accounts reconciled', footChips: balTodo.map(function (a) { return { label: a, tip: 'Go to ' + a, click: function () { self.setState({ balFocus: a }); window.__pfJump(a); } }; }), foot: [{ k: 'To reconcile', v: String(balTodo.length), cls: 'mrow' + (balTodo.length ? ' exp' : '') }, { k: 'Accepted', v: String(accN), cls: 'mrow' }, { k: 'Reconciled', v: String(bl.length - balTodo.length - accN), cls: 'mrow' + (bl.length - balTodo.length - accN > 0 ? ' inc' : '') }],
         hasExp: true, tcCls: st.wide.acc ? 'tcard xcard wide' : 'tcard xcard', exp: function () { self.setState({ report: 'Accounts' }); }, expLabel: 'Export accounts', hasClr: true, clr: function () { var keys = Object.keys(self.state.notes || {}).filter(function (k) { return Array.isArray(self.state.notes[k]) && self.state.notes[k].length; }); if (!keys.length) { self.setState({ msg: 'There are no notes to clear.' }); return; } var cnt = keys.reduce(function (s, k) { return s + self.state.notes[k].length; }, 0); pendDel({ t: 'Clearing ' + cnt + ' note' + (cnt > 1 ? 's' : '') + ' on ' + keys.length + ' account' + (keys.length > 1 ? 's' : '') + '.', acc: '*', all: true, run: function () { self.setState({ notes: {} }); } }); },
         wideOn: st.wide.acc ? 'true' : 'false', wideLabel: st.wide.acc ? 'Shrink accounts' : 'Expand accounts', wideD: st.wide.acc ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
@@ -4118,8 +4126,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         hdr: [sel('Ticker', W.map(function (r) { return r[1]; }), 'sTk'), selYear('Year', 'sYear'), sel('Quarter', QS, 'sQ'), stat('Market Price', f2(tk[11])), stat('Entry Zone', f2(tk[9]) + ' – ' + f2(tk[10])), stat('Status', zone(tk), zone(tk) === 'In entry zone' ? 'g' : 'r')] });
     }
 
-    // ---------- Scorecard ----------
-    if (st.sheet === 'Scorecard' && st.sc) {
+    // ---------- Stock scorecard, shown at the bottom of the Screener page (merged into Screener, Gunkhaz 12 Dec 2026) ----------
+    if (st.sheet === 'Screener' && st.sc) {
       function scSet(i, c, num) { return function (e) { var a = self.state.sc.slice(), row = a[i].slice(); row[c] = num ? (+e.target.value || 0) : e.target.value; a[i] = row; self.setState({ sc: a }); }; }
       var cats = {}, P = 0, T = 0;
       var scrows = st.sc.map(function (r, i) {
@@ -4132,12 +4140,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var overall = T ? P / T : 0, rating = overall >= 0.7 ? 'Strong' : overall >= 0.5 ? 'Fair' : 'Weak';
       var crow = Object.keys(cats).map(function (c) { return { cls: 'gold', cells: [ro(c, 'bl'), ro(String(cats[c].p), 'n'), ro(String(cats[c].t), 'n'), ro(pct(cats[c].t ? cats[c].p / cats[c].t : 0), 'b')] }; });
       crow.push({ cls: 'tot', cells: [ro('Total', 'bl'), ro(String(P), 'b'), ro(String(T), 'b'), ro(pct(overall), 'b')] });
-      out.tables = [
-        { wrap: 'flex: 3 1 700px', hasTitle: true, title: 'Rules', hasSub: true, sub: 'Each financial metric checked against its rule and threshold.', head: ['Category', 'Metric', 'Value', 'Rule', 'Threshold', 'Result', 'Weight', 'Points', 'What it means'].map(function (x) { return H(x); }), rows: scrows },
+      out.tables = (out.tables || []).concat([
+        { wrap: 'flex: 3 1 700px', hasTitle: true, title: 'Stock Scorecard (Draft)', hasSub: true, sub: 'NVDA, NVIDIA Corporation, TTM 2026. Score ' + pct(overall) + ', rating ' + rating + '. Each metric checked against its rule.', head: ['Category', 'Metric', 'Value', 'Rule', 'Threshold', 'Result', 'Weight', 'Points', 'What it means'].map(function (x) { return H(x); }), rows: scrows },
         { wrap: 'flex: 1 1 280px', hasTitle: true, title: 'Score by category', hasSub: true, sub: 'How many rules passed in each category.', head: [H('Category'), H('Passed'), H('Tested'), H('Score')], rows: crow, hasNote: true, note: 'Rating bands: Strong ≥ 70%, Fair ≥ 50%. Change a threshold, rule or weight and the score updates.' }
-      ];
-      Object.assign(out, { hasTables: true, title1: 'Stock Scorecard', title2: '(Draft)',
-        hdr: [stat('Ticker', 'NVDA'), stat('Year', '2026'), stat('Period', 'TTM'), stat('Company', 'NVIDIA Corporation'), stat('Price', f2(150.49)), stat('Overall Score', pct(overall), overall >= 0.5 ? 'g' : 'r'), stat('Rating', rating, rating === 'Weak' ? 'r' : 'g')] });
+      ]);
     }
 
     // ---------- Financial report (Excel "Report" sheet: one ticker, one statement, TTM + 4 periods) ----------
@@ -4954,7 +4960,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         B.push(grid('payment', 'Payment accounts', 'Statement day, due day, monthly interest and minimum payment for each credit or receivable account.', [{ label: 'Account', ty: 't', opts: acctsOf(['Credit', 'Outstanding']) }, { label: 'Statement day', ty: 'n' }, { label: 'Due day', ty: 'n' }, { label: 'Interest (%)', ty: 'p' }, { label: 'Minimum payment (%)', ty: 'p' }]));
       }
       if (tab === 'Data') {
-        var WREC = [['tx', 'Transactions', 'Transaction'], ['credit', 'Credit', 'Credit'], ['receivable', 'Receivable', 'Receivable'], ['trading', 'Trading', 'Trading'], ['investing', 'Investing', 'Investing'], ['assets', 'Assets', 'Asset'], ['budget', 'Budgets', 'Planning'], ['annual', 'Annual subscriptions', 'Planning'], ['earning', 'Disbursement modifiers', 'Planning'], ['watch', 'Watchlist', 'Screener'], ['@sc', 'Scorecard rules', 'Stock scorecard'], ['@ref', 'Reference balances', 'Balance'], ['@notes', 'Balance notes', 'Balance']];
+        var WREC = [['tx', 'Transactions', 'Transaction'], ['credit', 'Credit', 'Credit'], ['receivable', 'Receivable', 'Receivable'], ['trading', 'Trading', 'Trading'], ['investing', 'Investing', 'Investing'], ['assets', 'Assets', 'Asset'], ['budget', 'Budgets', 'Planning'], ['annual', 'Annual subscriptions', 'Planning'], ['earning', 'Disbursement modifiers', 'Planning'], ['watch', 'Watchlist', 'Screener'], ['@sc', 'Scorecard rules', 'Screener'], ['@ref', 'Reference balances', 'Balance'], ['@notes', 'Balance notes', 'Balance']];
         var WSET = [['accounts', 'Accounts', 'Accounts'], ['balance', 'Initial balances', 'Accounts'], ['grouping', 'Account groups', 'Accounts'], ['income', 'Income categories', 'Categories'], ['expense', 'Expense categories', 'Categories'], ['sub', 'Sub categories', 'Categories'], ['exclusion', 'Left out of budget', 'Categories'], ['instrument', 'Investment instruments', 'Investing & payments'], ['assetTypes', 'Asset types', 'Investing & payments'], ['broker', 'Brokers and fees', 'Investing & payments'], ['payment', 'Payment accounts', 'Investing & payments'], ['refs', 'Linked Investment Categories', 'Investing & payments']];
         function wcnt(k, isSet) { if (isSet) return (dbt[k] || []).length; if (k === '@sc') return (self.state.sc || []).length; if (k === '@ref') return Object.keys(d.ref || {}).filter(function (a) { return d.ref[a] != null && d.ref[a] !== ''; }).length; if (k === '@notes') { var n = 0; Object.keys(self.state.notes || {}).forEach(function (a) { n += (self.state.notes[a] || []).length; }); return n; } return (d[k] || []).length; }
         function wipe(keys, isSet) { var S = self.state, nd = Object.assign({}, S.d), o = {}; if (isSet) nd.dbt = Object.assign({}, nd.dbt);
@@ -4980,8 +4986,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         ['Balance', ['Every account balance and your net worth.', 'Type the figure from your bank app as the reference balance.', 'Status shows OK when it matches, CHECK when it does not.']],
         ['Statement', ['Balance sheet: what you own and what you owe.', 'Income statement: what you earned and spent in a period.', 'Cash flow statement: income, expenses and money moved into brokers, same as the Monthly summary.']],
         ['Plan', ['Budget plan per category and month, subscriptions, salary split and split expenses.']],
-        ['Screener', ['Watchlist with entry zone, stop loss and take profit.', 'Lot size calculator and market sentiment checklist.', 'Not reworked yet.']],
-        ['Scorecard', ['Scores a stock by category against your rules.', 'Not reworked yet.']],
+        ['Screener', ['Watchlist with entry zone, stop loss and take profit.', 'Lot size calculator and market sentiment checklist.', 'Stock scorecard: scores a stock by category against your rules.', 'Not reworked yet.']],
         ['FinReport', ['A company’s key figures by year or quarter.', 'Not reworked yet.']],
         ['Comparison', ['Compares instruments side by side.', 'Not reworked yet.']],
         ['Log', ['Every income, expense and transfer.', 'A transfer is two rows: one out, one in.', 'Budget period can differ from the date, e.g. a salary on the 24th that funds next month.', 'Tool bar: add, edit, delete, sort, filter, current budget period, reset, formula columns, search, export.']],
@@ -5665,8 +5670,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       Balance: ['Balance', 'Check each account against the balance in your bank or broker app'],
       Statement: ['Statement', 'Your balance sheet, income statement and cash flow statement'],
       Plan: ['Planning', 'Monthly budget plan, yearly subscriptions, how each salary is split and shared bills'],
-      Screener: ['Screener', 'Entry zones, lot size and market sentiment'],
-      Scorecard: ['Stock scorecard', 'Draft rules that score a stock from its fundamentals'],
+      Screener: ['Screener', 'Entry zones, lot size, market sentiment and stock scorecard'],
       FinReport: ['Financial report', 'One company\'s statements and key metrics over the last five periods'],
       Comparison: ['Comparison', 'Key figures for up to seven tickers or currency pairs side by side'],
       Log: ['Transaction', 'Every income, expense and transfer'],
@@ -5729,7 +5733,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     }
     (out.hdr || []).forEach(function (h) { if (h && h.isDrop && !h.isYear) h.notYear = true; });
     // v1.33 (Gunkhaz): pages not reworked yet stay open but show greyed in the tabs and Pages menu, with a note on the page.
-    (function () { var WIP = ['Screener', 'Scorecard', 'FinReport', 'Comparison'], lbl = WIP.map(function (k) { return TABLABEL[k] || k; }), tip = 'Not reworked yet';
+    (function () { var WIP = ['Screener', 'FinReport', 'Comparison'], lbl = WIP.map(function (k) { return TABLABEL[k] || k; }), tip = 'Not reworked yet';
       (out.tabs || []).forEach(function (t) { t.tip = ''; if (lbl.indexOf(t.label) >= 0) { t.cls += ' wip'; t.tip = t.label + ': ' + tip; } });
       (out.qnavItems || []).forEach(function (q) { if (lbl.indexOf(q.label) >= 0) q.cls += ' wip'; });
       out.isWip = WIP.indexOf(st.sheet) >= 0; out.wipNote = tip; })();

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-G/VRXzBMReKgXtNpCLD8okLCMZp2A0QiAKeuBuUomy0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-NPE1PXMj3h1llvsN/19qs7Oql/HdK07oTL8XX4ZyANI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1183,8 +1183,9 @@ section[aria-label="Live price integration"] .setrow:nth-child(n+3) .setlbl{flex
 .tcard .tibar .ibar-sum{flex:0 1 auto;gap:22px}
 .bpc .tscroll,.bpsec .tscroll{display:none}
 .xhdr.bar .bfxswap{min-width:38px;font-size:15px}
-/* Refresh: same height as the boxes beside it, sits on their baseline */
-.xhdr.bar .xb.bfxref{min-height:38px;height:38px;padding:0 18px;font-size:13.5px;font-weight:700;align-self:center;margin-left:auto;border-radius:999px}
+/* Refresh: round icon button beside the result, same height as the boxes; Show in stays at the right end (12 Dec 2026) */
+.xhdr.bar .xb.bfxref{min-height:38px;height:38px;width:38px;min-width:38px;padding:0;font-size:17px;font-weight:700;border-radius:999px;display:inline-flex;align-items:center;justify-content:center}
+.xhdr.bar .bshow{margin-left:auto}
 .i-copy{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M5%2015V5a2%202%200%200%201%202-2h10%22%2F%3E%3C%2Fsvg%3E")}
 
 /* section heading between card groups */
@@ -3471,12 +3472,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         curBox('To', 't'),
         inp('Amount · ' + FXC.f, numLive(FXC.a), 'text', function (e) { putFx({ a: numTyped(e.target.value) }); }, '0'),
         stat('Result · ' + FXC.t, f2(fxOut), Math.abs(fxOut) < 0.005 ? '' : fxOut < 0 ? 'r' : 'g'),
-        { isBtn: true, label: '↻  Refresh rates', bcls: 'xb bfxref', click: function () { self.fetchFx(); note('Refreshing exchange rates' + (fxInfo.updated ? ' (last update ' + fxInfo.updated + ').' : '.')); } }
+        { isBtn: true, label: '↻', bcls: 'xb bfxref', /* icon only, beside the result (Gunkhaz, 12 Dec 2026) */ click: function () { self.fetchFx(); note('Refreshing exchange rates' + (fxInfo.updated ? ' (last update ' + fxInfo.updated + ').' : '.')); } }
       ];
       // one 'Show in' currency in the top bar for Income & disbursement, Subscription and Split expenses (Gunkhaz, 12 Dec 2026); kept in dsCur
       var SHOW = curList.indexOf(st.dsCur) >= 0 ? st.dsCur : MAINC;
       function goShow(n) { return function () { var k = Math.max(0, curList.indexOf(SHOW)); self.setState({ dsCur: curList[(k + n + curList.length) % curList.length] }); }; }
-      hdrFx.push({ isDrop: true, boxCls: 'sbox', tip: '', label: 'Show in', value: SHOW, options: curList.slice(), prev: goShow(-1), next: goShow(1), prevLabel: 'Previous currency', nextLabel: 'Next currency', change: function (e) { self.setState({ dsCur: e.target.value }); } });
+      hdrFx.push({ isDrop: true, boxCls: 'sbox bshow', tip: 'Currency for Income & disbursement, Subscription and Split expenses', label: 'Show in', value: SHOW, options: curList.slice(), prev: goShow(-1), next: goShow(1), prevLabel: 'Previous currency', nextLabel: 'Next currency', change: function (e) { self.setState({ dsCur: e.target.value }); } });
 
       // ================= Budget planner =================
       if (self.state.bpGrp == null) { self.state.bpGrp = 0; st.bpGrp = 0; } if (self.state.bpYear == null) { self.state.bpYear = YNOW; st.bpYear = YNOW; }

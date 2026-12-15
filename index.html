@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-gr1KOjrxN9dwaGxaprHzE6K4olLonebmqWNYKlNdrI4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-jxJu01bnrR73kjh8xDbLTRanYZfbI4qBgt1ReoCaGAU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3350,12 +3350,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           var tp = types.indexOf(CT[t.ck]) >= 0 ? CT[t.ck] : 'Table', wide = !!W[key];
           var its = (t.cIt || []).map(function (x, k) { var y = 0; x.arr.forEach(function (v) { y += v; }); return { l: x.l, arr: x.arr, y: y, c: PAL[k % PAL.length] }; }).filter(function (x) { return x.arr.some(function (v) { return Math.abs(v) > 0.0049; }); });
           var tone = function (v) { return 'n ' + (t.ck === 'set' ? '' : v < -0.0049 ? 'neg' : v > 0.0049 ? 'pos' : ''); };
-          var bcol = function (v) { return t.ck === 'set' ? 'var(--bud, #5B7FBF)' : t.ck === 'inc' ? 'var(--inc)' : t.ck === 'exp' ? 'var(--exp)' : (v < 0 ? 'var(--exp)' : 'var(--inc)'); };
+          // chart colours: green for 0 or more, red below 0; Budget set keeps its own colours (Gunkhaz, 15 Dec 2026)
+          var bcol = function (v) { return t.ck === 'set' ? 'var(--bud, #5B7FBF)' : (v < -0.0049 ? 'var(--exp)' : 'var(--inc)'); };
+          var scol = function (x) { return t.ck === 'set' ? x.c : bcol(x.y); };
           var sum = 0, mx = 0; its.forEach(function (x) { sum += Math.abs(x.y); mx = Math.max(mx, Math.abs(x.y)); });
           var sorted = its.slice().sort(function (a, b) { return Math.abs(b.y) - Math.abs(a.y); });
           var mon = MS.map(function (m, i) { var a = 0; its.forEach(function (x) { a += Math.abs(x.arr[i]); }); return a; }), mmx = Math.max.apply(null, mon.concat([0.01]));
           var acc = 0, stops = [];
-          its.forEach(function (x) { if (!sum) return; var a = acc / sum * 100; acc += Math.abs(x.y); stops.push(x.c + ' ' + a.toFixed(2) + '% ' + (acc / sum * 100).toFixed(2) + '%'); });
+          its.forEach(function (x) { if (!sum) return; var a = acc / sum * 100; acc += Math.abs(x.y); var b = acc / sum * 100, g = t.ck === 'set' || its.length < 2 ? 0 : Math.min(0.6, (b - a) / 3); stops.push(scol(x) + ' ' + a.toFixed(2) + '% ' + (b - g).toFixed(2) + '%'); if (g) stops.push('transparent ' + (b - g).toFixed(2) + '% ' + b.toFixed(2) + '%'); });
           function setT(v) { return function () { var o = Object.assign({}, self.state.recCt || {}); o[t.ck] = v; self.setState({ recCt: o, recCtOpen: null }); }; }
           var yTot = 0; its.forEach(function (x) { yTot += x.y; });
           Object.assign(t, {
@@ -3366,7 +3368,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             ctBtns: types.map(function (v) { return { label: v, ico: ICO[v], cls: 'rctmi' + (v === tp ? ' on' : ''), on: v === tp ? 'true' : 'false', click: setT(v) }; }),
             ctBars: tp === 'Bars' && its.length > 0, ctDonut: tp === 'Donut' && sum > 0, ctStack: false, ctEmpty: tp !== 'Table' && !its.length,
             ctItems: (tp === 'Bars' ? sorted : its).map(function (x) { var w = mx ? Math.abs(x.y) / mx * 100 : 0;
-              return { l: x.l, v: fm(x.y, rcur), vc: tone(x.y), sh: sum ? pct(Math.abs(x.y) / sum) : '', st: 'width:' + w.toFixed(1) + '%;background:' + bcol(x.y), dot: 'background:' + x.c, tip: x.l + ': ' + fm(x.y, rcur) }; }),
+              return { l: x.l, v: fm(x.y, rcur), vc: tone(x.y), sh: sum ? pct(Math.abs(x.y) / sum) : '', st: 'width:' + w.toFixed(1) + '%;background:' + bcol(x.y), dot: 'background:' + scol(x), tip: x.l + ': ' + fm(x.y, rcur) }; }),
             ctDs: stops.length ? 'background:conic-gradient(' + stops.join(',') + ')' : '', ctTot: fm(yTot, rcur), ctTc: tone(yTot),
             ctMon: MS.map(function (m, i) { var segs = its.filter(function (x) { return Math.abs(x.arr[i]) > 0.0049; }).map(function (x) { return 'height:' + (mon[i] ? Math.abs(x.arr[i]) / mon[i] * 100 : 0).toFixed(2) + '%;background:' + x.c; });
               return { m: m, segs: segs, bst: 'height:' + (mon[i] / mmx * 100).toFixed(1) + '%', tip: m + ': ' + its.filter(function (x) { return Math.abs(x.arr[i]) > 0.0049; }).map(function (x) { return x.l + ' ' + fm(x.arr[i], rcur); }).join(', ') }; })

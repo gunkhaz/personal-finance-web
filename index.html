@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-dT68O3tZrVr+HnODIw3jm2WEsUmJ4Dr5bd4hQzJYfbA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-e6YL8AJUNqccX/acAkY5kLhcUCBY69kPPtKl4br9dTY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1758,7 +1758,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsM: 12, fsV: 0, fsBal: 1, fsDet: 0, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
       pGrp: 0, pInc: 0, pCur: 0, budSel: -1, annSel: -1, earnSel: -1,
       led: {}, dbSel: {},
-      sTk: 0, sYear: 2026, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, ivCur: 0, ivYear: new Date().getFullYear(), lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
+      sTk: 0, sYear: 2026, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, ivHist: null, ivCur: 0, ivYear: new Date().getFullYear(), lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
       sc: null, form: null, ed: null, report: null, umenu: false
     };
   }
@@ -1925,6 +1925,19 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var kept = items.filter(function (it) { return it.src !== 'Manual' && got[(it.src === 'Google' ? 'G|' : 'C|') + it.sym] == null; }).length;
       self.mktPut({ px: px, updated: n ? st : d2.dbt.mkt.updated, status: msgs.map(function (x) { return x.replace(/\.$/, ''); }).join('. ') + '.' + (kept ? ' ' + kept + ' kept their last saved price.' : '') });
     });
+  }
+  // Index history for the Investment page (15 Dec 2026): month-end closes of IHSG and the S&P 500 from the same Google Sheet
+  // (its History tab). Kept in memory for this session only; asked once when the Investment page opens.
+  fetchHist() {
+    var self = this, d = self.state.d, m = (d && d.dbt && d.dbt.mkt) || {}, link = String(m.link || '').trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\/[A-Za-z0-9_\-\/.?=&]+$/.test(link) || !m.code) { self.setState({ ivHist: { err: 'Add your Google Sheet link and access code in Settings, General, Live price integration.' } }); return; }
+    self.setState({ ivHist: { busy: true } });
+    fetch(link + (link.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(m.code) + '&k=hist', { method: 'GET', credentials: 'omit', redirect: 'follow' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) {
+      if (!j || j.ok !== true) { self.setState({ ivHist: { err: j && j.error === 'denied' ? 'Google Sheet refused the access code.' : 'Google Sheet did not answer.' } }); return; }
+      if (!j.hist) { self.setState({ ivHist: { err: 'Your Google Sheet script has no index history yet. Paste the new script and deploy a new version.' } }); return; }
+      var h = {}; Object.keys(j.hist).slice(0, 4).forEach(function (k) { if (Array.isArray(j.hist[k])) h[String(k).slice(0, 20)] = j.hist[k].filter(function (x) { return Array.isArray(x) && /^\d{4}-\d\d$/.test(String(x[0])) && isFinite(+x[1]) && +x[1] > 0; }).map(function (x) { return [String(x[0]), +x[1]]; }); });
+      self.setState({ ivHist: { data: h } });
+    }).catch(function () { self.setState({ ivHist: { err: 'Could not reach your Google Sheet from here.' } }); });
   }
   // Exchange rates (30 Nov 2026, Gunkhaz): a full matrix of every currency pair, like Data_CurrencyPairs in Excel.
   // Each pair comes from 1) your Google Sheet (GOOGLEFINANCE CURRENCY:USDCAD, same link and access code as Market
@@ -4442,7 +4455,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var ivc = CURS[(+st.ivCur || 0) % CURS.length], ivY = String(st.ivYear || new Date().getFullYear()), today = new Date().toISOString().slice(0, 10);
       var tone = function (v) { return v > 0.0049 ? 'n pos' : v < -0.0049 ? 'n neg' : 'n'; };
       var money = function (v) { return ro(fm(v, ivc), tone(v)); }, plainM = function (v) { return ro(fm(v, ivc), 'n'); };
-      var pc = function (v) { return v == null || !isFinite(v) ? ro('', 'n') : ro(pct(v), tone(v)); };
+      var pc = function (v) { return v == null || !isFinite(v) ? ro('', 'n') : ro(pct(v), v > 0.00005 ? 'n pos' : v < -0.00005 ? 'n neg' : 'n'); };
       var methOf = {}; (dbt.broker || []).forEach(function (r) { if (r[0]) methOf[r[0]] = r[1]; });
       // every position, open or sold, in IDR
       var POS = [];
@@ -4527,6 +4540,29 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         accs.sort().forEach(function (a) { pRows.push(perf(a, pm.filter(function (p) { return p.acc === a; }), INC.filter(function (x) { return x.acc === a; }), 'wh')); }); });
       tables.push({ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Performance', hasSub: true, sub: 'Money put in, sold plus value now, income, total return and the return per year on money held.', head: ['Account', 'Since', 'Put in', 'Sold + value now', 'Income', 'Total return', 'Per year'].map(function (x, i) { return H(x, i > 1 ? 'n' : ''); }), rows: pRows,
         hasNote: true, note: 'Per year = total return ÷ (cost × years each position was held). Trading has no per-year rate: its positions are held for days. Open positions count at today\u2019s value. No index comparison yet: it needs a free source of index history.' });
+
+      // B. Monthly returns against IHSG and the S&P 500 (15 Dec 2026). Your rows are realized: P/L of positions sold plus income
+      // in the month, over the average cost held that month (no price history for holdings). Index rows: month-end close vs the month before.
+      if (!st.ivHist && !self.__ivHistAsk) { self.__ivHistAsk = true; setTimeout(function () { self.fetchHist(); }, 0); }
+      var HY = +ivY, nowM = new Date(), HD = (st.ivHist && st.ivHist.data) || {};
+      function mRet(pp, inc) { var r = [];
+        for (var mi = 0; mi < 12; mi++) { var s0 = Date.UTC(HY, mi, 1), s1 = Date.UTC(HY, mi + 1, 1); if (s0 > nowM.getTime()) { r.push(null); continue; }
+          var cap = 0, g = 0, days = (Math.min(s1, nowM.getTime()) - s0) / 86400000;
+          pp.forEach(function (p) { var b = Date.parse(p.buy), e = p.sold ? Date.parse(p.sell || p.buy) + 86400000 : nowM.getTime(); if (isNaN(b)) return; var ov = (Math.min(e, s1) - Math.max(b, s0)) / 86400000; if (ov > 0) cap += p.cost * ov; if (p.sold && p.sell && p.sell.slice(0, 7) === HY + '-' + pad(mi + 1)) g += p.gl; });
+          inc.forEach(function (x) { if (x.d.slice(0, 7) === HY + '-' + pad(mi + 1)) g += x.a; });
+          cap = days > 0 ? cap / days : 0; r.push(cap > 0 ? g / cap : (g ? null : 0)); }
+        return r; }
+      function iRet(k) { var H = {}; (HD[k] || []).forEach(function (x) { H[x[0]] = x[1]; }); var r = [];
+        for (var mi = 0; mi < 12; mi++) { var cur = H[HY + '-' + pad(mi + 1)], prev = H[(mi ? HY : HY - 1) + '-' + pad(mi ? mi : 12)]; r.push(cur && prev ? cur / prev - 1 : null); }
+        return r; }
+      function yr(r) { var v = 1, any = false; r.forEach(function (x) { if (x != null) { v *= 1 + x; any = true; } }); return any ? v - 1 : null; }
+      var invP = POS.filter(function (p) { return p.m === 'Investing'; }), trP = POS.filter(function (p) { return p.m === 'Trading'; }), invAcc = {}; invP.forEach(function (p) { invAcc[p.acc] = 1; });
+      var MR = [['Investing (realized)', mRet(invP, INC.filter(function (x) { return invAcc[x.acc]; }))], ['Trading (realized)', mRet(trP, [])]];
+      var BN = Object.keys(HD); BN.forEach(function (k) { MR.push([k, iRet(k)]); });
+      var mrRows = MR.map(function (x, i) { return { cls: 'wh', cells: [ro(x[0], 'bl')].concat(x[1].concat([yr(x[1])]).map(function (v) { return v == null ? ro('', 'n') : pc(v); })) }; });
+      var hn = st.ivHist || {}, hNote = hn.busy ? 'Loading index history from your Google Sheet\u2026' : hn.err ? hn.err : !BN.length ? 'No index history yet.' : 'Index closes come from the History tab of your Google Sheet (GOOGLEFINANCE).';
+      tables.push({ wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Monthly returns', hasSub: true, sub: 'Your monthly return in ' + ivY + ' against IHSG and the S&P 500.', head: [H('Return')].concat(MS.concat(['Year']).map(function (x) { return H(x, 'n'); })), rows: mrRows,
+        hasNote: true, note: 'Your rows: P/L of positions sold plus income in the month, over the average cost held. Price moves of open positions are not in them. ' + hNote });
 
       out.tables = tables;
       Object.assign(out, { hasTables: true, title1: 'Investment', title2: '',

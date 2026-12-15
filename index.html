@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-AaWG17dcbMprm4Vhoy6ZhAlh26xeSuhJEhImOj2qfVs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-dT68O3tZrVr+HnODIw3jm2WEsUmJ4Dr5bd4hQzJYfbA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1758,7 +1758,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsM: 12, fsV: 0, fsBal: 1, fsDet: 0, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
       pGrp: 0, pInc: 0, pCur: 0, budSel: -1, annSel: -1, earnSel: -1,
       led: {}, dbSel: {},
-      sTk: 0, sYear: 2026, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
+      sTk: 0, sYear: 2026, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, ivCur: 0, ivYear: new Date().getFullYear(), lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
       sc: null, form: null, ed: null, report: null, umenu: false
     };
   }
@@ -2004,8 +2004,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var __focus = !!(st.form && !st.formMin); if (__focus) st = Object.assign({}, st, { report: null, qnav: false, yOpen: null });
     // Stock scorecard (12 Dec 2026) and Comparison (15 Dec 2026) now live inside Watchlist (key 'Screener'): a saved last page of either opens Watchlist.
     if (st.sheet === 'Scorecard' || st.sheet === 'Comparison') st = Object.assign({}, st, { sheet: 'Screener' });
-    var SHEETS = ['Dashboard', 'Record', 'Statement', 'Plan', 'Balance', 'Screener', 'FinReport', 'Log', 'Credit', 'Receivable', 'Trading', 'Investing', 'Assets', 'Database', 'Guides'];
-    var TABLABEL = { Record: 'Record', /* renamed from Ledger (Gunkhaz, 5 Dec 2026), as in his Excel */ Balance: 'Balance', Statement: 'Statement', Plan: 'Planning', /* renamed from Budget (Gunkhaz, 10 Dec 2026) */ Screener: 'Watchlist', FinReport: 'Fundamental', /* renamed from Screener and Financial report; keys unchanged (Gunkhaz, 14 Dec 2026) */ Log: 'Transaction', Credit: 'Credit', Receivable: 'Receivable', Assets: 'Asset', Database: 'Settings', Guides: 'Guide' };
+    var SHEETS = ['Dashboard', 'Record', 'Statement', 'Plan', 'Balance', 'Screener', 'Invest', 'FinReport', 'Log', 'Credit', 'Receivable', 'Trading', 'Investing', 'Assets', 'Database', 'Guides'];
+    var TABLABEL = { Record: 'Record', /* renamed from Ledger (Gunkhaz, 5 Dec 2026), as in his Excel */ Balance: 'Balance', Statement: 'Statement', Plan: 'Planning', /* renamed from Budget (Gunkhaz, 10 Dec 2026) */ Screener: 'Watchlist', Invest: 'Investment', FinReport: 'Fundamental', /* renamed from Screener and Financial report; keys unchanged (Gunkhaz, 14 Dec 2026) */ Log: 'Transaction', Credit: 'Credit', Receivable: 'Receivable', Assets: 'Asset', Database: 'Settings', Guides: 'Guide' };
     var out = {
       hasMsg: !!st.msg, msg: st.msg, closeMsg: function () { self.setState({ msg: '' }); },
       loading: !d, loadText: st.failed ? 'Could not load the workbook data. Reload the page to try again.' : 'Loading your workbook data…', ready: !!d && !__focus,
@@ -4434,6 +4434,104 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       out.tables = out.tables || [];
       if (scAt < 0) out.tables.push(ctab); else out.tables.splice(scAt, 0, ctab);
     }
+    // ---------- Investment (Milestone 2, Gunkhaz 15 Dec 2026) ----------
+    // A Portfolio, D Trade journal, C Income, B Performance. Built only from the Trading and Investing ledgers and the
+    // income booked on broker accounts in Transaction, with the ledgers' own formulas (invVals), so the numbers match them.
+    // Amounts are worked in IDR like the rest of the app and shown in the currency picked at the top.
+    if (st.sheet === 'Invest') {
+      var ivc = CURS[(+st.ivCur || 0) % CURS.length], ivY = String(st.ivYear || new Date().getFullYear()), today = new Date().toISOString().slice(0, 10);
+      var tone = function (v) { return v > 0.0049 ? 'n pos' : v < -0.0049 ? 'n neg' : 'n'; };
+      var money = function (v) { return ro(fm(v, ivc), tone(v)); }, plainM = function (v) { return ro(fm(v, ivc), 'n'); };
+      var pc = function (v) { return v == null || !isFinite(v) ? ro('', 'n') : ro(pct(v), tone(v)); };
+      var methOf = {}; (dbt.broker || []).forEach(function (r) { if (r[0]) methOf[r[0]] = r[1]; });
+      // every position, open or sold, in IDR
+      var POS = [];
+      [['trading', 'Trading'], ['investing', 'Investing']].forEach(function (q) { (d[q[0]] || []).forEach(function (r) {
+        if (!Array.isArray(r) || !r[1]) return;
+        var sold = r[7] === 'SOLD', mp = !sold && r[16] != null && r[16] !== '' && isNum(+r[16]);
+        var V = invVals(r, sold ? (r[10] != null && r[10] !== '' ? +r[10] : null) : (mp ? +r[16] : null));
+        var cost = sold && r[11] != null && r[11] !== '' ? toIDR(+r[11], MAINC) : toIDR(V.vi || 0, r[4]);
+        var back = sold ? (r[12] != null && r[12] !== '' ? toIDR(+r[12], MAINC) : toIDR(V.vs || 0, r[4])) : null;
+        var val = sold ? null : toIDR(V.vs != null ? V.vs : (V.vi || 0), r[4]);
+        var gl = sold ? (r[13] != null && r[13] !== '' ? toIDR(+r[13], MAINC) : back - cost) : val - cost;
+        POS.push({ m: q[1], acc: r[1], ty: r[2] || 'Other', nm: String(r[3] || ''), buy: String(r[0] || '').slice(0, 10), sell: String(r[8] || '').slice(0, 10), sold: sold, priced: sold || mp, cost: cost, back: back, val: val, gl: gl });
+      }); });
+      var OPEN = POS.filter(function (p) { return !p.sold; });
+      // income booked on broker accounts in Transaction (dividends, interest, coupons). Sub categories with "gain" in the name are left out:
+      // they are the cash side of positions already sold in the ledgers, so counting them would count that P/L twice.
+      var INC = (d.tx || []).filter(function (t) { return t[2] === 'Income' && (t[3] === 'Broker' || typeOf[t[4]] === 'Broker') && !/gain/i.test(String(t[6] || '')); }).map(function (t) {
+        var desc = String(t[7] || ''), acc = t[4], hit = null;
+        POS.forEach(function (p) { if (!hit && p.acc === acc && p.nm && new RegExp('(^|[^A-Za-z0-9])' + p.nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z0-9]|$)', 'i').test(desc)) hit = p.nm; });
+        return { d: String(t[0] || '').slice(0, 10), acc: acc, sub: t[6] || t[5] || 'Income', nm: hit, a: toIDR(+t[12] || 0, MAINC) };
+      });
+      var tables = [];
+
+      // A. Portfolio: what you hold now, by type and by account, with a target share per type
+      var Tc = 0, Tv = 0; OPEN.forEach(function (p) { Tc += p.cost; Tv += p.val; });
+      var TGT = (dbt.invTgt && typeof dbt.invTgt === 'object') ? dbt.invTgt : {};
+      function tgtSet(ty) { return guard(function (e) { var o = Object.assign({}, self.state.d.dbt.invTgt || {}), v = numIn0(e.target.value).raw; if (v === '' || !isFinite(+v) || +v === 0) delete o[ty]; else o[ty] = Math.max(0, Math.min(100, +v)); patchDbt('invTgt', o); }); }
+      var byT = {}, byA = {};
+      OPEN.forEach(function (p) { var t = byT[p.ty] = byT[p.ty] || { c: 0, v: 0, n: 0 }, a = byA[p.acc] = byA[p.acc] || { c: 0, v: 0, n: 0, m: p.m }; t.c += p.cost; t.v += p.val; t.n++; a.c += p.cost; a.v += p.val; a.n++; });
+      var tgtSum = 0; Object.keys(TGT).forEach(function (k) { tgtSum += +TGT[k] || 0; });
+      var tRows = Object.keys(byT).concat(Object.keys(TGT).filter(function (k) { return !byT[k]; })).sort(function (a, b) { return ((byT[b] || {}).v || 0) - ((byT[a] || {}).v || 0); }).map(function (k) {
+        var t = byT[k] || { c: 0, v: 0, n: 0 }, sh = Tv ? t.v / Tv : 0, tg = TGT[k] != null ? +TGT[k] / 100 : null;
+        return { cls: 'wh', cells: [ro(k, 'bl'), ro(String(t.n), 'n'), plainM(t.c), plainM(t.v), money(t.v - t.c), ro(pct(sh), 'n'), ci(TGT[k] != null ? TGT[k] : '', 'number', tgtSet(k), 'Target share for ' + k), tg == null ? ro('', 'n') : ro(pct(sh - tg), Math.abs(sh - tg) < 0.0005 ? 'n' : sh > tg ? 'n neg' : 'n pos')] };
+      });
+      tRows.push({ cls: 'tot', cells: [ro('Total', 'bl'), ro(String(OPEN.length), 'n'), plainM(Tc), plainM(Tv), money(Tv - Tc), ro(pct(Tv ? 1 : 0), 'n'), ro(tgtSum ? fN(tgtSum, 2) + '%' : '', tgtSum && Math.abs(tgtSum - 100) > 0.001 ? 'n neg' : 'n'), ro('', 'n')] });
+      tables.push({ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Allocation by type', hasSub: true, sub: 'Open positions by instrument type: cost, value, share and target share.', head: ['Type', 'Positions', 'Cost', 'Value', 'Gain/Loss', 'Share', 'Target (%)', 'Off target'].map(function (x, i) { return H(x, i ? 'n' : ''); }), rows: tRows,
+        hasNote: true, note: 'Positions without a market price are valued at cost.' + (tgtSum && Math.abs(tgtSum - 100) > 0.001 ? ' Targets add up to ' + fN(tgtSum, 2) + '%, not 100%.' : '') });
+      var aRows = Object.keys(byA).sort(function (a, b) { return byA[b].v - byA[a].v; }).map(function (k) { var a = byA[k]; return { cls: 'wh', cells: [ro(k, 'bl'), ro(methOf[k] || a.m), ro(String(a.n), 'n'), plainM(a.c), plainM(a.v), money(a.v - a.c), pc(a.c ? (a.v - a.c) / a.c : null), ro(pct(Tv ? a.v / Tv : 0), 'n')] }; });
+      aRows.push({ cls: 'tot', cells: [ro('Total', 'bl'), ro(''), ro(String(OPEN.length), 'n'), plainM(Tc), plainM(Tv), money(Tv - Tc), pc(Tc ? (Tv - Tc) / Tc : null), ro(pct(Tv ? 1 : 0), 'n')] });
+      tables.push({ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Allocation by account', hasSub: true, sub: 'Open positions by broker account: cost, value, gain or loss and share.', head: ['Account', 'Ledger', 'Positions', 'Cost', 'Value', 'Gain/Loss', '(%)', 'Share'].map(function (x, i) { return H(x, i > 1 ? 'n' : ''); }), rows: aRows });
+
+      // D. Trade journal: sold positions in Trading, all years, per account
+      var TR = POS.filter(function (p) { return p.m === 'Trading' && p.sold; }).sort(function (a, b) { return a.sell < b.sell ? -1 : a.sell > b.sell ? 1 : 0; });
+      function jStats(L) {
+        var w = L.filter(function (p) { return p.gl > 0.0049; }), l = L.filter(function (p) { return p.gl < -0.0049; }), sw = 0, sl = 0, run = 0, peak = 0, dd = 0, best = null, worst = null;
+        w.forEach(function (p) { sw += p.gl; }); l.forEach(function (p) { sl += p.gl; });
+        L.forEach(function (p) { run += p.gl; peak = Math.max(peak, run); dd = Math.min(dd, run - peak); if (best == null || p.gl > best) best = p.gl; if (worst == null || p.gl < worst) worst = p.gl; });
+        var n = L.length, wr = n ? w.length / n : null, aw = w.length ? sw / w.length : 0, al = l.length ? sl / l.length : 0;
+        return { n: n, w: w.length, l: l.length, wr: wr, aw: aw, al: al, ex: n ? (w.length / n) * aw + (l.length / n) * al : 0, pf: sl ? sw / -sl : null, net: run, best: best || 0, worst: worst || 0, dd: dd };
+      }
+      var jAcc = []; TR.forEach(function (p) { if (jAcc.indexOf(p.acc) < 0) jAcc.push(p.acc); }); jAcc.sort();
+      var JS = [jStats(TR)].concat(jAcc.map(function (a) { return jStats(TR.filter(function (p) { return p.acc === a; })); }));
+      var JR = [['Trades', function (s) { return ro(String(s.n), 'n'); }], ['Wins', function (s) { return ro(String(s.w), 'n'); }], ['Losses', function (s) { return ro(String(s.l), 'n'); }],
+        ['Win rate', function (s) { return ro(s.wr == null ? '' : pct(s.wr), 'n'); }], ['Average win', function (s) { return money(s.aw); }], ['Average loss', function (s) { return money(s.al); }],
+        ['Expectancy per trade', function (s) { return money(s.ex); }], ['Profit factor', function (s) { return ro(s.pf == null ? '' : fN(s.pf, 2), 'n'); }], ['Largest win', function (s) { return money(s.best); }],
+        ['Largest loss', function (s) { return money(s.worst); }], ['Max drawdown', function (s) { return money(s.dd); }], ['Net P/L', function (s) { return money(s.net); }]];
+      tables.push({ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Trade journal', hasSub: true, sub: 'Results of sold positions in Trading, all years, per account.', head: [H('Metric'), H('All', 'n')].concat(jAcc.map(function (a) { return H(a, 'n'); })),
+        rows: JR.map(function (j, i) { return { cls: i === JR.length - 1 ? 'tot' : 'wh', cells: [ro(j[0], 'bl')].concat(JS.map(j[1])) }; }),
+        hasNote: true, note: 'Expectancy = win rate × average win + loss rate × average loss. Max drawdown is the largest fall in running P/L, by sell date.' });
+
+      // C. Income: dividends, interest and other income on broker accounts in the year picked, per holding and month
+      var iy = INC.filter(function (x) { return x.d.slice(0, 4) === ivY; }), IH = {}, z13 = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }, iTot = z13();
+      iy.forEach(function (x) { var k = (x.nm || 'Other') + '|' + x.acc + '|' + x.sub, h = IH[k] = IH[k] || { nm: x.nm || 'Other', acc: x.acc, sub: x.sub, a: z13() }, mi = +x.d.slice(5, 7) - 1; if (mi >= 0 && mi < 12) { h.a[mi] += x.a; h.a[12] += x.a; iTot[mi] += x.a; iTot[12] += x.a; } });
+      var costOf = function (nm, acc) { var c = 0; OPEN.forEach(function (p) { if (p.nm === nm && p.acc === acc) c += p.cost; }); return c; };
+      var iRows = Object.keys(IH).sort(function (a, b) { return IH[b].a[12] - IH[a].a[12]; }).map(function (k) { var h = IH[k], c = h.nm === 'Other' ? 0 : costOf(h.nm, h.acc);
+        return { cls: 'wh', cells: [ro(h.nm, 'bl'), ro(h.acc), ro(h.sub)].concat(h.a.map(money)).concat([pc(c ? h.a[12] / c : null)]) }; });
+      if (!iRows.length) iRows = [{ cls: 'wh', cells: [ro('No income on broker accounts in ' + ivY + '.', 'bl')].concat(Array(16).fill(0).map(function () { return ro(''); })) }];
+      else iRows.push({ cls: 'tot', cells: [ro('Total', 'bl'), ro(''), ro('')].concat(iTot.map(money)).concat([pc(Tc ? iTot[12] / Tc : null)]) });
+      tables.push({ wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Income', hasSub: true, sub: 'Dividends, interest and other income on broker accounts in ' + ivY + ', per holding and month, with yield on cost.', head: [H('Holding'), H('Account'), H('Type')].concat(MS.concat(['Total', 'Yield on cost']).map(function (x) { return H(x, 'n'); })), rows: iRows,
+        hasNote: true, note: 'Income entries on broker accounts in Transaction, without capital gains (already in the ledgers\u2019 P/L). Holdings are matched by name in the description; the rest is Other. Yield on cost uses the open cost.' });
+
+      // B. Performance: total return per account, and a yearly rate on the money actually held: gain ÷ (cost × years each position was held).
+      // (XIRR was tried: buys and sells a few days apart give meaningless yearly rates, so the capital-time rate is used instead.)
+      function yrs(p) { var a = Date.parse(p.buy), b = Date.parse(p.sold ? (p.sell || p.buy) : today); return isNaN(a) || isNaN(b) ? 0 : Math.max(1, (b - a) / 86400000) / 365.25; }
+      var noRate = false;
+      function perf(lab, pp, inc, cls) { var put = 0, out2 = 0, inA = 0, cy = 0; pp.forEach(function (p) { put += p.cost; out2 += p.sold ? p.back : p.val; cy += p.cost * yrs(p); }); inc.forEach(function (x) { inA += x.a; });
+        var tr = out2 + inA - put, first = pp.map(function (p) { return p.buy; }).filter(Boolean).sort()[0] || '';
+        return { cls: cls, cells: [ro(lab, cls === 'wh' ? 'sl' : 'bl'), ro(first), plainM(put), plainM(out2), money(inA), money(tr), pc(cy && !noRate ? tr / cy : null)] }; }
+      noRate = true; var pRows = [perf('All', POS, INC, 'tot')];
+      ['Investing', 'Trading'].forEach(function (m) { var pm = POS.filter(function (p) { return p.m === m; }); if (!pm.length) return; noRate = m === 'Trading'; var accs = []; pm.forEach(function (p) { if (accs.indexOf(p.acc) < 0) accs.push(p.acc); });
+        pRows.push(perf(m, pm, INC.filter(function (x) { return accs.indexOf(x.acc) >= 0; }), 'lb catr'));
+        accs.sort().forEach(function (a) { pRows.push(perf(a, pm.filter(function (p) { return p.acc === a; }), INC.filter(function (x) { return x.acc === a; }), 'wh')); }); });
+      tables.push({ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Performance', hasSub: true, sub: 'Money put in, sold plus value now, income, total return and the return per year on money held.', head: ['Account', 'Since', 'Put in', 'Sold + value now', 'Income', 'Total return', 'Per year'].map(function (x, i) { return H(x, i > 1 ? 'n' : ''); }), rows: pRows,
+        hasNote: true, note: 'Per year = total return ÷ (cost × years each position was held). Trading has no per-year rate: its positions are held for days. Open positions count at today\u2019s value. No index comparison yet: it needs a free source of index history.' });
+
+      out.tables = tables;
+      Object.assign(out, { hasTables: true, title1: 'Investment', title2: '',
+        hdr: [sel('Currency', CURS, 'ivCur'), selYear('Year', 'ivYear'), stat('Value', fm(Tv, ivc)), stat('Cost', fm(Tc, ivc)), stat('Gain/Loss', fm(Tv - Tc, ivc), Tv - Tc < 0 ? 'r' : 'g'), stat('Income ' + ivY, fm(iTot[12], ivc), iTot[12] < 0 ? 'r' : 'g')] });
+    }
     // ---------- Ledgers ----------
     var LCFG = {
       Log: { key: 'tx', t: ['Transaction', 'Log'], len: 14,
@@ -5237,6 +5335,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         ['Statement', ['Balance sheet: what you own and what you owe.', 'Income statement: what you earned and spent in a period.', 'Cash flow statement: income, expenses and money moved into brokers, same as the Monthly summary.']],
         ['Plan', ['Budget plan per category and month, subscriptions, salary split and split expenses.']],
         ['Screener', ['Watchlist with entry zone, stop loss and take profit.', 'Lot size calculator and market sentiment checklist.', 'Current holdings, instrument comparison and stock scorecard.', 'Not reworked yet.']],
+        ['Invest', ['Portfolio by type and account, with target shares.', 'Trade journal: win rate, expectancy, drawdown.', 'Income per holding and yearly return (XIRR).']],
         ['FinReport', ['A company’s key figures by year or quarter.', 'Not reworked yet.']],
         ['Log', ['Every income, expense and transfer.', 'A transfer is two rows: one out, one in.', 'Budget period can differ from the date, e.g. a salary on the 24th that funds next month.', 'Tool bar: add, edit, delete, sort, filter, current budget period, reset, formula columns, search, export.']],
         ['Credit', ['Card and paylater purchases with installments.', 'Next payment and remaining debt are worked out for you.', 'Special filter: only debts with a next payment.']],
@@ -5920,6 +6019,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       Statement: ['Statement', 'Your balance sheet, income statement and cash flow statement'],
       Plan: ['Planning', 'Monthly budget plan, yearly subscriptions, how each salary is split and shared bills'],
       Screener: ['Watchlist', 'Instruments you watch and their key figures'],
+      Invest: ['Investment', 'Your portfolio, trade results, income and returns'],
       FinReport: ['Fundamental', 'A company\'s statements and key metrics over five periods'],
       Log: ['Transaction', 'Every income, expense and transfer'],
       Credit: ['Credit', 'Card and paylater purchases with interest and terms'],
@@ -6690,7 +6790,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   }
   // ---------- page choices (users/{uid}/prefs/ui): header selections, ledger sort and filters, chart types, last page ----------
   var PREF = ['sheet', 'setTab', 'cur', 'grp', 'month', 'year', 'view', 'start', 'end', 'budIdx', 'budSort', 'bfMode', 'ieCat', 'bsBy', 'bsCnt', 'ieType', 'ieTop', 'ieSort', 'accIdx', 'accSort', 'invM', 'balAt', 'balDate', 'invK', 'invSort', 'bsIdx',
-    'rGrp', 'rCur', 'rYear', 'rView', 'rCat', 'rChart', 'bCur', 'bGrp', 'refs', 'bsCntB', 'pGrp', 'pInc', 'pCur', 'sTk', 'sYear', 'sQ', 'frRep', 'frTf', 'frPx', 'frImp', 'cmpT', 'cmpTy', 'lot', 'senti', 'pv', 'recCt', 'aGrp', 'catTy', 'led',
+    'rGrp', 'rCur', 'rYear', 'rView', 'rCat', 'rChart', 'bCur', 'bGrp', 'refs', 'bsCntB', 'pGrp', 'pInc', 'pCur', 'sTk', 'sYear', 'sQ', 'frRep', 'frTf', 'frPx', 'frImp', 'cmpT', 'cmpTy', 'ivCur', 'ivYear', 'lot', 'senti', 'pv', 'recCt', 'aGrp', 'catTy', 'led',
     'bpGrp', 'bpYear', 'bpMon', 'bpHide', 'bpOpen', 'budInc', 'subCur', 'budIncs', 'dsCur', 'splPick', 'splCur', 'budOpen', 'splHideDone'];
   var LED_KEEP = ['sort', 'filters', 'extra', 'spec', 'fx', 'cols', 'hide', 'show'];
   function prefs(c) {

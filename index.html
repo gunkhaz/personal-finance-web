@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-jxJu01bnrR73kjh8xDbLTRanYZfbI4qBgt1ReoCaGAU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-rEhz8pi89MyO8CyGNqHOU874y8VlnbNN2wO0kRZvlg0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1640,6 +1640,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 .app .tcard.rsec .thead,.app .tcard.rsec .tsub{padding-right:144px}.app .rct{border-bottom:0}
 .app.dark .rctmi{color:#E6ECE9}.app.dark .rctmi.on{background:#4F9A43;color:#fff}.app.dark .rctw .rctbtn[aria-pressed=true]{background:#E6ECE9}.app.dark .rctw .rctbtn[aria-pressed=true] svg{stroke:#1B1F1D}
 @media (max-width:700px){.app .tcard.rsec .thead,.app .tcard.rsec .tsub{padding-right:132px}}
+.app .rct .n.pos{color:#3F7D2C}.app .rct .n.neg{color:#C0392B}.app.dark .rct .n.pos{color:#9BD07F}.app.dark .rct .n.neg{color:#F08A7A}
 </style>
 
 <script src="vendor/jspdf/jspdf.umd.min.js"></script>
@@ -3350,8 +3351,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           var tp = types.indexOf(CT[t.ck]) >= 0 ? CT[t.ck] : 'Table', wide = !!W[key];
           var its = (t.cIt || []).map(function (x, k) { var y = 0; x.arr.forEach(function (v) { y += v; }); return { l: x.l, arr: x.arr, y: y, c: PAL[k % PAL.length] }; }).filter(function (x) { return x.arr.some(function (v) { return Math.abs(v) > 0.0049; }); });
           var tone = function (v) { return 'n ' + (t.ck === 'set' ? '' : v < -0.0049 ? 'neg' : v > 0.0049 ? 'pos' : ''); };
-          // chart colours: green for 0 or more, red below 0; Budget set keeps its own colours (Gunkhaz, 15 Dec 2026)
-          var bcol = function (v) { return t.ck === 'set' ? 'var(--bud, #5B7FBF)' : (v < -0.0049 ? 'var(--exp)' : 'var(--inc)'); };
+          // chart fills and values: green above 0, black at 0, red below 0; Budget set keeps its own colours (Gunkhaz, 15 Dec 2026)
+          var bcol = function (v) { return t.ck === 'set' ? 'var(--bud, #5B7FBF)' : (v < -0.0049 ? 'var(--exp)' : v > 0.0049 ? 'var(--inc)' : '#1B1F1D'); };
           var scol = function (x) { return t.ck === 'set' ? x.c : bcol(x.y); };
           var sum = 0, mx = 0; its.forEach(function (x) { sum += Math.abs(x.y); mx = Math.max(mx, Math.abs(x.y)); });
           var sorted = its.slice().sort(function (a, b) { return Math.abs(b.y) - Math.abs(a.y); });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-C01KB1HMDA6jLL5blyGlOfq0BFpyef9bCgmFar2quMw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-VpnsA6Pk8Cgug5e/By4aUP42pCEmIGM0W7aQANIkcb8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1001,12 +1001,16 @@ section.fxcard .xt th:last-child,section.fxcard .xt td:last-child{display:none}
 .tcard.pfsum .dsst b{font-size:22px}
 .tcard.pfsum .dsst{justify-content:center}
 /* 16 Dec 2026 (Gunkhaz): Performance summary = one row of 6 tiles; lot size calculator full width, inputs left, results right */
-.tcard.pfsum .sbstats{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:14px 20px 20px}
+.tcard.pfsum .sbstats{grid-template-columns:1fr;grid-auto-rows:1fr;gap:8px;padding:14px 20px 20px;flex:1 1 auto}
+.tgrid>.tcard.pfsum{align-self:stretch;display:flex;flex-direction:column}
+.tcard.pfsum .dsst{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px}
+.tcard.pfsum .dsst b{font-size:20px}
+table.lotc td.lsl input{color:#C0392B}table.lotc td.ltp input{color:#3F7D2C}
+.app.dark table.lotc td.lsl input{color:#F08A7A}.app.dark table.lotc td.ltp input{color:#6FCF7F}
 table.lotc{table-layout:fixed;width:100%}
 table.lotc th,table.lotc td{width:25%}
 table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
-@media (max-width:900px){.tcard.pfsum .sbstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.tcard.pfsum .sbstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){
   table.lotc thead{display:none}table.lotc tbody{display:grid;grid-template-columns:1fr 1fr}table.lotc tr{display:contents}
   table.lotc th,table.lotc td{width:auto}table.lotc .lres,table.lotc .lrv{order:1}table.lotc .lempty{display:none}
   table.lotc .lres{border-left:0;padding-left:12px}}
@@ -4534,7 +4538,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var W = d.watch, tk = W[st.sTk % W.length] || [], QS = ['Q1', 'Q2', 'Q3', 'Q4', 'FY'];
       var zone = function (r) { var p = +r[11], lo = +r[9], hi = +r[10]; if (!p) return 'No price'; if (r[5] && p <= +r[5]) return 'Below SL'; if (lo && p < lo) return 'Below entry'; if (hi && p > hi) return 'Above entry'; return 'In entry zone'; };
       var L = st.lot, INST = ['Stock', 'Forex', 'Cryptocurrency'], inst = INST[L.inst % 3];
-      function lotSet(k) { return function (e) { var o = Object.assign({}, self.state.lot); o[k] = e.target.value; self.setState({ lot: o }); }; }
+      function lotSet(k) { return function (e) { var o = Object.assign({}, self.state.lot), v = e.target.value; if (k === 'risk' && v !== '' && isFinite(+v)) v = String(Math.min(100, Math.max(0, +v))); o[k] = v; self.setState({ lot: o }); }; } // capital risk stays 0-100 % (Gunkhaz, 16 Dec 2026)
       var capital = +L.capital || 0, risk = (+L.risk || 0) / 100, entry = +L.entry || 0, slv = +L.sl || 0, tpv = +L.tp || 0;
       var riskAmt = capital * risk, perUnit = Math.abs(entry - slv), units = perUnit ? riskAmt / perUnit : 0;
       var lotUnit = inst === 'Stock' ? 100 : inst === 'Forex' ? 100000 : 1, lots = units / lotUnit;
@@ -4545,12 +4549,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         [ro('Capital', 'bl'), ci(L.capital, 'number', lotSet('capital'), 'Capital')],
         [ro('Capital risk (%)', 'bl'), ci(L.risk, 'number', lotSet('risk'), 'Capital risk percent')],
         [ro('Entry', 'bl'), ci(L.entry, 'number', lotSet('entry'), 'Entry price')],
-        [ro('Stop loss', 'bl'), ci(L.sl, 'number', lotSet('sl'), 'Stop loss')],
-        [ro('Take profit', 'bl'), ci(L.tp, 'number', lotSet('tp'), 'Take profit')]];
+        [ro('Stop loss', 'bl'), ci(L.sl, 'number', lotSet('sl'), 'Stop loss', 'lsl')],
+        [ro('Take profit', 'bl'), ci(L.tp, 'number', lotSet('tp'), 'Take profit', 'ltp')]];
       var LOUT = [
         [ro('Risk amount', 'bl lres'), ro(f2(riskAmt), 'n b lrv')],
         [ro('Position size (units)', 'bl lres'), ro(f2(units), 'n b lrv')],
-        [ro(inst === 'Stock' ? 'Lots (100 shares)' : inst === 'Forex' ? 'Standard lots' : 'Coins', 'bl lres'), ro(inst === 'Stock' ? f0(Math.floor(lots)) : f2(lots), 'n b lrv')],
+        [ro('Position size (lots)', 'bl lres'), ro(inst === 'Stock' ? f0(Math.floor(lots)) : f2(lots), 'n b lrv')],
         [ro('Reward : risk', 'bl lres'), ro(fN(rr, 2) + ' : 1', 'n b pos lrv')]];
       var lrows = LIN.map(function (c, i) { return { cls: 'wh', cells: c.concat(LOUT[i] || [ro('', 'lres lempty'), ro('', 'lrv lempty')]) }; });
       var FACT = ['Economic Growth', 'Inflation', 'Employment', 'Balance of Trade', 'Geopolitical Event', 'Central Bank Stance', 'Currency Category', 'Personal View'], SV = ['Neutral', 'Bullish', 'Bearish'], score = 0;
@@ -4574,10 +4578,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var unr = 0, nOpen = 0; [['trading'], ['investing']].forEach(function (k) { (d[k[0]] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return; nOpen++; var mp = r[16] != null && r[16] !== '' && isNum(+r[16]); if (!mp) return; var V = invVals(r, +r[16]); if (V.vs != null) unr += toIDR(V.vs - V.vi, r[4]); }); });
       var sgn = function (v) { return v > 0.0049 ? 'pos' : v < -0.0049 ? 'neg' : ''; }, nT = plTot.n || 0, wr = nT ? (plTot.w || 0) / nT : null, eff = plTot.c ? plTot[12] / plTot.c : null;
       var PS = [['Gain/Loss ' + pY, fm(plTot[12], SC), sgn(plTot[12])], ['Trades', f0(nT), ''], ['Win rate', wr == null ? '–' : pct(wr), ''], ['Efficiency', eff == null ? '–' : pct(eff), eff == null ? '' : sgn(eff)], ['Open positions', f0(nOpen), ''], ['Unrealized gain/loss', fm(unr, SC), sgn(unr)]];
-      var psTab = { wrap: 'flex: 1 1 100%', tcCls: 'tcard pfsum', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Your ' + pY + ' results from Investing and Trading, in ' + SC + '.', isSubB: true, subStats: PS.map(function (x) { return { k: x[0], v: x[1], c: x[2] }; }),
+      var psTab = { wrap: 'flex: 1 1 260px', tcCls: 'tcard pfsum', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Your ' + pY + ' results from Investing and Trading, in ' + SC + '.', isSubB: true, subStats: PS.map(function (x) { return { k: x[0], v: x[1], c: x[2] }; }),
         head: [H('Metric'), H('Value', 'n')], rows: PS.map(function (x) { return { cls: 'wh', cells: [ro(x[0], 'bl'), ro(x[1], 'n' + (x[2] ? ' ' + x[2] : ''))] }; }) };
       out.tables = [psTab,
-        { wrap: 'flex: 1 1 100%', tcls: 'xt lotc', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value'), H('Result', 'lres'), H('Value', 'n')], rows: lrows },
+        { wrap: 'flex: 2 1 560px', tcls: 'xt lotc', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value'), H('Result', 'lres'), H('Value', 'n')], rows: lrows },
         { wrap: 'flex: 1 1 300px', hasTitle: true, title: 'Market Sentiment · Forex Analysis', hasSub: true, sub: 'Your view on each factor that moves the currency pair.', head: [H('Factor'), H('View')], rows: srows },
         { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Performance', hasSub: true, sub: 'Gain or loss on positions sold in ' + pY + ' by month, trades, win rate and efficiency, in ' + SC + '.', hasNote: true, note: 'Win rate: trades sold at a gain. Efficiency: gain or loss ÷ money invested in the positions sold.', head: [H('Account')].concat(MS.concat(['Gain/Loss', 'Trades', 'Win rate', 'Efficiency']).map(function (x) { return H(x, 'n'); })), rows: plRows,
           hasExp: true, tcCls: (st.wide || {}).wl_pl ? 'tcard rsec wide' : 'tcard rsec', exp: function () { var o = Object.assign({}, self.state.wide); o.wl_pl = false; self.setState({ wide: o, report: 'RecSec', repSec: 'Performance' }); }, expLabel: 'Export Performance',
@@ -4598,10 +4602,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         a.push([String(r[0] || '').slice(0, 10), k[1], r[1] || '', r[2] || '', r[3] || '', r[4] || '', r[5], r[6], mp ? +r[16] : null, V.vi, V.vs, gl, gl != null && V.vi ? gl / V.vi : null]); }); }); return a; };
       var WMIDX = function (ty) { return ty === 'midx' ? MIDXALL : ty === 'pay' ? ['Monthly', 'Quarterly', 'Semi-annual', 'Annual'] : null; };
       BUDRUN = function (dbRun, LCFG) {
-        LCFG.WatchT = { key: 'watch', title: 'Trading Watchlist', t: ['Trading Watchlist', ''], len: 12, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [0, 1, 2], lists: WMIDX, sort: [{ c: 0, asc: false }],
-          cols: [['Listed Date', 0, 'd'], ['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['SL', 5, 'n'], ['TP 1', 6, 'n'], ['TP 2', 7, 'n'], ['TP 3', 8, 'n'], ['Lowest Entry', 9, 'n'], ['Highest Entry', 10, 'n'], ['Market Price', function (r) { return r[11]; }, 'n', 1], ['Zone', WZONE, 't', 1]], extra: [] };
-        LCFG.WatchI = { key: 'watchInv', title: 'Investing Watchlist', t: ['Investing Watchlist', ''], len: 11, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [0, 1, 2], lists: WMIDX, sort: [{ c: 0, asc: false }],
-          cols: [['Listed Date', 0, 'd'], ['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['Market Price', function (r) { return r[5]; }, 'n', 1], ['Dividend / Year', 6, 'n'], ['Yield', IYLD, 'p', 1], ['Target Yield', 7, 'p'], ['Buy Below', IBUY, 'n', 1], ['Payout', 8, 'pay'], ['Next Ex-date', 9, 'd'], ['Notes', 10], ['Status', ISTAT, 't', 1]], extra: [] };
+        // watchlists (Gunkhaz, 16 Dec 2026): no Listed Date to type; a new row gets the day it was added (kept, not shown)
+        var tdy = new Date(), td = tdy.getFullYear() + '-' + ('0' + (tdy.getMonth() + 1)).slice(-2) + '-' + ('0' + tdy.getDate()).slice(-2); DBDEF.WatchT = { 0: td }; DBDEF.WatchI = { 0: td };
+        LCFG.WatchT = { key: 'watch', title: 'Trading Watchlist', t: ['Trading Watchlist', ''], len: 12, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [1, 2], lists: WMIDX, hide: ['i-special', 'i-export', 'search'], sort: [{ c: 0, asc: true }],
+          cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['SL', 5, 'n'], ['TP 1', 6, 'n'], ['TP 2', 7, 'n'], ['TP 3', 8, 'n'], ['Lowest Entry', 9, 'n'], ['Highest Entry', 10, 'n'], ['Market Price', function (r) { return r[11]; }, 'n', 1], ['Zone', WZONE, 't', 1]], extra: [] };
+        LCFG.WatchI = { key: 'watchInv', title: 'Investing Watchlist', t: ['Investing Watchlist', ''], len: 11, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [1, 2], lists: WMIDX, hide: ['i-special', 'i-export', 'search'], sort: [{ c: 0, asc: true }],
+          cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['Market Price', function (r) { return r[5]; }, 'n', 1], ['Dividend / Year', function (r) { return r[6]; }, 'n', 1], ['Yield', IYLD, 'p', 1], ['Target Yield', 7, 'p'], ['Buy Below', IBUY, 'n', 1], ['Payout', function (r) { return r[8]; }, 't', 1], ['Next Ex-date', function (r) { return r[9]; }, 'd', 1], ['Notes', 10], ['Status', ISTAT, 't', 1]], extra: [] };
         LCFG.WatchH = { key: 'wlHold', title: 'Current Holdings', data: HOLDROWS, view: true, t: ['Current Holdings', ''], len: 13, multi: true, noSpec: true, noFx: true, sort: [{ c: 0, asc: false }],
           cols: [['Buy Date', 0, 'd'], ['Ledger', 1], ['Account', 2], ['Instrument', 3], ['Name', 4], ['($)', 5], ['Avg Entry', 6, 'n'], ['Qty', 7, 'i'], ['Market Price', 8, 'n'], ['Value Invested', 9, 'n'], ['Market Value', 10, 'n'], ['Gain/Loss', 11, 'n'], ['(%)', 12, 'p']], extra: [] };
         var SUBS = { WatchT: 'Stocks and pairs you trade, with stop loss, take profit and entry zone.', WatchI: 'Instruments you hold for dividends or interest, with yield and buy-below price.', WatchH: 'Open positions (HOLD) from Trading and Investing, valued at market price, each in its own currency.' };
@@ -5225,6 +5231,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         .concat([ib('Export ' + title.toLowerCase() + ' report', 'i-export', function () { self.setState({ report: 'Page' }); })]);
       if (cfg.noFx) tools = tools.filter(function (b) { return !/i-formula/.test(b.cls || ''); });
       // cfg.view: a view-only table (Watchlist holdings, Gunkhaz 16 Dec 2026): sort, filter and search, no add, edit or delete
+      // cfg.hide: tools a table leaves out (Watchlists, Gunkhaz 16 Dec 2026: no special filter, export or search)
+      if (cfg.hide) { tools = tools.filter(function (b) { return !cfg.hide.some(function (h) { return h === 'search' ? b.isSearch : new RegExp(h + '\\b').test(b.cls || ''); }); }); while (tools.length && tools[tools.length - 1].isSep) tools.pop(); }
       if (cfg.view) { tools = tools.filter(function (b) { return !/i-(add|edit|del)\b/.test(b.cls || ''); }); while (tools.length && tools[0].isSep) tools.shift(); }
       if (cfg.exp) tools.forEach(function (b) { if (/i-export/.test(b.cls || '')) b.click = cfg.exp; });
       if (multi) { Object.assign(out.tables[out.tables.length - 1], { hasIbar: true, ibTools: tools, ibSums: sums }); return; }

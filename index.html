@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-mqKP4GQ3QJfeCs1Doer9YGC6R4H/WVtSIMvX7TzsZ/c=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ZmXoTfqIZghbVOmW8mUeW4/qZIRJq8beD15bZC+dQMU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1926,6 +1926,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     }
     ['trading', 'investing'].forEach(function (k) { (d[k] || []).forEach(function (r) { if (Array.isArray(r) && r[7] === 'HOLD') add(r[2], r[3], r[9]); }); });
     (d.watch || []).forEach(function (r) { if (Array.isArray(r) && r[4]) add(r[2], r[1], r[3]); });
+    (d.watchInv || []).forEach(function (r) { if (Array.isArray(r) && r[4]) add(r[2], r[1], r[3]); }); // Investing watchlist (16 Dec 2026): Market Price in col 5
     return out;
   }
   // Write saved prices into Market Price (Trading/Investing col 16, watchlist col 11).
@@ -1933,6 +1934,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var px = (d.dbt.mkt || {}).px || {}, nd = Object.assign({}, d);
     function val(name, midx) { var x = px[String(name || '').trim() + '|' + (midx || '')]; return x && typeof x.p === 'number' && isFinite(x.p) ? x.p : null; }
     ['trading', 'investing'].forEach(function (k) { if (!d[k]) return; nd[k] = d[k].map(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return r; var v = val(r[3], r[9]); if (v == null || r[16] === v) return r; var c = r.slice(); c[16] = v; return c; }); });
+    if (d.watchInv) nd.watchInv = d.watchInv.map(function (r) { if (!Array.isArray(r) || !r[4]) return r; var v = val(r[1], r[3]); if (v == null || r[5] === v) return r; var c = r.slice(); c[5] = v; return c; });
     if (d.watch) nd.watch = d.watch.map(function (r) { if (!Array.isArray(r) || !r[4]) return r; var v = val(r[1], r[3]); if (v == null || r[11] === v) return r; var c = r.slice(); c[11] = v; return c; });
     return nd;
   }
@@ -2053,9 +2055,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     if (d && d.tx && d.dbt) d = this.invView(d);
     var __focus = !!(st.form && !st.formMin); if (__focus) st = Object.assign({}, st, { report: null, qnav: false, yOpen: null });
     // Stock scorecard (12 Dec 2026) and Comparison (15 Dec 2026) now live inside Watchlist (key 'Screener'): a saved last page of either opens Watchlist.
-    if (st.sheet === 'Scorecard' || st.sheet === 'Comparison') st = Object.assign({}, st, { sheet: 'Screener' });
-    var SHEETS = ['Dashboard', 'Record', 'Statement', 'Plan', 'Balance', 'Screener', 'FinReport', 'Log', 'Credit', 'Receivable', 'Trading', 'Investing', 'Assets', 'Database', 'Guides'];
-    var TABLABEL = { Record: 'Record', /* renamed from Ledger (Gunkhaz, 5 Dec 2026), as in his Excel */ Balance: 'Balance', Statement: 'Statement', Plan: 'Planning', /* renamed from Budget (Gunkhaz, 10 Dec 2026) */ Screener: 'Watchlist', FinReport: 'Fundamental', /* renamed from Screener and Financial report; keys unchanged (Gunkhaz, 14 Dec 2026) */ Log: 'Transaction', Credit: 'Credit', Receivable: 'Receivable', Assets: 'Asset', Database: 'Settings', Guides: 'Guide' };
+    if (st.sheet === 'Scorecard' || st.sheet === 'Comparison' || st.sheet === 'FinReport') st = Object.assign({}, st, { sheet: 'Screener' });
+    var SHEETS = ['Dashboard', 'Record', 'Statement', 'Plan', 'Balance', 'Screener', 'Log', 'Credit', 'Receivable', 'Trading', 'Investing', 'Assets', 'Database', 'Guides'];
+    var TABLABEL = { Record: 'Record', /* renamed from Ledger (Gunkhaz, 5 Dec 2026), as in his Excel */ Balance: 'Balance', Statement: 'Statement', Plan: 'Planning', /* renamed from Budget (Gunkhaz, 10 Dec 2026) */ Screener: 'Watchlist', /* renamed from Screener and Financial report; keys unchanged (Gunkhaz, 14 Dec 2026) */ Log: 'Transaction', Credit: 'Credit', Receivable: 'Receivable', Assets: 'Asset', Database: 'Settings', Guides: 'Guide' };
     var out = {
       hasMsg: !!st.msg, msg: st.msg, closeMsg: function () { self.setState({ msg: '' }); },
       loading: !d, loadText: st.failed ? 'Could not load the workbook data. Reload the page to try again.' : 'Loading your workbook data…', ready: !!d && !__focus,
@@ -4504,54 +4506,61 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         { cls: 'gold', cells: [ro(inst === 'Stock' ? 'Lots (100 shares)' : inst === 'Forex' ? 'Standard lots' : 'Coins', 'bl'), ro(inst === 'Stock' ? f0(Math.floor(lots)) : f2(lots), 'b')] },
         { cls: 'gold', cells: [ro('Reward : risk', 'bl'), ro(fN(rr, 2) + ' : 1', 'b pos')] }
       ];
-      var wrows = W.map(function (r, i) {
-        var z = zone(r);
-        return { cls: i === st.sTk % W.length ? 'rsel' : 'wh', click: function () { self.setState({ sTk: i }); },
-          cells: [ro(r[0]), ro(r[1], 'bl'), cs(r[2], dbt.instrument.map(function (x) { return x[0]; }).indexOf(r[2]) >= 0 || !r[2] ? dbt.instrument.map(function (x) { return x[0]; }) : [r[2]].concat(dbt.instrument.map(function (x) { return x[0]; })), guard(function (e) { var a = self.state.d.watch.slice(), row = a[i].slice(); row[2] = e.target.value; a[i] = row; patchD('watch', a); }), 'Instrument'), cs(r[3], MIDXALL.indexOf(r[3]) >= 0 || !r[3] ? MIDXALL : [r[3]].concat(MIDXALL), guard(function (e) { var a = self.state.d.watch.slice(), row = a[i].slice(); row[3] = e.target.value; a[i] = row; patchD('watch', a); }), 'Market index'), tg(r[4] ? 'Yes' : 'No', r[4] ? 'on' : 'off', guard(function () { var a = self.state.d.watch.slice(), row = a[i].slice(); row[4] = !row[4]; a[i] = row; patchD('watch', a); }), 'Active'),
-            ro(r[5] == null ? '' : f2(r[5]), 'n neg'), ro(r[6] == null ? '' : f2(r[6]), 'n pos'), ro(r[7] == null ? '' : f2(r[7]), 'n pos'), ro(r[8] == null ? '' : f2(r[8]), 'n pos'), ro(f2(r[9]), 'n'), ro(f2(r[10]), 'n'), ro(f2(r[11]), 'b'),
-            ro(z, z === 'In entry zone' ? 'ok' : z === 'Below SL' ? 'chk' : 'c')] };
-      });
       var FACT = ['Economic Growth', 'Inflation', 'Employment', 'Balance of Trade', 'Geopolitical Event', 'Central Bank Stance', 'Currency Category', 'Personal View'], SV = ['Neutral', 'Bullish', 'Bearish'], score = 0;
       var srows = FACT.map(function (f) { var v = st.senti[f] || 0; score += v === 1 ? 1 : v === 2 ? -1 : 0; return { cls: 'wh', cells: [ro(f, 'bl'), tg(SV[v], v === 1 ? 'bull' : v === 2 ? 'bear' : 'neu', function () { var o = Object.assign({}, self.state.senti); o[f] = ((o[f] || 0) + 1) % 3; self.setState({ senti: o }); }, f)] }; });
       srows.push({ cls: 'tot', cells: [ro('Overall', 'bl'), ro((score > 0 ? 'Bullish +' : score < 0 ? 'Bearish ' : 'Neutral ') + score, score > 0 ? 'ok' : score < 0 ? 'chk' : 'c')] });
-      // Open positions (Position HOLD) from the Trading and Investing ledgers, read-only (Gunkhaz, 12 Dec 2026). Values follow the ledgers' own formulas (invVals).
-      var hrows = [];
-      [['trading', 'Trading'], ['investing', 'Investing']].forEach(function (k) { (d[k[0]] || []).forEach(function (r) {
-        if (!Array.isArray(r) || r[7] !== 'HOLD') return;
-        var mp = r[16] != null && r[16] !== '' && isNum(+r[16]), V = invVals(r, mp ? +r[16] : null), gl = V.vs == null ? null : V.vs - V.vi, gp = gl != null && V.vi ? gl / V.vi : null, gc = function (v) { return v == null ? 'n' : v > 0 ? 'n pos' : v < 0 ? 'n neg' : 'n'; };
-        hrows.push({ k: String(r[0] || ''), row: { cls: 'wh', cells: [ro(k[1]), ro(String(r[0] || '').slice(0, 10)), ro(r[1] || ''), ro(r[2] || ''), ro(r[3] || '', 'bl'), ro(r[4] || ''), ro(r[5] == null || r[5] === '' ? '' : f2(+r[5]), 'n'), ro(r[6] == null || r[6] === '' ? '' : fN(+r[6], 4, 0), 'n'), ro(mp ? f2(+r[16]) : '', 'n'), ro(V.vi == null ? '' : f2(V.vi), 'n'), ro(V.vs == null ? '' : f2(V.vs), 'n'), ro(gl == null ? '' : f2(gl), gc(gl)), ro(gp == null ? '' : pct(gp), gc(gp))] } });
-      }); });
-      hrows.sort(function (x, y) { return x.k < y.k ? 1 : x.k > y.k ? -1 : 0; });
-      hrows = hrows.map(function (h) { return h.row; });
       // Investment P/L by account, moved here from Record (Gunkhaz, 15 Dec 2026): positions sold in the year picked at the top, by sell month, in the main currency.
       var pY = String(st.sYear), z13 = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }, plM = {}, plTot = z13();
       [['investing', 'Investing'], ['trading', 'Trading']].forEach(function (q) { (d[q[0]] || []).forEach(function (r) { var sd = String(r[8] || ''); if (!Array.isArray(r) || r[7] !== 'SOLD' || sd.slice(0, 4) !== pY || !r[1]) return;
-        var mi = +sd.slice(5, 7) - 1, g = toIDR(+r[13] || 0, MAINC), M = plM[q[1]] = plM[q[1]] || { a: z13(), acc: {} }, A = M.acc[r[1]] = M.acc[r[1]] || z13();
-        [M.a, A, plTot].forEach(function (x) { x[mi] += g; x[12] += g; }); }); });
+        var mi = +sd.slice(5, 7) - 1, g = toIDR(+r[13] || 0, MAINC), c = toIDR(+r[11] || 0, MAINC), M = plM[q[1]] = plM[q[1]] || { a: z13(), acc: {} }, A = M.acc[r[1]] = M.acc[r[1]] || z13();
+        [M.a, A, plTot].forEach(function (x) { x[mi] += g; x[12] += g; x.n = (x.n || 0) + 1; x.w = (x.w || 0) + (g > 0.0049 ? 1 : 0); x.c = (x.c || 0) + c; }); }); });
       (dbt.broker || []).forEach(function (r) { var m = r[1], a = r[0]; if (!a || (m !== 'Investing' && m !== 'Trading')) return; var M = plM[m] = plM[m] || { a: z13(), acc: {} }; M.acc[a] = M.acc[a] || z13(); });
+      // Performance (renamed from Investment P/L by account, Gunkhaz 16 Dec 2026): trades sold in the year, win rate (gain > 0), and
+      // efficiency = gain/loss ÷ money invested in the positions sold (Value Invested in the main currency).
       var plCell = function (v) { return ro(fm(v, MAINC), 'n' + (v > 0.0049 ? ' pos' : v < -0.0049 ? ' neg' : '')); };
-      var plLine = function (lab, arr, cls, lc) { return { cls: cls, cells: [ro(lab, lc)].concat(arr.map(plCell)) }; };
+      var plPct = function (v) { return ro(v == null ? '' : pct(v), 'n' + (v == null ? '' : v > 0.00005 ? ' pos' : v < -0.00005 ? ' neg' : '')); };
+      var plLine = function (lab, arr, cls, lc) { var n = arr.n || 0; return { cls: cls, cells: [ro(lab, lc)].concat(arr.map(plCell)).concat([ro(f0(n), 'n'), ro(n ? pct((arr.w || 0) / n) : '', 'n'), plPct(arr.c ? arr[12] / arr.c : null)]) }; };
       var plRows = [];
       ['Investing', 'Trading'].forEach(function (m) { var M = plM[m]; if (!M) return; plRows.push(plLine(m, M.a, 'lb catr', 'bl')); Object.keys(M.acc).sort().forEach(function (a) { plRows.push(plLine(a, M.acc[a], 'gold', 'sl')); }); });
-      plRows.push(plLine('Total P/L', plTot, 'tot', 'bl'));
-      if (!hrows.length) hrows = [{ cls: 'wh', cells: [ro('No open positions.', 'bl')].concat(Array(12).fill(0).map(function () { return ro(''); })) }];
+      plRows.push(plLine('Total', plTot, 'tot', 'bl'));
       out.tables = [
         { wrap: 'flex: 1 1 340px', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value')], rows: lrows },
         { wrap: 'flex: 1 1 300px', hasTitle: true, title: 'Market Sentiment · Forex Analysis', hasSub: true, sub: 'Your view on each factor that moves the currency pair.', head: [H('Factor'), H('View')], rows: srows },
-        { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Trading Watchlist', hasSub: true, sub: 'Stocks and pairs you watch, with stop loss and take profit levels.', head: ['Listed Date', 'Name', 'Instrument', 'Market Index', 'Active', 'SL', 'TP 1', 'TP 2', 'TP 3', 'Lowest Entry', 'Highest Entry', 'Market Price', 'Zone'].map(function (x) { return H(x); }), rows: wrows,
-          hasNote: true, note: (function () { var mk = dbt.mkt || {}; return mk.mode === 'Live' && mk.updated ? 'Market prices of active rows come from your Google Sheet (stocks, forex) and CoinGecko (crypto), last fetched ' + mk.updated + '. Set up in Settings, General, Live price integration.' : 'Market prices are the last values saved' + (mk.mode === 'Manual' ? ' in your workbook until the next live update.' : ' in your workbook until live prices are set up in Settings, General, Live price integration.'); })() },
-        { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Current Holdings', hasSub: true, sub: 'Open positions (HOLD) from Trading and Investing, valued at market price.', head: ['Ledger', 'Buy Date', 'Account', 'Instrument', 'Name', '($)', 'Avg Entry', 'Qty', 'Market Price', 'Value Invested', 'Market Value', 'Gain/Loss', '(%)'].map(function (x) { return H(x); }), rows: hrows,
-          hasNote: true, note: 'Each row is in its own currency.' },
-        { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Investment P/L by account', hasSub: true, sub: 'Gain or loss on positions sold in ' + pY + ', by sell month, in ' + MAINC + '.', head: [H('Account')].concat(MS.concat(['Total']).map(function (x) { return H(x, 'n'); })), rows: plRows,
-          hasExp: true, tcCls: (st.wide || {}).wl_pl ? 'tcard rsec wide' : 'tcard rsec', exp: function () { var o = Object.assign({}, self.state.wide); o.wl_pl = false; self.setState({ wide: o, report: 'RecSec', repSec: 'Investment P/L by account' }); }, expLabel: 'Export Investment P/L by account',
+        { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Performance', hasSub: true, sub: 'Gain or loss on positions sold in ' + pY + ' by month, trades, win rate and efficiency, in ' + MAINC + '.', hasNote: true, note: 'Win rate: trades sold at a gain. Efficiency: gain or loss ÷ money invested in the positions sold.', head: [H('Account')].concat(MS.concat(['Gain/Loss', 'Trades', 'Win rate', 'Efficiency']).map(function (x) { return H(x, 'n'); })), rows: plRows,
+          hasExp: true, tcCls: (st.wide || {}).wl_pl ? 'tcard rsec wide' : 'tcard rsec', exp: function () { var o = Object.assign({}, self.state.wide); o.wl_pl = false; self.setState({ wide: o, report: 'RecSec', repSec: 'Performance' }); }, expLabel: 'Export Performance',
           wideOn: (st.wide || {}).wl_pl ? 'true' : 'false', wideLabel: (st.wide || {}).wl_pl ? 'Shrink' : 'Expand', wideD: (st.wide || {}).wl_pl ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
           wideClick: function () { var o = Object.assign({}, self.state.wide); o.wl_pl = !o.wl_pl; self.setState({ wide: o }); } }
       ];
       if ((st.wide || {}).wl_pl) { out.hasPop = true; out.popClose = function () { var o = Object.assign({}, self.state.wide); o.wl_pl = false; self.setState({ wide: o }); }; }
       Object.assign(out, { hasTables: true, secExp: true, title1: 'Watchlist', title2: '',
         hdr: [sel('Ticker', W.map(function (r) { return r[1]; }), 'sTk'), selYear('Year', 'sYear'), sel('Quarter', QS, 'sQ'), stat('Market Price', f2(tk[11])), stat('Entry Zone', f2(tk[9]) + ' – ' + f2(tk[10])), stat('Status', zone(tk), zone(tk) === 'In entry zone' ? 'g' : 'r')] });
-    }
 
+      // Trading watchlist, Investing watchlist and Current holdings as ledger-style tables (Gunkhaz, 16 Dec 2026), drawn by dbRun in
+      // pages/record-tables.js through BUDRUN like the Planning tables. Watchlists: add, edit, delete, sort, filter. Holdings: view only.
+      var WZONE = function (r) { var p = +r[11], lo = +r[9], hi = +r[10]; if (!p) return 'No price'; if (r[5] && p <= +r[5]) return 'Below SL'; if (lo && p < lo) return 'Below entry'; if (hi && p > hi) return 'Above entry'; return 'In entry zone'; };
+      var IYLD = function (r) { return +r[5] > 0 && +r[6] > 0 ? +r[6] / +r[5] : null; }, IBUY = function (r) { return +r[6] > 0 && +r[7] > 0 ? +r[6] / +r[7] : null; };
+      var ISTAT = function (r) { var b = IBUY(r), p = +r[5]; if (!p) return 'No price'; if (b == null) return ''; return p <= b ? 'Buy zone' : 'Above buy price'; };
+      var HOLDROWS = function () { var a = []; [['trading', 'Trading'], ['investing', 'Investing']].forEach(function (k) { (self.state.d[k[0]] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return;
+        var mp = r[16] != null && r[16] !== '' && isNum(+r[16]), V = invVals(r, mp ? +r[16] : null), gl = V.vs == null ? null : V.vs - V.vi;
+        a.push([String(r[0] || '').slice(0, 10), k[1], r[1] || '', r[2] || '', r[3] || '', r[4] || '', r[5], r[6], mp ? +r[16] : null, V.vi, V.vs, gl, gl != null && V.vi ? gl / V.vi : null]); }); }); return a; };
+      var WMIDX = function (ty) { return ty === 'midx' ? MIDXALL : ty === 'pay' ? ['Monthly', 'Quarterly', 'Semi-annual', 'Annual'] : null; };
+      BUDRUN = function (dbRun, LCFG) {
+        LCFG.WatchT = { key: 'watch', title: 'Trading Watchlist', t: ['Trading Watchlist', ''], len: 12, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [0, 1, 2], lists: WMIDX, sort: [{ c: 0, asc: false }],
+          cols: [['Listed Date', 0, 'd'], ['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['SL', 5, 'n'], ['TP 1', 6, 'n'], ['TP 2', 7, 'n'], ['TP 3', 8, 'n'], ['Lowest Entry', 9, 'n'], ['Highest Entry', 10, 'n'], ['Market Price', 11, 'n'], ['Zone', WZONE, 't', 1]], extra: [] };
+        LCFG.WatchI = { key: 'watchInv', title: 'Investing Watchlist', t: ['Investing Watchlist', ''], len: 11, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [0, 1, 2], lists: WMIDX, sort: [{ c: 0, asc: false }],
+          cols: [['Listed Date', 0, 'd'], ['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['Market Price', 5, 'n'], ['Dividend / Year', 6, 'n'], ['Yield', IYLD, 'p', 1], ['Target Yield', 7, 'p'], ['Buy Below', IBUY, 'n', 1], ['Payout', 8, 'pay'], ['Next Ex-date', 9, 'd'], ['Notes', 10], ['Status', ISTAT, 't', 1]], extra: [] };
+        LCFG.WatchH = { key: 'wlHold', title: 'Current Holdings', data: HOLDROWS, view: true, t: ['Current Holdings', ''], len: 13, multi: true, noSpec: true, noFx: true, sort: [{ c: 0, asc: false }],
+          cols: [['Buy Date', 0, 'd'], ['Ledger', 1], ['Account', 2], ['Instrument', 3], ['Name', 4], ['($)', 5], ['Avg Entry', 6, 'n'], ['Qty', 7, 'i'], ['Market Price', 8, 'n'], ['Value Invested', 9, 'n'], ['Market Value', 10, 'n'], ['Gain/Loss', 11, 'n'], ['(%)', 12, 'p']], extra: [] };
+        var SUBS = { WatchT: 'Stocks and pairs you trade, with stop loss, take profit and entry zone.', WatchI: 'Instruments you hold for dividends or interest, with yield and buy-below price.', WatchH: 'Open positions (HOLD) from Trading and Investing, valued at market price, each in its own currency.' };
+        var made = {};
+        ['WatchT', 'WatchI', 'WatchH'].forEach(function (n) { var k = out.tables.length; dbRun(n); var X = out.tables[k]; if (!X) return; var ti = LCFG[n].t[0]; X.title = ti; X.hasTitle = true; X.hasSub = true; X.sub = SUBS[n]; made[ti] = X;
+          (X.ibTools || []).forEach(function (b) { if (/i-export/.test(b.cls || '')) b.click = function () { self.setState({ report: 'RecSec', repSec: ti }); }; }); });
+        // page order (Gunkhaz, 16 Dec 2026): watchlists and holdings first, then performance, tools, comparison, fundamental and scorecard
+        var ORD = ['Trading Watchlist', 'Investing Watchlist', 'Current Holdings', 'Performance', 'Lot Size Calculator', 'Market Sentiment · Forex Analysis', 'Instrument Comparison', 'Fundamental'];
+        var rank = function (t) { var i = ORD.indexOf(t.title); return i >= 0 ? i : ORD.length; };
+        out.tables = out.tables.map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) { return rank(a.t) - rank(b.t) || a.i - b.i; }).map(function (x) { return x.t; });
+      };
+    }
     // ---------- Stock scorecard, shown at the bottom of the Screener page (merged into Screener, Gunkhaz 12 Dec 2026) ----------
     if (st.sheet === 'Screener' && st.sc) {
       function scSet(i, c, num) { return function (e) { var a = self.state.sc.slice(), row = a[i].slice(); row[c] = num ? (+e.target.value || 0) : e.target.value; a[i] = row; self.setState({ sc: a }); }; }
@@ -4575,16 +4584,16 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // ---------- Financial report (Excel "Report" sheet: one ticker, one statement, TTM + 4 periods) ----------
     var FINREP = {"Income Statement": [["Revenue", false], ["Cost Of Revenue", false], ["Gross Profit", true], ["Gross Profit Ratio", false], ["Research And Development Expenses", false], ["Selling General And Administrative Expenses", false], ["Selling And Marketing Expenses", false], ["Other Expenses", false], ["Operating Expenses", true], ["Cost And Expenses", false], ["EBITDA", false], ["EBITDA Ratio", false], ["Interest Expense", false], ["Depreciation And Amortization", false], ["Operating Income", true], ["Operating Income Ratio", false], ["Total Other Income Expenses Net", false], ["Income Before Tax", false], ["Income Before Tax Ratio", false], ["Income Tax Expense", false], ["Net Income", true], ["Net Income Ratio", false], ["EPS", true], ["EPS Diluted", false]], "Balance Sheet": [["Cash And Cash Equivalents", false], ["Short Term Investments", false], ["Cash And Short Term Investments", false], ["Net Receivables", false], ["Inventory", false], ["Other Current Assets", false], ["Total Current Assets", true], ["Property Plant Equipment Net", false], ["Goodwill", false], ["Intangible Assets", false], ["Long Term Investments", false], ["Tax Assets", false], ["Other Non Current Assets", false], ["Total Non Current Assets", true], ["Other Assets", false], ["Total Assets", true], ["Account Payables", false], ["Short Term Debt", false], ["Tax Payables", false], ["Deferred Revenue", false], ["Other Current Liabilities", false], ["Total Current Liabilities", true], ["Long Term Debt", false], ["Deferred Revenue Non Current", false], ["Deferred Tax Liabilities Non Current", false], ["Other Non Current Liabilities", false], ["Total Non Current Liabilities", true], ["Other Liabilities", false], ["Total Liabilities", true], ["Common Stock", false], ["Retained Earnings", false], ["Accumulated Other Comprehensive Income Loss", false], ["Othertotal Stockholders Equity", false], ["Total Stockholders Equity", true], ["Total Liabilities and Stockholders Equity", true], ["Total Investments", false], ["Total Debt", false], ["Net Debt", false]], "Cash Flow": [["Net Income", true], ["Depreciation And Amortization", false], ["Deferred Income Tax", false], ["Stock Based Compensation", false], ["Change In Working Capital", false], ["Accounts Receivables", false], ["Inventory", false], ["Accounts Payables", false], ["Other Working Capital", false], ["Other Non Cash Items", false], ["Net Cash Provided By Operating Activities", true], ["Investments In Property Plant And Equipment", false], ["Acquisitions Net", false], ["Purchases Of Investments", false], ["Sales Maturities Of Investments", false], ["Other Investing Activites", false], ["Net Cash Used For Investing Activites", true], ["Debt Repayment", false], ["Common Stock Issued", false], ["Common Stock Repurchased", false], ["Dividends Paid", false], ["Other Financing Activites", false], ["Net Cash Used Provided By Financing Activities", true], ["Effect Of Forex Changes On Cash", false], ["Net Change In Cash", false], ["Cash At End Of Period", false], ["Cash At Beginning Of Period", false], ["Operating Cash Flow", false], ["Capital Expenditure", false], ["Free Cash Flow", true]], "Key Metrics": [["Revenue Per Share", false], ["Net Income Per Share", false], ["Operating Cash Flow Per Share", false], ["Free Cash Flow Per Share", true], ["Cash Per Share", false], ["Book Value Per Share", false], ["Tangible Book Value Per Share", true], ["Shareholders Equity Per Share", false], ["Interest Debt Per Share", false], ["Market Cap", false], ["Enterprise Value", false], ["Pe Ratio", false], ["Price To Sales Ratio", true], ["Pocfratio", false], ["Pfcf Ratio", true], ["Pb Ratio", false], ["Ptb Ratio", false], ["Ev To Sales", false], ["Enterprise Value Over EBITDA", false], ["Ev To Operating Cash Flow", false], ["Ev To Free Cash Flow", false], ["Earnings Yield", false], ["Free Cash Flow Yield", false], ["Debt To Equity", false], ["Debt To Assets", false], ["Net Debt To EBITDA", false], ["Current Ratio", false], ["Interest Coverage", false], ["Income Quality", false], ["Dividend Yield", false], ["Payout Ratio", false], ["Sales General And Administrative To Revenue", false], ["Research And Ddevelopement To Revenue", false], ["Intangibles To Total Assets", false], ["Capex To Operating Cash Flow", false], ["Capex To Revenue", false], ["Capex To Depreciation", false], ["Stock Based Compensation To Revenue", false], ["Graham Number", false], ["Roic", false], ["Return On Tangible Assets", false], ["Graham Net Net", false], ["Working Capital", false], ["Tangible Asset Value", false], ["Net Current Asset Value", false], ["Average Receivables", false], ["Average Payables", false], ["Average Inventory", false], ["Days Sales Outstanding", false], ["Days Payables Outstanding", false], ["Days Of Inventory On Hand", false], ["Receivables Turnover", false], ["Payables Turnover", false], ["Inventory Turnover", false], ["Roe", false], ["Capex Per Share", false]], "Financial Growth": [["Revenue Growth", false], ["Gross Profit Growth", false], ["Ebitgrowth", false], ["Operating Income Growth", false], ["Net Income Growth", false], ["Epsgrowth", false], ["Epsdiluted Growth", false], ["Weighted Average Shares Growth", false], ["Weighted Average Shares Diluted Growth", false], ["Dividendsper Share Growth", false], ["Operating Cash Flow Growth", false], ["Free Cash Flow Growth", false], ["Ten YRevenue Growth Per Share", false], ["Five YRevenue Growth Per Share", false], ["Three YRevenue Growth Per Share", false], ["Ten YOperating CFGrowth Per Share", false], ["Five YOperating CFGrowth Per Share", false], ["Three YOperating CFGrowth Per Share", false], ["Ten YNet Income Growth Per Share", false], ["Five YNet Income Growth Per Share", false], ["Three YNet Income Growth Per Share", false], ["Ten YShareholders Equity Growth Per Share", false], ["Five YShareholders Equity Growth Per Share", false], ["Three YShareholders Equity Growth Per Share", false], ["Ten YDividendper Share Growth Per Share", false], ["Five YDividendper Share Growth Per Share", false], ["Three YDividendper Share Growth Per Share", false], ["Receivables Growth", false], ["Asset Growth", false], ["Inventory Growth", false], ["Book Valueper Share Growth", false], ["Debt Growth", false], ["Rdexpense Growth", false], ["Sgaexpenses Growth", false]]};
     var FRN = ['Income Statement', 'Balance Sheet', 'Cash Flow', 'Key Metrics', 'Financial Growth'];
-    if (st.sheet === 'FinReport') {
+    // Fundamental is a section of Watchlist (Gunkhaz, 16 Dec 2026): the ticker comes from the Watchlist header; report and timeframe are chips.
+    if (st.sheet === 'Screener') {
       var W2 = d.watch, tk2 = (W2[st.sTk % W2.length] || [])[1] || '', rn = FRN[st.frRep % FRN.length], tf = ['Annually', 'Quarterly'][st.frTf % 2], yr = +st.sYear;
       var periods = tf === 'Annually' ? ['TTM', yr - 1, yr - 2, yr - 3, yr - 4] : ['TTM', 'Q4 ' + (yr - 1), 'Q3 ' + (yr - 1), 'Q2 ' + (yr - 1), 'Q1 ' + (yr - 1)];
       var imp = st.frImp || {};
       var frows = FINREP[rn].map(function (r) { var key = rn + '|' + r[0], on = imp[key] != null ? imp[key] : r[1];
         return { cls: on ? 'gold' : 'wh', cells: [tg(on ? 'Yes' : 'No', on ? 'on' : 'off', function () { var o = Object.assign({}, self.state.frImp); o[key] = !on; self.setState({ frImp: o }); }, 'Mark ' + r[0] + ' as important'), ro(r[0], 'bl')].concat(periods.map(function () { return ro('—', 'n'); })) }; });
-      out.tables = [{ wrap: 'flex: 1 1 100%', hasTitle: true, title: rn, hasSub: true, sub: tk2 + ' · ' + (tf === 'Annually' ? 'annual' : 'quarterly') + ' figures, latest twelve months first.', head: [H('Important'), H('Metric')].concat(periods.map(function (p) { return H(String(p), 'n'); })), rows: frows,
-        hasNote: true, note: 'Important rows are highlighted. Figures need a market data source, which is not connected yet.' }];
-      Object.assign(out, { hasTables: true, title1: 'Fundamental', title2: '',
-        hdr: [sel('Ticker', W2.map(function (r) { return r[1]; }), 'sTk', { __drop: true }), selYear('Year', 'sYear'), sel('Report', FRN, 'frRep', { __drop: true }), sel('Timeframe', ['Annually', 'Quarterly'], 'frTf'), sel('Decimals', ['Full', 'Shortened'], 'frPx')] });
+      var frTools = FRN.map(function (x, k) { return { label: x, cls: x === rn ? 'xb green' : 'xb', click: function () { self.setState({ frRep: k }); } }; }).concat(['Annually', 'Quarterly'].map(function (x, k) { return { label: x, cls: x === tf ? 'xb green' : 'xb', click: function () { self.setState({ frTf: k }); } }; }));
+      out.tables = (out.tables || []).concat([{ wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Fundamental', hasTools: true, tools: frTools, hasSub: true, sub: rn + ' of ' + tk2 + ', ' + (tf === 'Annually' ? 'annual' : 'quarterly') + ' figures, latest twelve months first.', head: [H('Important'), H('Metric')].concat(periods.map(function (p) { return H(String(p), 'n'); })), rows: frows,
+        hasNote: true, note: 'Important rows are highlighted. Figures need a market data source, which is not connected yet.' }]);
     }
 
     // ---------- Comparison (Excel "Comparison" sheet: up to 7 tickers side by side) ----------
@@ -4748,7 +4757,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var allCols = cfg.cols.concat(cfg.extra), showHid = gset('Hidden columns', 'Hide') === 'Show', cols = allCols.filter(function (c, i) { return c[4] !== 'pop' && c[4] !== 'hid' && (i >= cfg.cols.length ? ls.extra : (c[4] !== 'fx' || ls.extra)); })
         .concat(showHid ? allCols.filter(function (c) { return c[4] === 'hid'; }) : []); // 'hid' = always hidden; Settings > General > Hidden columns shows them, rightmost (Gunkhaz, 5 Dec 2026) // 'pop' = a field of the row pop-up only (Budget)
       var isNumT = function (ty) { return ty === 'n' || ty === 'i' || ty === 'p'; };
-      var data = (key === 'tx' ? st.d.tx : d[key]) || []; // Transaction page shows stored rows (Investment buys setting only changes calculations)
+      var data = (cfg.data ? cfg.data() : key === 'tx' ? st.d.tx : d[key]) || []; // cfg.data: rows worked out by the page (Watchlist holdings), view only // Transaction page shows stored rows (Investment buys setting only changes calculations)
       // rows saved before Current Principal and Receivable Total Interest existed: fill only those two for display (Next and Remaining stay as saved)
       if ((name === 'Credit' || name === 'Receivable') && data.some(function (r) { return typeof r[0] === 'string' && r.length < cfg.len; })) data = data.map(function (r) {
         if (typeof r[0] !== 'string' || r.length >= cfg.len) return r; var c = calcRow(name, r.slice()), o = r.slice(), cpI = name === 'Credit' ? 15 : 7;
@@ -5162,6 +5171,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         .concat(name === 'Trading' || name === 'Investing' ? [ib('Refresh live market prices', 'i-mkt', function () { var mk = (self.state.d.dbt || {}).mkt || {}; self.fetchPx(); note('Refreshing live market prices' + (mk.updated ? ' (last update ' + mk.updated + ').' : '.')); })] : [])
         .concat([ib('Export ' + title.toLowerCase() + ' report', 'i-export', function () { self.setState({ report: 'Page' }); })]);
       if (cfg.noFx) tools = tools.filter(function (b) { return !/i-formula/.test(b.cls || ''); });
+      // cfg.view: a view-only table (Watchlist holdings, Gunkhaz 16 Dec 2026): sort, filter and search, no add, edit or delete
+      if (cfg.view) { tools = tools.filter(function (b) { return !/i-(add|edit|del)\b/.test(b.cls || ''); }); while (tools.length && tools[0].isSep) tools.shift(); }
       if (cfg.exp) tools.forEach(function (b) { if (/i-export/.test(b.cls || '')) b.click = cfg.exp; });
       if (multi) { Object.assign(out.tables[out.tables.length - 1], { hasIbar: true, ibTools: tools, ibSums: sums }); return; }
       out.hdr = [{ isIbar: true, tools: tools, sums: sums }];
@@ -5391,7 +5402,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         B.push(grid('payment', 'Payment accounts', 'Statement day, due day, monthly interest and minimum payment for each credit or receivable account.', [{ label: 'Account', ty: 't', opts: acctsOf(['Credit', 'Outstanding']) }, { label: 'Statement day', ty: 'n' }, { label: 'Due day', ty: 'n' }, { label: 'Interest (%)', ty: 'p' }, { label: 'Minimum payment (%)', ty: 'p' }]));
       }
       if (tab === 'Data') {
-        var WREC = [['tx', 'Transactions', 'Transaction'], ['credit', 'Credit', 'Credit'], ['receivable', 'Receivable', 'Receivable'], ['trading', 'Trading', 'Trading'], ['investing', 'Investing', 'Investing'], ['assets', 'Assets', 'Asset'], ['budget', 'Budgets', 'Planning'], ['annual', 'Annual subscriptions', 'Planning'], ['earning', 'Disbursement modifiers', 'Planning'], ['watch', 'Watchlist', 'Watchlist'], ['@sc', 'Scorecard rules', 'Watchlist'], ['@ref', 'Reference balances', 'Balance'], ['@notes', 'Balance notes', 'Balance']];
+        var WREC = [['tx', 'Transactions', 'Transaction'], ['credit', 'Credit', 'Credit'], ['receivable', 'Receivable', 'Receivable'], ['trading', 'Trading', 'Trading'], ['investing', 'Investing', 'Investing'], ['assets', 'Assets', 'Asset'], ['budget', 'Budgets', 'Planning'], ['annual', 'Annual subscriptions', 'Planning'], ['earning', 'Disbursement modifiers', 'Planning'], ['watch', 'Trading watchlist', 'Watchlist'], ['watchInv', 'Investing watchlist', 'Watchlist'], ['@sc', 'Scorecard rules', 'Watchlist'], ['@ref', 'Reference balances', 'Balance'], ['@notes', 'Balance notes', 'Balance']];
         var WSET = [['accounts', 'Accounts', 'Accounts'], ['balance', 'Initial balances', 'Accounts'], ['grouping', 'Account groups', 'Accounts'], ['income', 'Income categories', 'Categories'], ['expense', 'Expense categories', 'Categories'], ['sub', 'Sub categories', 'Categories'], ['exclusion', 'Left out of budget', 'Categories'], ['instrument', 'Investment instruments', 'Investing & payments'], ['assetTypes', 'Asset types', 'Investing & payments'], ['broker', 'Brokers and fees', 'Investing & payments'], ['payment', 'Payment accounts', 'Investing & payments'], ['refs', 'Linked Investment Categories', 'Investing & payments']];
         function wcnt(k, isSet) { if (isSet) return (dbt[k] || []).length; if (k === '@sc') return (self.state.sc || []).length; if (k === '@ref') return Object.keys(d.ref || {}).filter(function (a) { return d.ref[a] != null && d.ref[a] !== ''; }).length; if (k === '@notes') { var n = 0; Object.keys(self.state.notes || {}).forEach(function (a) { n += (self.state.notes[a] || []).length; }); return n; } return (d[k] || []).length; }
         function wipe(keys, isSet) { var S = self.state, nd = Object.assign({}, S.d), o = {}; if (isSet) nd.dbt = Object.assign({}, nd.dbt);
@@ -5417,8 +5428,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         ['Balance', ['Every account balance and your net worth.', 'Type the figure from your bank app as the reference balance.', 'Status shows OK when it matches, CHECK when it does not.']],
         ['Statement', ['Balance sheet: what you own and what you owe.', 'Income statement: what you earned and spent in a period.', 'Cash flow statement: income, expenses and money moved into brokers, same as the Monthly summary.']],
         ['Plan', ['Budget plan per category and month, subscriptions, salary split and split expenses.']],
-        ['Screener', ['Watchlist with entry zone, stop loss and take profit.', 'Lot size calculator and market sentiment checklist.', 'Current holdings, instrument comparison and stock scorecard.', 'Not reworked yet.']],
-        ['FinReport', ['A company’s key figures by year or quarter.', 'Not reworked yet.']],
+        ['Screener', ['Watchlist with entry zone, stop loss and take profit.', 'Lot size calculator and market sentiment checklist.', 'Trading and investing watchlists, current holdings and performance.', 'Comparison, fundamental and stock scorecard.', 'Not reworked yet.']],
         ['Log', ['Every income, expense and transfer.', 'A transfer is two rows: one out, one in.', 'Budget period can differ from the date, e.g. a salary on the 24th that funds next month.', 'Tool bar: add, edit, delete, sort, filter, current budget period, reset, formula columns, search, export.']],
         ['Credit', ['Card and paylater purchases with installments.', 'Next payment and remaining debt are worked out for you.', 'Special filter: only debts with a next payment.']],
         ['Receivable', ['Money people owe you, and loans.', 'Works like Credit.']],
@@ -6100,8 +6110,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       Balance: ['Balance', 'Your account balances, credit and receivable'],
       Statement: ['Statement', 'Your balance sheet, income statement and cash flow statement'],
       Plan: ['Planning', 'Monthly budget plan, yearly subscriptions, how each salary is split and shared bills'],
-      Screener: ['Watchlist', 'Instruments you watch and their key figures'],
-      FinReport: ['Fundamental', 'A company\'s statements and key metrics over five periods'],
+      Screener: ['Watchlist', 'Instruments you watch, your holdings, performance and fundamentals'],
       Log: ['Transaction', 'Every income, expense and transfer'],
       Credit: ['Credit', 'Card and paylater purchases with interest and terms'],
       Receivable: ['Receivable', 'Money owed to you, and loans'],
@@ -6165,7 +6174,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     }
     (out.hdr || []).forEach(function (h) { if (h && h.isDrop && !h.isYear) h.notYear = true; });
     // v1.33 (Gunkhaz): pages not reworked yet stay open but show greyed in the tabs and Pages menu, with a note on the page.
-    (function () { var WIP = ['Screener', 'FinReport'], lbl = WIP.map(function (k) { return TABLABEL[k] || k; }), tip = 'Not reworked yet';
+    (function () { var WIP = ['Screener'], lbl = WIP.map(function (k) { return TABLABEL[k] || k; }), tip = 'Not reworked yet';
       (out.tabs || []).forEach(function (t) { t.tip = ''; if (lbl.indexOf(t.label) >= 0) { t.cls += ' wip'; t.tip = t.label + ': ' + tip; } });
       (out.qnavItems || []).forEach(function (q) { if (lbl.indexOf(q.label) >= 0) q.cls += ' wip'; });
       out.isWip = WIP.indexOf(st.sheet) >= 0; out.wipNote = tip; })();
@@ -6237,7 +6246,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 // write (never the data). Hook: 01-app-start.js calls this.pfDbLoad(url).
 (function () {
   var ITER = 600000, IDLE_MS = 15 * 60 * 1000, FNAME = 'finance-data.pfdb', HDB = 'pf-file', HST = 'kv';
-  var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
+  var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'watchInv', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
   var K = { key: null, salt: null, handle: null, picked: null, box: null, comp: null, timer: null, last: {}, act: Date.now(), waiting: null, url: '' };
   var enc = new TextEncoder(), dec = new TextDecoder();
   var FLAG = 'pfOdbOn';
@@ -6548,7 +6557,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 (function () {
   var ITER = 600000, KEY = 'pfBackup', EVERY = { Off: 0, Daily: 864e5, Weekly: 7 * 864e5, Monthly: 30 * 864e5 };
   var DEST = { Device: 'This device', Google: 'Google Drive', GitHub: 'GitHub', Both: 'Both' }, GKEY = 'pfBackupGh', GH = 'https://api.github.com', FOLDER = 'Gunkhaz Finance backups', DRV = 'https://www.googleapis.com';
-  var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
+  var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'watchInv', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
   var B = { pass: '', draft: '', comp: null, busy: false, timer: null, tok: '', tokExp: 0, gh: '', ghLock: false };
   var enc = new TextEncoder(), dec = new TextDecoder();
   function load() { var o = { every: 'Off', last: 0, dest: '' }; try { var j = JSON.parse(window.localStorage.getItem(KEY) || 'null'); if (j && EVERY[j.every] != null) o.every = j.every; if (j && +j.last > 0) o.last = +j.last; if (j && DEST[j.dest]) o.dest = j.dest; } catch (e) {} return o; }
@@ -6770,7 +6779,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     return;
   }
   var CHUNK = 300000, ITER = 600000, SAVE_MS = 1500;
-  var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
+  var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'watchInv', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
   var C = { picked: null, comp: null, F: null, user: null, waiting: null, timer: null, saving: false, again: false, lastStr: '', parts: 0, outNote: '' };
   var enc = new TextEncoder(), dec = new TextDecoder();
   // Sign-in is decided by Firebase only. The mock login's flag just picks the first screen: the loading screen when this browser was signed in before.

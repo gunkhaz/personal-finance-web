@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-CX+gpcr8kBaMX/cDogBzPEvYw8XISD/59U0e7CAoLKU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-eQNS6MMub0uzh8K5vgLSVMLj95bMBCBHPnoQRpUkU24=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1022,6 +1022,14 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
   table.lotc .lres{border-left:0;padding-left:12px}}
 .tcard.pfsum .dsst .mtk{font-size:12.5px}
 .tcard.pfsum .expbtn:not(.exp2){display:none}
+/* 16 Dec 2026 (Gunkhaz): calculator and summary end at the same height; tiles between the first and second size; export inside the card */
+.tgrid>.tcard.lotcard{align-self:stretch}
+.tcard.pfsum{position:relative}.tcard.pfsum .thead{padding-right:64px}
+.tcard.pfsum .expbtn.exp2{right:14px}
+.tcard.pfsum .sbstats{gap:6px;padding:12px 20px 16px}
+.tcard.pfsum .dsst{padding:6px 16px;min-height:0}
+.tcard.pfsum .dsst b{font-size:19px}
+.tcard.pfsum .dsst .mtk{font-size:12px}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){
@@ -4596,7 +4604,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var psTab = { wrap: 'flex: 1 1 260px', tcCls: 'tcard pfsum', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Value invested, net return, trades, wins, growth and efficiency on positions sold.', hasExp: true, exp: function () { self.setState({ report: 'RecSec', repSec: 'Performance summary' }); }, expLabel: 'Export Performance summary', isSubB: true, subStats: PS.map(function (x) { return { k: x[0], v: x[1], c: x[2] }; }),
         head: [H('Metric'), H('Value', 'n')], rows: PS.map(function (x) { return { cls: 'wh', cells: [ro(x[0], 'bl'), ro(x[1], 'n' + (x[2] ? ' ' + x[2] : ''))] }; }) };
       out.tables = [psTab,
-        { wrap: 'flex: 2 1 560px', tcls: 'xt lotc', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value'), H('Result', 'lres'), H('Value', 'n')], rows: lrows },
+        { wrap: 'flex: 2 1 560px', tcCls: 'tcard lotcard', tcls: 'xt lotc', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value'), H('Result', 'lres'), H('Value', 'n')], rows: lrows },
         { wrap: 'flex: 1 1 300px', hasTitle: true, title: 'Market Sentiment · Forex Analysis', hasSub: true, sub: 'Your view on each factor that moves the currency pair.', head: [H('Factor'), H('View')], rows: srows },
         { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw', hasTitle: true, title: 'Performance', hasSub: true, sub: 'Net return on positions sold in ' + pY + ' by month, with trades, wins, growth and efficiency, in ' + SC + '.', hasNote: true, note: 'Win rate: share of trades sold at a gain. Growth: net return ÷ money invested in the positions sold. Efficiency: gains minus losses ÷ gains plus losses (100% = only gains).', head: [H('Account')].concat(MS.concat(['Net Return', 'Trades', 'Win Trades', 'Win rate', 'Growth', 'Efficiency']).map(function (x) { return H(x, 'n'); })), rows: plRows,
           hasExp: true, tcCls: (st.wide || {}).wl_pl ? 'tcard rsec wide' : 'tcard rsec', exp: function () { var o = Object.assign({}, self.state.wide); o.wl_pl = false; self.setState({ wide: o, report: 'RecSec', repSec: 'Performance' }); }, expLabel: 'Export Performance',

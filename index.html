@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-s5EcbUFrqGqj9bCyQvT87fJXxs3+qqqhPG3StRtSMLw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-v+2GApJSJrLbsTxgHdvJNSXeLBcSZmFweOwwpd2jiQs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1884,8 +1884,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       self.setState({ d: d, sc: d.sc ? d.sc.map(function (r) { return r.slice(); }) : d.score.map(function (r) { return r.slice(); }) });
       self.fetchFx();
       self.fetchPx();
+      self.fetchDiv();
       // Refresh rates and prices every 15 minutes while the app is open (GOOGLEFINANCE itself is up to 20 minutes late).
-      if (!self.__pfLiveT) self.__pfLiveT = setInterval(function () { if (document.hidden) return; self.fetchFx(); self.fetchPx(); }, 15 * 60 * 1000);
+      if (!self.__pfLiveT) self.__pfLiveT = setInterval(function () { if (document.hidden) return; self.fetchFx(); self.fetchPx(); self.fetchDiv(); }, 15 * 60 * 1000);
     }).catch(function () { self.setState({ failed: true }); });
   }
   invView(d) {
@@ -1913,7 +1914,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     m.mode = 'Live';
     return m;
   }
-  mktSave(m) { if (window.__PF_WEB) return; try { window.localStorage.setItem('pfMkt', JSON.stringify({ mode: m.mode, link: m.link, code: m.code, updated: m.updated, px: m.px, sym: m.sym })); } catch (e) {} }
+  mktSave(m) { if (window.__PF_WEB) return; try { window.localStorage.setItem('pfMkt', JSON.stringify({ mode: m.mode, link: m.link, code: m.code, updated: m.updated, px: m.px, sym: m.sym, div: m.div })); } catch (e) {} }
   // Which symbol and which feed each holding uses. Market Index codes are exchange MIC codes (Data_MarketIndex).
   mktSym(inst, name, midx) {
     var G = { XIDX: 'IDX', XNAS: 'NASDAQ', XNYS: 'NYSE', ARCX: 'NYSEARCA', XCBO: 'BATS', PINX: 'OTCMKTS', XASX: 'ASX', XTSE: 'TSE', XTSX: 'CVE', NEOE: 'NEO', XLON: 'LON', XETR: 'ETR', XPAR: 'EPA', XAMS: 'AMS', XBRU: 'EBR', XLIS: 'ELI', XMIL: 'BIT', XMAD: 'BME', XSWX: 'SWX', XVIE: 'VIE', XSTO: 'STO', XCSE: 'CPH', XHEL: 'HEL', XOSL: 'OSL', XICE: 'ICE', XWAR: 'WSE', XHKG: 'HKG', XJPX: 'TYO', XKRX: 'KRX', XTAI: 'TPE', XSHG: 'SHA', XSHE: 'SHE', XSES: 'SGX', XBKK: 'BKK', XPHS: 'PSE', XNSE: 'NSE', XBOM: 'BOM', BVMF: 'BVMF', XMEX: 'BMV', XJSE: 'JSE', XTAE: 'TLV', XSAU: 'TADAWUL', XBUE: 'BCBA', XNZE: 'NZE', XATH: 'ATH', MOEX: 'MCX' };
@@ -1942,9 +1943,38 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var px = (d.dbt.mkt || {}).px || {}, nd = Object.assign({}, d);
     function val(name, midx) { var x = px[String(name || '').trim() + '|' + (midx || '')]; return x && typeof x.p === 'number' && isFinite(x.p) ? x.p : null; }
     ['trading', 'investing'].forEach(function (k) { if (!d[k]) return; nd[k] = d[k].map(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return r; var v = val(r[3], r[9]); if (v == null || r[16] === v) return r; var c = r.slice(); c[16] = v; return c; }); });
-    if (d.watchInv) nd.watchInv = d.watchInv.map(function (r) { if (!Array.isArray(r) || !r[4]) return r; var v = val(r[1], r[3]); if (v == null || r[5] === v) return r; var c = r.slice(); c[5] = v; return c; });
+    var dv = (d.dbt.mkt || {}).div || {}, self = this, FQ = { 12: 'Monthly', 4: 'Quarterly', 2: 'Semi-annual', 1: 'Annual' };
+    // Investing watchlist: Market Price (col 5) and, when EODHD has paid one in the last year, Dividend / Year (6), Payout (8), Next Ex-date (9)
+    if (d.watchInv) nd.watchInv = d.watchInv.map(function (r) { if (!Array.isArray(r) || !r[4]) return r; var v = val(r[1], r[3]), x = dv[self.divSym(r[2], r[1], r[3])], c = r.slice(), ch = false;
+      if (v != null && c[5] !== v) { c[5] = v; ch = true; }
+      if (x && x.y > 0) { if (c[6] !== x.y) { c[6] = x.y; ch = true; } var f = FQ[x.n]; if (f && c[8] !== f) { c[8] = f; ch = true; } if (x.next && c[9] !== x.next) { c[9] = x.next; ch = true; } }
+      return ch ? c : r; });
     if (d.watch) nd.watch = d.watch.map(function (r) { if (!Array.isArray(r) || !r[4]) return r; var v = val(r[1], r[3]); if (v == null || r[11] === v) return r; var c = r.slice(); c[11] = v; return c; });
     return nd;
+  }
+  // Dividends for the Investing watchlist (16 Dec 2026, Gunkhaz chose the free mix): your Google Sheet asks EODHD (free key,
+  // kept in the script, never here) and keeps each answer 7 days. Only listed stocks get one; funds, crypto and forex stay typed.
+  divSym(inst, name, midx) {
+    var E = { XIDX: 'JK', XNAS: 'US', XNYS: 'US', ARCX: 'US', XCBO: 'US', PINX: 'US', XASX: 'AU', XTSE: 'TO', XLON: 'LSE', XETR: 'XETRA', XPAR: 'PA', XAMS: 'AS', XHKG: 'HK', XKRX: 'KO', XBKK: 'BK', XNSE: 'NSE' };
+    var n = String(name || '').trim().toUpperCase(), code = String(midx || '').split(' - ')[1] || '';
+    if (!/^STOCK/i.test(inst || '') || !E[code] || !/^[A-Z0-9][A-Z0-9\-]{0,14}$/.test(n)) return '';
+    return n + '.' + E[code];
+  }
+  fetchDiv() {
+    var self = this, d = self.state.d; if (!d || !d.dbt.mkt) return;
+    var m = d.dbt.mkt, link = String(m.link || '').trim(), syms = [];
+    if (!/^https:\/\/script\.google(usercontent)?\.com\/[A-Za-z0-9_\-\/.?=&]+$/.test(link) || !m.code) return;
+    (d.watchInv || []).forEach(function (r) { if (!Array.isArray(r) || !r[4]) return; var s = self.divSym(r[2], r[1], r[3]); if (s && syms.indexOf(s) < 0) syms.push(s); });
+    if (!syms.length) return;
+    var url = link + (link.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(m.code) + '&k=div&s=' + encodeURIComponent(syms.join(','));
+    fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) {
+      if (!j || j.ok !== true) { self.mktPut({ divStatus: j && j.error === 'denied' ? 'Google Sheet refused the access code.' : 'Google Sheet did not answer.' }); return; }
+      if (j.nokey) { self.mktPut({ divStatus: 'Add EODHD_KEY to your Google Sheet script to get dividends; typed dividends are used.' }); return; }
+      var D = Object.assign({}, (self.state.d.dbt.mkt || {}).div), n = 0, G = j.divs || {};
+      Object.keys(G).forEach(function (s) { var x = G[s]; if (!x || !isFinite(+x.y)) return; D[s] = { y: +x.y, n: +x.n || 0, last: String(x.last || '').slice(0, 10), next: String(x.next || '').slice(0, 10), c: String(x.c || '').slice(0, 3) }; n++; });
+      var pend = Array.isArray(j.pending) ? j.pending.length : 0;
+      self.mktPut({ div: D, divStatus: n + ' dividend record' + (n === 1 ? '' : 's') + ' from EODHD' + (pend ? ', ' + pend + ' waiting for tomorrow\'s free requests' : '') + (j.error ? ' (' + j.error + ')' : '') + '.' });
+    }).catch(function () { self.mktPut({ divStatus: 'Could not reach your Google Sheet for dividends.' }); });
   }
   mktPut(patch) {
     var d = this.state.d; if (!d) return;
@@ -5315,7 +5345,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             formRow('Google Sheet link', 'Web app link of your price sheet (script.google.com).', { isLink: true, itype: 'url', value: mk.link || '', change: function (e) { var v = String(e.target.value || '').trim(); if (v && !/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) { note('That is not a Google Apps Script link. It should start with https://script.google.com/'); return; } mPut({ link: v }); } }),
             formRow('Access code', 'From makeAccessCode in your sheet. Keeps others out.', { isLink: true, itype: 'password', value: mk.code || '', change: function (e) { mPut({ code: String(e.target.value || '').trim() }); } }),
             formRow('Exchange rates', (/^Live rates fetched on /.test(fx.updated || '') ? 'Last fetched ' + fx.updated.replace(/^Live rates fetched on /, '').replace(/\.$/, '') + '. ' : 'Not fetched yet, so saved rates are used. ') + (fx.status || ''), {}),
-            formRow('Market prices', (mk.updated ? 'Last fetched ' + mk.updated + '. ' : 'Not fetched yet, so saved prices are used. ') + (mk.status || '') + ' ' + nPx + ' symbols.', {})
+            formRow('Market prices', (mk.updated ? 'Last fetched ' + mk.updated + '. ' : 'Not fetched yet, so saved prices are used. ') + (mk.status || '') + ' ' + nPx + ' symbols.', {}),
+            formRow('Dividends', (mk.divStatus || 'Investing watchlist dividends come from EODHD through your Google Sheet once EODHD_KEY is added there.'), {})
           ] });
       }
       if (tab === 'Currencies') {

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-U6BQzjl+f3/OjQM0RxNsQ1AXkSQK93Wdo42PNQNLm28=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-CX+gpcr8kBaMX/cDogBzPEvYw8XISD/59U0e7CAoLKU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3868,7 +3868,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         curBox('To', 't'),
         inp('Amount · ' + FXC.f, numLive(FXC.a), 'text', function (e) { putFx({ a: numTyped(e.target.value) }); }, '0'),
         stat('Result · ' + FXC.t, f2(fxOut), Math.abs(fxOut) < 0.005 ? '' : fxOut < 0 ? 'r' : 'g'),
-        icoBtn('Refresh', 'i-refresh', 'Refresh exchange rates', function () { self.fetchFx(); note('Refreshing exchange rates' + (fxInfo.updated ? ' (last update ' + fxInfo.updated + ').' : '.')); }) /* labelled icon button, same as Watchlist (Gunkhaz, 16 Dec 2026) */
+        icoBtn('', 'i-refresh', 'Refresh exchange rates', function () { self.fetchFx(); note('Refreshing exchange rates' + (fxInfo.updated ? ' (last update ' + fxInfo.updated + ').' : '.')); }) /* labelled icon button, same as Watchlist (Gunkhaz, 16 Dec 2026) */
       ];
       // one 'Show in' currency in the top bar for Income & disbursement, Subscription and Split expenses (Gunkhaz, 12 Dec 2026); kept in dsCur
       var SHOW = curList.indexOf(st.dsCur) >= 0 ? st.dsCur : MAINC;

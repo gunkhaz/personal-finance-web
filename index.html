@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-sMJrp38vgqWxrhnSSp+OhzNTPia/qn77qK2zXRhDGG8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Uyei3oFeTTIYpGe0e9Oq7EfDtMDQ+6TizL46f98N94g=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3830,10 +3830,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // c: column numbers of the row (who, principal, type, term, paid). Click a line for its total principal and total interest (Gunkhaz, 15 Dec 2026)
       // interest left: saved Current Interest (r[14]); older rows without it use the Ledger formula (remaining minus the same at 0%)
       function intOf(r, c) { if (r[14] != null && r[14] !== '') return +r[14] || 0; if (r[c.type] === 'Lump Sum') return 0; var P = +r[c.pr] || 0, n = +r[c.term] || 1, left = Math.max(0, n - (+r[c.paid] || 0)); return Math.max(0, (+r[13] || 0) - toIDR(P / n * left, r[5])); }
+      // interest inside the next payment (same formulas as the Ledger): Flat P*i, Effective (P - P/n*paid)*i, Annuity balance after paid instalments * i, Lump Sum 0
+      function nxInt(r, c) { var nx = +r[12] || 0; if (nx <= 0.0049 || r[c.type] === 'Lump Sum') return 0; var P = +r[c.pr] || 0, i = +r[c.rate] || 0, n = +r[c.term] || 1, pd = +r[c.paid] || 0, ty = r[c.type], v = 0;
+        if (ty === 'Flat') v = P * i; else if (ty === 'Effective') v = (P - P / n * pd) * i; else if (ty === 'Annuity' && i) { var a = P * i / (1 - Math.pow(1 + i, -n)), q = Math.pow(1 + i, pd); v = (P * q - a * (q - 1) / i) * i; }
+        return Math.min(nx, Math.max(0, toIDR(v, r[5]))); }
       function tbl(kind, rows, c, sign, title, sub, who, stillL, empty) {
         var by = {}, ord = [], tN = 0, tR = 0, n = 0;
         rows.forEach(function (r) { var rem = +r[13] || 0; if (rem <= 0.0049 || (g !== 'All' && grpOf(r[1]) !== g)) return; var k = r[c.who] || r[1] || '';
-          if (!by[k]) { by[k] = { n: 0, nx: 0, rem: 0, it: 0 }; ord.push(k); } by[k].n++; by[k].nx += +r[12] || 0; by[k].rem += rem; by[k].it += intOf(r, c); tN += +r[12] || 0; tR += rem; n++; });
+          if (!by[k]) { by[k] = { n: 0, nx: 0, rem: 0, it: 0, ni: 0 }; ord.push(k); } by[k].n++; by[k].nx += +r[12] || 0; by[k].rem += rem; by[k].it += intOf(r, c); by[k].ni += nxInt(r, c); tN += +r[12] || 0; tR += rem; n++; });
         var pc = sign > 0 ? 'pos' : ''; // money owed to you is green, debt turns red by its sign
         ord.sort(function (a, b) { return by[b].rem - by[a].rem; });
         var rws = [];
@@ -3841,15 +3845,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           rws.push({ cls: 'gold ddrow' + (on ? ' open' : ''), click: function () { var o = Object.assign({}, self.state.dOpen || {}); if (o[id]) delete o[id]; else o[id] = 1; self.setState({ dOpen: o }); },
             cells: [ro(k, 'bl'), ro(String(x.n), 'n'), numCell(sign * x.nx, bc, pc), numCell(sign * x.rem, bc, pc)] });
           if (!on) return;
-          // Still owe split into principal and interest left (Ledger Current Interest, r[14]); the two add up to the line's total
-          rws.push({ cls: 'ddet', cells: [ro('Principal', 'ddl'), ro(''), ro(''), numCell(sign * (x.rem - x.it), bc, pc)] });
-          rws.push({ cls: 'ddet', cells: [ro('Interest', 'ddl'), ro(''), ro(''), numCell(sign * x.it, bc, pc)] }); });
+          // Due next month and Still owe split into principal and interest (Gunkhaz, 17 Dec 2026) (Ledger Current Interest, r[14]); the two add up to the line's total
+          rws.push({ cls: 'ddet', cells: [ro('Principal', 'ddl'), ro(''), numCell(sign * (x.nx - x.ni), bc, pc), numCell(sign * (x.rem - x.it), bc, pc)] });
+          rws.push({ cls: 'ddet', cells: [ro('Interest', 'ddl'), ro(''), numCell(sign * x.ni, bc, pc), numCell(sign * x.it, bc, pc)] }); });
         if (ord.length) rws.push({ cls: 'tot', cells: [ro('Total', 'bl'), ro(String(n), 'n'), numCell(sign * tN, bc, 'b ' + pc), numCell(sign * tR, bc, 'b ' + pc)] });
         return { wrap: 'flex: 1 1 380px; align-self: stretch', tcls: 'xt', tcCls: 'tcard baldebt', hasTitle: true, title: title, hasSub: true, sub: sub, head: [H(who), H('Items'), H('Due next month'), H(stillL)], rows: rws, hasNote: !ord.length, note: empty };
       }
       out.tables.push(
-        tbl('c', d.credit || [], { who: 1, pr: 6, type: 7, term: 9, paid: 10 }, -1, 'Credit', 'What you still owe, from Credit.', 'Account', 'Still owe', 'Nothing owed on Credit.'),
-        tbl('r', d.receivable || [], { who: 3, pr: 6, type: 8, term: 10, paid: 11 }, 1, 'Receivable', 'What others still owe you, from Receivable.', 'Debtor', 'Still owed', 'Nobody owes you money.'));
+        tbl('c', d.credit || [], { who: 1, pr: 6, type: 7, rate: 8, term: 9, paid: 10 }, -1, 'Credit', 'What you still owe, from Credit.', 'Account', 'Still owe', 'Nothing owed on Credit.'),
+        tbl('r', d.receivable || [], { who: 3, pr: 6, type: 8, rate: 9, term: 10, paid: 11 }, 1, 'Receivable', 'What others still owe you, from Receivable.', 'Debtor', 'Still owed', 'Nobody owes you money.'));
     })();
     // ---------- Plan (Planning page, called Budget before 10 Dec 2026) ----------
     // Budget page (Gunkhaz, 2 Dec 2026, round 2):

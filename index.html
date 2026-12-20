@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ku58OacRcrjOL8yCV6/ql+D9GTN+eWYXIhD0R+4StTI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-LNODz9fUeFMqDgMTJZpYwYALFQPW1uzHOF6Jc8J3rnI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -7169,103 +7169,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         gh: ['GitHub token', 'Private repo (owner/name) and a fine-grained token for that repo only. Stored locked with your passphrase.', 'Connect'], schedule: ['Backup passphrase', 'Needed for ' + (a.every || '').toLowerCase() + ' backups. Min. 10 characters.', 'Turn on'], restore: ['Restore backup', 'Type the passphrase of ' + (a.file ? a.file.name : 'that backup') + '. It replaces the data on screen.', 'Restore'] }[a.mode];
       Object.assign(out, { hasBkAsk: true, bkGh: a.mode === 'gh', bkPh: a.mode === 'gh' ? 'github_pat_…' : 'Passphrase', bkT: T[0], bkX: T[1], bkYesL: T[2], bkNo: function () { closeAsk(self); }, bkYes: function () { confirmAsk(self); }, bkBg: function (e) { if (e && e.target === e.currentTarget) closeAsk(self); } });
     }
-    return out;
-  };
-})();
-// ---- Import old logs (20 Dec 2026, Gunkhaz). Self-contained add-on in Settings > Data.
-// Loads a .json file of old Transaction rows (kind 'pf-logs') made from the old Excel Log, adds them to the
-// Transaction ledger and takes each account's imported total off its starting balance, so today's balances
-// (Balance page) stay the same. Rows already in the ledger (same date, type, account, amount and description)
-// are skipped. Every category and sub category must already be in Settings, or nothing is imported.
-// Group follows each account's group in Settings now.
-// The file is read in the browser only; nothing is sent anywhere except the normal save to your database.
-// Undo = Settings > Data > Backups > Restore (back up first).
-(function () {
-  var MAXR = 50000, TYPES = { Income: 1, Expense: 1, Transfer: 1 };
-  var I = { busy: false };
-  function note(c, m) { c.setState({ msg: m }); }
-  function str(v) { return v == null ? null : String(v).slice(0, 300); }
-  function clean(r) {
-    if (!Array.isArray(r) || r.length < 13) return null;
-    var d = String(r[0] || ''), bp = r[1] == null || r[1] === '' ? null : String(r[1]);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || (bp && !/^\d{4}-\d{2}-\d{2}$/.test(bp)) || !TYPES[r[2]]) return null;
-    var a = +r[11]; if (typeof r[11] !== 'number' || !isFinite(a)) return null;
-    var m = typeof r[12] === 'number' && isFinite(r[12]) ? r[12] : a;
-    return [d, bp, r[2], str(r[3]), str(r[4]), str(r[5]), str(r[6]), str(r[7]), str(r[8]), str(r[9]), str(r[10]) || 'IDR', a, m, str(r[13]) || 'Personal'];
-  }
-  function key(r) { return [String(r[0]).slice(0, 10), r[2], r[4], (+r[11] || 0).toFixed(2), r[7] || ''].join('|'); }
-  function mon(s) { var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return M[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
-  function plan(d, j) {
-    if (!j || j.kind !== 'pf-logs' || !Array.isArray(j.rows)) throw new Error('Not an old-logs file.');
-    if (j.rows.length > MAXR) throw new Error('Too many rows.');
-    var have = {}; (d.tx || []).forEach(function (t) { have[key(t)] = (have[key(t)] || 0) + 1; });
-    var rows = [], bad = 0, dup = 0, seen = {};
-    j.rows.forEach(function (r) {
-      var c = clean(r); if (!c) { bad++; return; }
-      var k = key(c); seen[k] = (seen[k] || 0) + 1;
-      if (have[k] && seen[k] <= have[k]) { dup++; return; }
-      rows.push(c);
-    });
-    if (bad) throw new Error(bad + ' rows are not valid. Nothing imported.');
-    // categories and sub categories must already be in Settings (Gunkhaz: check against the live data)
-    var cats = { Expense: {}, Income: {} }, subs = {}, miss = {};
-    (d.dbt.expense || []).forEach(function (x) { if (x[0]) cats.Expense[x[0]] = 1; });
-    (d.dbt.income || []).forEach(function (x) { if (x[0]) cats.Income[x[0]] = 1; });
-    (d.dbt.sub || []).forEach(function (x) { subs[x[0] + '|' + x[1] + '|' + x[2]] = 1; });
-    rows.forEach(function (r) { if (r[2] === 'Transfer') return; if (!cats[r[2]][r[5]]) miss[r[5]] = 1; else if (r[6] && !subs[r[2] + '|' + r[5] + '|' + r[6]]) miss[r[5] + ' > ' + r[6]] = 1; });
-    var mk = Object.keys(miss);
-    if (mk.length) throw new Error('not in Settings: ' + mk.slice(0, 3).join(', ') + (mk.length > 3 ? ' (+' + (mk.length - 3) + ' more)' : '') + '. Nothing imported.');
-    // Group = the account's group now (Settings > Account groups), else Personal
-    var gm = {}; (d.dbt.grouping || []).forEach(function (g) { if (g[1]) gm[g[1]] = g[2]; });
-    rows.forEach(function (r) { r[13] = gm[r[4]] || 'Personal'; });
-    var inBal = {}; (d.dbt.balance || []).forEach(function (b) { if (b[0]) inBal[b[0]] = 1; });
-    var net = {}; rows.forEach(function (r) { if (inBal[r[4]]) net[r[4]] = (net[r[4]] || 0) + r[11]; });
-    var ds = rows.map(function (r) { return r[0]; }).sort();
-    return { rows: rows, dup: dup, net: net, from: ds[0], to: ds[ds.length - 1], lists: j.lists || null };
-  }
-  function addList(list, names) {
-    var out = list.slice(), have = {}; out.forEach(function (x) { have[x[0]] = 1; });
-    (names || []).forEach(function (n) { n = str(n); if (n && !have[n]) { have[n] = 1; out.push([n]); } });
-    return out;
-  }
-  function apply(c, p) {
-    var d = c.state.d, dbt = d.dbt;
-    var bal = dbt.balance.map(function (b) { if (!b[0] || !(b[0] in p.net)) return b; var n = b.slice(); n[2] = Math.round(((+b[2] || 0) - p.net[b[0]]) * 1e6) / 1e6; return n; });
-    var nb = Object.assign({}, dbt, { balance: bal });
-    var L = p.lists;
-    if (L) {
-      if (Array.isArray(L.expense)) nb.expense = addList(dbt.expense || [], L.expense);
-      if (Array.isArray(L.income)) nb.income = addList(dbt.income || [], L.income);
-      if (Array.isArray(L.sub)) {
-        var sub = (dbt.sub || []).slice(), hs = {}; sub.forEach(function (s) { hs[s[0] + '|' + s[1] + '|' + s[2]] = 1; });
-        L.sub.forEach(function (s) { if (!Array.isArray(s) || s.length < 3) return; var t = [str(s[0]), str(s[1]), str(s[2])], k = t.join('|'); if (t[2] && !hs[k]) { hs[k] = 1; sub.push(t); } });
-        nb.sub = sub;
-      }
-    }
-    var nd = Object.assign({}, d, { tx: (d.tx || []).concat(p.rows), dbt: nb });
-    c.setState({ d: nd, msg: 'Imported ' + p.rows.length.toLocaleString('id-ID') + ' rows. Starting balances adjusted for ' + Object.keys(p.net).length + ' accounts.' });
-  }
-  function pick(c, f) {
-    if (I.busy) return; I.busy = true;
-    f.text().then(function (txt) {
-      I.busy = false;
-      var p; try { p = plan(c.state.d, JSON.parse(txt)); } catch (e) { note(c, 'Import stopped: ' + (e && e.message || 'file not readable.')); return; }
-      if (!p.rows.length) { note(c, 'Nothing new to import (' + p.dup + ' rows already in).'); return; }
-      var t = 'Import ' + p.rows.length.toLocaleString('id-ID') + ' rows, ' + mon(p.from) + ' to ' + mon(p.to) + (p.dup ? ' (' + p.dup + ' already in, skipped)' : '') + '? Balances stay the same.';
-      c.setState({ pend: { t: t, b: 'Cancel', run: function () { apply(c, p); }, undo: function () { note(c, 'Import cancelled.'); } } });
-    }, function () { I.busy = false; note(c, 'Import stopped: file not readable.'); });
-  }
-  var orig = Component.prototype.renderVals;
-  Component.prototype.renderVals = function () {
-    var self = this, out = orig.call(this), st = this.state;
-    var onData = st.sheet === 'Database' && (out.setNav || []).some(function (n) { return n.label === 'Data' && /\bon\b/.test(n.cls); });
-    if (!onData || !Array.isArray(out.setBlocks) || !st.d || !st.d.dbt) return out;
-    var blk = { cls: 'setcard', hasPoints: true, points: ['Adds old Transaction rows from a file.', 'Starting balances change so today\'s balances stay the same.', 'Rows already in are skipped.'], isForm: true, isChips: false, isGrid: false, isList: false, isWipe: false, actCls: 'chip nowrap', actPressed: 'false', hasAdd: false, hasAct: false, actLabel: '', act: null, hasAddPick: false, chips: [], head: [], items: [], pickOpts: [], pickerOpts: [], addOpts: [],
-      title: 'Import old logs', desc: '', rows: [
-        { label: 'Import', help: 'Back up first.', isFile: true, fileLabel: 'Choose file', accept: '.json,application/json', change: function (e) { var fl = e.target.files && e.target.files[0]; e.target.value = ''; if (fl) pick(self, fl); } }
-      ] };
-    var i = out.setBlocks.findIndex(function (b) { return b && b.title === 'Backups'; });
-    out.setBlocks = out.setBlocks.slice(0, i + 1).concat([blk], out.setBlocks.slice(i + 1));
     return out;
   };
 })();

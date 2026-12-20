@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-CKdppnojf1wdGjuS7pmCndEEheJubqdlcs1slgPhOVU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-CA1VMVuRf6+/gtjcaz5YmDD+u5fgXQf0XbIdaGD3BEI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1100,6 +1100,15 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 .xt.pfst td:first-child{font-weight:600}
 .wlr.grp.hd{background:transparent}
 .xt.pfst td:first-child,.xt.pfst th:first-child{padding-left:10px!important}@media (max-width:700px){.tcard.pfsum .tscroll{padding:4px 6px 10px}.xt.pfst th,.xt.pfst td{padding:8px 5px;font-size:11.5px}.xt.pfst th{font-size:10px}}
+/* Performance: blank line between Total Investing, Trading and Total (20 Dec 2026) */
+.tcard .xt tr.gap td{height:14px;padding:0;border-bottom:0;background:transparent}.wlr.wlgap{min-height:14px;border-bottom:0;background:transparent}
+/* Performance summary as tiles: Trading | Investing | Total (20 Dec 2026) */
+.xt.pfst{border-collapse:separate;border-spacing:0 6px}.xt.pfst thead th{background:transparent;border:0;padding:2px 10px}
+.xt.pfst tbody td{background:#F4F1EA;border:0;padding:10px 10px}.xt.pfst tbody td:first-child{border-radius:12px 0 0 12px;padding-left:14px!important;font-weight:500;color:#586F7C;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.xt.pfst tbody td:last-child{border-radius:0 12px 12px 0;padding-right:14px}.xt.pfst tbody td.n{font-size:15px;font-weight:700}.xt.pfst tbody td.pstot{font-size:17px;font-weight:800}
+.app.dark .xt.pfst tbody td{background:#26343B}.app.dark .xt.pfst tbody td:first-child{color:#AEBBC1}
+@media (max-width:700px){.xt.pfst tbody td.n{font-size:12.5px}.xt.pfst tbody td.pstot{font-size:13.5px}.xt.pfst tbody td:first-child{font-size:10.5px;padding-left:10px!important}}
+@media (max-width:700px){.xt.pfst tbody td{padding:8px 5px}.xt.pfst tbody td:first-child{white-space:normal;font-size:9.5px;padding-left:8px!important;letter-spacing:0}.xt.pfst tbody td:last-child{padding-right:8px}.xt.pfst thead th{padding:2px 5px}.xt.pfst tbody td.n{font-size:12px}.xt.pfst tbody td.pstot{font-size:12.5px}}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){
@@ -4681,19 +4690,19 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var plLine = function (lab, arr, cls, lc) { var n = arr.n || 0; return { cls: cls, cells: [ro(lab, lc)].concat(arr.filter(function (x, i) { return QK(i); }).map(plCell)).concat([ro(f0(n), 'n'), ro(f0(arr.w || 0), 'n'), ro(n ? pct((arr.w || 0) / n) : '', 'n'), plPct(arr.c ? arr[12] / arr.c : null), plPct(EFF(arr))]) }; };
       var plRows = [];
       // each type: its accounts, then 'Total <type>'; the grand total of both last (Gunkhaz, 20 Dec 2026)
-      ['Investing', 'Trading'].forEach(function (m) { var M = plM[m]; if (!M) return; plRows.push({ cls: 'lb catr', cells: [ro(m, 'bl')].concat(plLine('', M.a, '', '').cells.slice(1).map(function () { return ro('', ''); })) }); Object.keys(M.acc).sort().forEach(function (a) { plRows.push(plLine(a, M.acc[a], 'gold', 'sl')); }); plRows.push(plLine('Total ' + m, M.a, 'lb catr', 'bl')); });
+      ['Investing', 'Trading'].forEach(function (m) { var M = plM[m]; if (!M) return; plRows.push({ cls: 'lb catr', cells: [ro(m, 'bl')].concat(plLine('', M.a, '', '').cells.slice(1).map(function () { return ro('', ''); })) }); Object.keys(M.acc).sort().forEach(function (a) { plRows.push(plLine(a, M.acc[a], 'gold', 'sl')); }); plRows.push(plLine('Total ' + m, M.a, 'lb catr', 'bl')); plRows.push({ cls: 'gap', cells: plLine('', M.a, '', '').cells.map(function () { return ro('', ''); }) }); });
       plRows.push(plLine('Total', plTot, 'tot', 'bl'));
       // Performance summary beside the lot size calculator (Gunkhaz, 16 Dec 2026): the year's headline figures as tiles, not a table
       var unr = 0, nOpen = 0; [['trading'], ['investing']].forEach(function (k) { (d[k[0]] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return; nOpen++; var hp = HPX(r); if (hp == null) return; var V = invVals(r, hp); if (V.vs != null) unr += toIDR(V.vs - V.vi, r[4]); }); });
       var sgn = function (v) { return v > 0.0049 ? 'pos' : v < -0.0049 ? 'neg' : ''; }, nT = plTot.n || 0, wr = nT ? (plTot.w || 0) / nT : null, eff = null;
       var eff2 = EFF(plTot), gro = plTot.c ? plTot[12] / plTot.c : null;
       // Performance summary: Investing, Trading and the total of both side by side (Gunkhaz, 20 Dec 2026)
-      var z0 = z13(), GI = (plM.Investing || {}).a || z0, GT = (plM.Trading || {}).a || z0, GS = [GI, GT, plTot];
+      var z0 = z13(), GI = (plM.Investing || {}).a || z0, GT = (plM.Trading || {}).a || z0, GS = [GT, GI, plTot];
       var pc0 = function (v) { return v == null ? '–' : pct(v); }, sg0 = function (v) { return v == null ? '' : sgn(v); };
       var PSM = [['Value Invested', function (a) { return [fm(a.c || 0, SC), '']; }], ['Net Return', function (a) { return [fm(a[12] || 0, SC), sgn(a[12] || 0)]; }], ['Trades', function (a) { return [f0(a.n || 0), '']; }], ['Win Trades', function (a) { return [f0(a.w || 0), '']; }],
         ['Win rate', function (a) { return [a.n ? pct((a.w || 0) / a.n) : '–', '']; }], ['Growth', function (a) { var g = a.c ? (a[12] || 0) / a.c : null; return [pc0(g), sg0(g)]; }], ['Efficiency', function (a) { var e = EFF(a); return [pc0(e), sg0(e)]; }]];
-      var psTab = { wrap: 'flex: 1 1 340px', tcCls: 'tcard pfsum', tcls: 'xt pfst', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Value invested, net return, trades, wins, growth and efficiency on positions sold, for investing, trading and both.',
-        head: [H('Metric'), H('Investing', 'n'), H('Trading', 'n'), H('Total', 'n')], rows: PSM.map(function (x) { return { cls: 'wh', cells: [ro(x[0], 'bl')].concat(GS.map(function (a, k) { var v = x[1](a); return ro(v[0], 'n' + (v[1] ? ' ' + v[1] : '') + (k === 2 ? ' pstot' : '')); })) }; }) };
+      var psTab = { wrap: 'flex: 1 1 340px', tcCls: 'tcard pfsum', tcls: 'xt pfst', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Value invested, net return, trades, wins, growth and efficiency on positions sold, for trading, investing and both.',
+        head: [H('Metric'), H('Trading', 'n'), H('Investing', 'n'), H('Total', 'n')], rows: PSM.map(function (x) { return { cls: 'wh', cells: [ro(x[0], 'bl')].concat(GS.map(function (a, k) { var v = x[1](a); return ro(v[0], 'n' + (v[1] ? ' ' + v[1] : '') + (k === 2 ? ' pstot' : '')); })) }; }) };
       out.tables = [psTab,
         { wrap: 'flex: 2 1 560px', tcCls: 'tcard lotcard', tcls: 'xt lotc', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value'), H('Result', 'lres'), H('Value', 'n')], rows: lrows },
         { wrap: 'flex: 1 1 300px', hasTitle: true, title: 'Market Sentiment · Forex Analysis', hasSub: true, sub: 'Your view on each factor that moves the currency pair.', head: [H('Factor'), H('View')], rows: srows },
@@ -4723,7 +4732,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['SL', 5, 'n'], ['TP 1', 6, 'n'], ['TP 2', 7, 'n'], ['TP 3', 8, 'n'], ['Lowest Entry', 9, 'n'], ['Highest Entry', 10, 'n'], ['Market Price', function (r) { return r[11]; }, 'n', 1], ['Zone', WZONE, 't', 1]], extra: [] };
         LCFG.WatchI = { key: 'watchInv', title: 'Investing Watchlist', t: ['Investing Watchlist', ''], len: 11, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [1, 2, 3], lists: WMIDX, hide: ['i-special', 'i-export', 'search'], afterSave: function () { setTimeout(function () { self.fetchPx(); self.fetchDiv(); }, 50); }, sort: [{ c: 0, asc: true }],
           cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Active', 4, 'yn'], ['Market Price', function (r) { return r[5]; }, 'n', 1], ['Dividend / Year', function (r) { return r[6]; }, 'n', 1], ['Yield', IYLD, 'p', 1], ['Target Yield', 7, 'p'], ['Buy Below', IBUY, 'n', 1], ['Payout', function (r) { return r[8]; }, 't', 1], ['Next Ex-date', function (r) { return r[9]; }, 'd', 1], ['Status', ISTAT, 't', 1]], extra: [] };
-        LCFG.WatchH = { key: 'wlHold', title: 'Current Holdings', data: HOLDROWS, view: true, hide: ['i-export'], t: ['Current Holdings', ''], len: 13, multi: true, noSpec: true, noFx: true, sort: [{ c: 0, asc: false }],
+        LCFG.WatchH = { key: 'wlHold', title: 'Current Holdings', data: HOLDROWS, view: true, hide: ['i-export'], sort3: true, t: ['Current Holdings', ''], len: 13, multi: true, noSpec: true, noFx: true, sort: [{ c: 0, asc: false }],
           cols: [['Buy Date', 0, 'd'], ['Ledger', 1], ['Account', 2], ['Instrument', 3], ['Name', 4], ['($)', 5], ['Avg Entry', 6, 'n'], ['Qty', 7, 'i'], ['Market/Exit Price', 8, 'n'], ['Value Invested', 9, 'n'], ['Market Value', 10, 'n'], ['Gain/Loss', 11, 'n'], ['(%)', 12, 'p']], extra: [] };
         var SUBS = { WatchT: 'Stocks and pairs you trade, with stop loss, take profit and entry zone.', WatchI: 'Instruments you hold for dividends or interest, with yield and buy-below price.', WatchH: 'Open positions (HOLD) from Trading and Investing, valued at market price (or your exit price when there is none), each in its own currency.' };
         var made = {};
@@ -4829,7 +4838,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             XP.wlHead = [['Account', ''], ['Net Return', 'n'], ['Trades', 'n'], ['Win Trades', 'n'], ['Win rate', ''], ['Growth', 'n'], ['Efficiency', 'n']].map(function (h) { return { t: h[0], c: h[1] }; });
             var pline = function (lab, a, cls) { var n = a.n || 0, wr2 = n ? (a.w || 0) / n : null, gr = a.c ? a[12] / a.c : null, ef = EFF(a);
               return { cls: 'wlr ' + cls, cells: [{ t: lab, c: cls === 'sub' ? 'in' : '' }, { t: fm(a[12] || 0, SC), c: 'n ' + sgnC(a[12] || 0) }, { t: f0(n), c: 'n' }, { t: f0(a.w || 0), c: 'n' }, { t: wr2 == null ? '–' : pct(wr2), hasBar: wr2 != null, bst: 'width:' + ((wr2 || 0) * 100) + '%', c: 'wlsh' }, { t: gr == null ? '–' : pct(gr), c: 'n ' + (gr == null ? '' : sgnC(gr)) }, { t: ef == null ? '–' : pct(ef), c: 'n ' + (ef == null ? '' : sgnC(ef)) }].map(function (c) { return Object.assign({ hasBar: false, hasSub: false, sub: '', bst: '' }, c); }) }; };
-            var prs = []; ['Investing', 'Trading'].forEach(function (m) { if (pm !== 'All' && pm !== m) return; var M = plM[m]; if (!M) return; var hr = pline(m, M.a, 'grp hd'); hr.cells = hr.cells.map(function (c, i) { return i ? Object.assign({}, c, { t: '', hasBar: false }) : c; }); prs.push(hr); Object.keys(M.acc).sort().forEach(function (a) { var A = M.acc[a]; if (A.n) prs.push(pline(a, A, 'sub')); }); prs.push(pline('Total ' + m, M.a, 'grp')); });
+            var prs = []; ['Investing', 'Trading'].forEach(function (m) { if (pm !== 'All' && pm !== m) return; var M = plM[m]; if (!M) return; var hr = pline(m, M.a, 'grp hd'); hr.cells = hr.cells.map(function (c, i) { return i ? Object.assign({}, c, { t: '', hasBar: false }) : c; }); prs.push(hr); Object.keys(M.acc).sort().forEach(function (a) { var A = M.acc[a]; if (A.n) prs.push(pline(a, A, 'sub')); }); prs.push(pline('Total ' + m, M.a, 'grp')); prs.push({ cls: 'wlr wlgap', cells: [] }); });
             if (pm === 'All') prs.push(pline('Total', plTot, 'tot'));
             XP.wlRows = prs; XP.hasNote = false; } }
         // page order (Gunkhaz, 16 Dec 2026): watchlists and holdings first, then performance, tools, comparison, fundamental and scorecard
@@ -5127,6 +5136,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       function headClick(k) { return function (e) {
         var l = getL(), s = l.sort.slice(), at = -1; s.forEach(function (x, j) { if (x.c === k) at = j; });
         if (e && e.shiftKey) { if (at >= 0) s[at] = { c: k, asc: !s[at].asc }; else s.push({ c: k, asc: true }); }
+        else if (cfg.sort3 && at >= 0 && s.length === 1) { var d0 = !isNumT(allCols[k][2]) && allCols[k][2] !== 'd'; s = s[0].asc === d0 ? [{ c: k, asc: !d0 }] : (cfg.sort || []).map(function (x) { return { c: x.c, asc: !!x.asc }; }); } // cfg.sort3: 3rd click resets to the default sort (Record-style, Gunkhaz 20 Dec 2026)
         else s = [{ c: k, asc: at >= 0 && s.length === 1 ? !s[0].asc : !isNumT(allCols[k][2]) && allCols[k][2] !== 'd' }];
         try { window.getSelection().removeAllRanges(); } catch (x) {}
         setL(sOff({ sort: s, page: 0 }));

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-pbDyYTx2twQv7fOcqz3XqvdjAJhoJnxTJ2DLL6Wv8/s=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-X6db3ovjdQ7fa8Y4fw0Xwyfy6VI82yc1NhrR+sAZFzY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1154,6 +1154,7 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 @media (max-width:700px){.pfl{overflow-x:visible}.pfl .wlr.wlh{display:none}.pfl .wlr{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;gap:8px 10px;padding:10px 6px}.pfl .wlr>span{text-align:left!important}.pfl .wlr .n small{text-align:left;white-space:normal}
 .pfl .wlr>span[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;color:#8A9AA3;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}.pfl .wlr .pacc{grid-column:1/-1}.pfl .wlr.wlgap{display:none}}
 @media (max-width:700px){.pfl .wlr .ptr{grid-column:1/-1}}
+.wlkpi{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:700px){.wlkpi{grid-template-columns:1fr 1fr}}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){
@@ -4793,7 +4794,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var ISTAT = ISZ;
       var HOLDROWS = function () { var a = []; [['trading', 'Trading'], ['investing', 'Investing']].forEach(function (k) { (self.state.d[k[0]] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return;
         var hp = HPX(r), V = invVals(r, hp), gl = V.vs == null ? null : V.vs - V.vi;
-        a.push([String(r[0] || '').slice(0, 10), k[1], r[1] || '', r[2] || '', r[3] || '', r[4] || '', r[5], r[6], hp, V.vi, V.vs, gl, gl != null && V.vi ? gl / V.vi : null]); }); }); return a; };
+        a.push([String(r[0] || '').slice(0, 10), k[1], r[1] || '', r[2] || '', r[3] || '', r[4] || '', r[5], r[6], hp, V.vi, V.vs, gl, gl != null && V.vi ? gl / V.vi : null, +r[19] > 0 ? +r[19] : null]); }); }); return a; };
       var WMIDX = function (ty) { return ty === 'midx' ? MIDXALL : ty === 'pay' ? ['Monthly', 'Quarterly', 'Semi-annual', 'Annual'] : null; };
       BUDRUN = function (dbRun, LCFG) {
         // watchlists (Gunkhaz, 16 Dec 2026): no Listed Date to type; a new row gets the day it was added (kept, not shown)
@@ -4802,8 +4803,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Added', 0, 'd'], ['Active', 4, 'yn'], ['SL', 5, 'n'], ['TP 1', 6, 'n'], ['TP 2', 7, 'n'], ['TP 3', 8, 'n'], ['Lowest Entry', 9, 'n'], ['Highest Entry', 10, 'n'], ['Market Price', function (r) { return r[11]; }, 'n', 1], ['Zone', WZONE, 't', 1]], extra: [] }; // Added = date the row was added, column 4 (Gunkhaz, 20 Dec 2026)
         LCFG.WatchI = { key: 'watchInv', title: 'Investing Watchlist', t: ['Investing Watchlist', ''], len: 12, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [1, 2, 3], lists: WMIDX, hide: ['i-special', 'i-export', 'search'], afterSave: function () { setTimeout(function () { self.fetchPx(); self.fetchDiv(); }, 50); }, sort: [{ c: 0, asc: true }],
           cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Added', 0, 'd'], ['Active', 4, 'yn'], ['Target Yield', 7, 'p'], ['Coupon Rate', 11, 'p', 0, 'pop'], ['Coupon/Yield', IYLD, 'p', 1], ['Dividend / Year', function (r) { return r[6]; }, 'n', 1], ['Payout', function (r) { return r[8]; }, 't', 1], ['Next Ex-date', function (r) { return r[9]; }, 'd', 1], ['Entry Price', IBUY, 'n', 1], ['Market Price', function (r) { return r[5]; }, 'n', 1], ['Zone', ISTAT, 't', 1]] /* order + names (Gunkhaz, 21 Dec 2026); Coupon Rate typed in Add/Edit only, shown inside Coupon/Yield */, extra: [] };
-        LCFG.WatchH = { key: 'wlHold', title: 'Current Holdings', data: HOLDROWS, view: true, hide: ['i-export'], sort3: true, t: ['Current Holdings', ''], len: 13, multi: true, noSpec: true, noFx: true, sort: [{ c: 0, asc: false }],
-          cols: [['Buy Date', 0, 'd'], ['Ledger', 1], ['Account', 2], ['Instrument', 3], ['Name', 4], ['($)', 5], ['Avg Entry', 6, 'n'], ['Qty', 7, 'i'], ['Market/Exit Price', 8, 'n'], ['Value Invested', 9, 'n'], ['Market Value', 10, 'n'], ['Gain/Loss', 11, 'n'], ['(%)', 12, 'p']], extra: [] };
+        LCFG.WatchH = { key: 'wlHold', title: 'Current Holdings', data: HOLDROWS, view: true, hide: ['i-export'], sort3: true, t: ['Current Holdings', ''], len: 14, multi: true, noSpec: true, noFx: true, sort: [{ c: 0, asc: false }],
+          cols: [['Buy Date', 0, 'd'], ['Ledger', 1], ['Account', 2], ['Instrument', 3], ['Name', 4], ['($)', 5], ['Avg Entry', 6, 'n'], ['Qty', 7, 'i'], ['Market/Exit Price', 8, 'n'], ['Value Invested', 9, 'n'], ['Market Value', 10, 'n'], ['Gain/Loss', 11, 'n'], ['(%)', 12, 'p'], ['Coupon Rate', 13, 'p'], ['Return / Month', function (r) { return r[13] ? (+r[9] || 0) * r[13] / 12 : null; }, 'n', 1], ['Return / Year', function (r) { return r[13] ? (+r[9] || 0) * r[13] : null; }, 'n', 1]], extra: [] };
         var SUBS = { WatchT: 'Entry zone, stop loss and targets.', WatchI: 'Yield, target and entry price.', WatchH: 'Open positions at market or exit price.' };
         var made = {};
         ['WatchT', 'WatchI', 'WatchH'].forEach(function (n) { var k = out.tables.length; dbRun(n); var X = out.tables[k]; if (!X) return; var ti = LCFG[n].t[0]; X.title = ti; X.hasTitle = true; X.hasSub = true; X.sub = SUBS[n]; made[ti] = X;
@@ -4898,7 +4899,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           { var hList = WV.H === 'list'; XH.hasWl = true; if (hList) XH.tcCls = (XH.tcCls || 'tcard') + ' wlmode'; var HR = (XH.rows || []).map(function (R) { return R.raw; }), tI = 0, tM = 0, by = {};
             HR.forEach(function (r) { var iv = toIDR(+r[9] || 0, r[5]), mv = r[10] != null ? toIDR(+r[10] || 0, r[5]) : iv; tI += iv; tM += mv; var k = r[3] || 'Other'; by[k] = (by[k] || 0) + mv; });
             var gl = tM - tI, PAL = ['#2F6F7E', '#7FA7B3', '#C9B27C', '#8E7CC3', '#6FAF5A', '#D9705F'];
-            XH.hasWlKpi = true; XH.wlKpi = [{ k: 'Value invested', v: fm(tI, SC), c: '' }, { k: 'Market value', v: fm(tM, SC), c: '' }, { k: 'Unrealized gain/loss', v: fm(gl, SC) + (tI ? ' · ' + pc1(gl / tI) : ''), c: sgnC(gl) }, { k: 'Open positions', v: f0(HR.length), c: '' }];
+            XH.hasWlKpi = true; XH.wlKpi = [{ k: 'Value invested', v: fm(tI, SC), c: '' }, { k: 'Market value', v: fm(tM, SC), c: '' }, { k: 'Unrealized gain/loss', v: fm(gl, SC) + (tI ? ' · ' + pc1(gl / tI) : ''), c: sgnC(gl) }, { k: 'Open positions', v: f0(HR.length), c: '' }, { k: 'Coupon income / year', v: fm(HR.reduce(function (t, r) { return t + (r[13] ? toIDR(+r[9] || 0, r[5]) * r[13] : 0); }, 0), SC), c: 'g' }];
             var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
             XH.hasWlAlloc = tM > 0; XH.wlAllocLbl = 'Split by instrument'; XH.wlAlloc = ks.map(function (k, i) { var w = tM ? by[k] / tM : 0, c = PAL[i % PAL.length]; return { t: k + ' ' + fN(w * 100, 0) + '%', st: 'flex:' + Math.max(w, 0.001) + ' 1 0;background:' + c, st2: 'background:' + c }; });
             XH.hasWlList = false; XH.wlCols = '--wlc:minmax(120px,1.4fr) minmax(90px,1fr) minmax(60px,.6fr) minmax(80px,.9fr) minmax(80px,.9fr) minmax(100px,1fr) minmax(90px,1fr) minmax(100px,1fr)';
@@ -4916,6 +4917,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
                 [QX(C.px, C.pxCls), QT([{ t: r[5] || '', c: '' }], 'fit', 'wmut')],
                 [QP({ isBar: true, barCls: C.barCls, barSt: C.barSt }, ''), QT([{ t: C.lbl[1].t, c: '' }], 'fit r', 'wmut')],
                 [QL(Y[0].k, Y[0].v), QL(Y[1].k, Y[1].v), QL(Y[2].k, Y[2].v)],
+                r[13] ? [QL('Coupon', pct(r[13]), 'g'), QL('Per month', f2((+r[9] || 0) * r[13] / 12), 'g'), QL('Per year', f2((+r[9] || 0) * r[13]), 'g')] : null, /* coupon income, shown when a rate is set (Gunkhaz, 21 Dec 2026) */
                 [QT([{ t: 'Gain/Loss', c: '' }, { t: g == null ? '–' : f2(+g), c: 'b ' + gc }, { t: gp == null ? '' : '· ' + pc1(+gp), c: 'b ' + gc }], '', 'wcl wgl', 1)]]); return C; }); }
             XH.wlNone = hList && !HR.length; } }
         // Performance: monthly chart (All / Investing / Trading) over a compact table; the table view keeps the full monthly table
@@ -5033,12 +5035,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       Receivable: { key: 'receivable', t: ['Receivable', 'Ledger'], len: 15,
         cols: [['Date', 0, 'd'], ['Account', 1, 'a:Outstanding'], ['Description', 2], ['Debtors', 3], ['Notes', 4], ['($)', 5, 'cur'], ['Principal', 6, 'n'], ['Lump Sum Principal', 7, 'n', 0, 'fx'], ['Type', 8, 'it'], ['Interest', 9, 'p'], ['Term', 10, 'i'], ['Paid', 11, 'i'], ['Next Owed', 12, 'n', 1], ['Current Interest', 14, 'n', 1, 'fx'], ['Remaining Owed', 13, 'n', 1], ['Group', 'grpa', 't', 1, 'hid']],
         extra: [] },
-      Trading: { key: 'trading', t: ['Trading', 'Diary'], len: 19,
-        cols: [['Buy Date', 0, 'd'], ['Sell Date', 8, 'd', 0, 'fx'], ['Account', 1, 'b:Trading'], ['Instrument', 2, 'ins'], ['Name', 3], ['Market Index', 9, '', 0, 'fx'], ['Forex Type', 17, 'fxt', 0, 'fx'], ['Forex Rate', 18, 'n', 0, 'fx'], ['($)', 4, 'cur'], ['Avg Entry', 5, 'n'], ['Qty', 6, 'i'], ['Position', 7, 'pos'], ['Market Price', 16, 'n', 1], ['Exit', 10, 'n'], ['Value Invested', 'vi', 'n', 1], ['Value Sold', 'vs', 'n', 1, 'fx'], ['Gain/Loss', 'pl', 'n', 1], ['(%)', 'pct', 'p', 1],
+      Trading: { key: 'trading', t: ['Trading', 'Diary'], len: 20,
+        cols: [['Buy Date', 0, 'd'], ['Sell Date', 8, 'd', 0, 'fx'], ['Account', 1, 'b:Trading'], ['Instrument', 2, 'ins'], ['Name', 3], ['Market Index', 9, '', 0, 'fx'], ['Forex Type', 17, 'fxt', 0, 'fx'], ['Forex Rate', 18, 'n', 0, 'fx'], ['($)', 4, 'cur'], ['Avg Entry', 5, 'n'], ['Qty', 6, 'i'], ['Position', 7, 'pos'], ['Market Price', 16, 'n', 1], ['Exit', 10, 'n'], ['Value Invested', 'vi', 'n', 1], ['Value Sold', 'vs', 'n', 1, 'fx'], ['Gain/Loss', 'pl', 'n', 1], ['(%)', 'pct', 'p', 1], ['Coupon Rate', 19, 'p'], ['Return / Month', 'cpm', 'n', 1], ['Return / Year', 'cpy', 'n', 1],
           ['Ticker', 14, '', 1, 'hid'], ['Group', 'grpa', 't', 1, 'hid'], ['Value Invested (' + MAINC + ')', 11, 'n', 1, 'hid'], ['Value Sold (' + MAINC + ')', 12, 'n', 1, 'hid'], ['Gain/Loss (' + MAINC + ')', 13, 'n', 1, 'hid']],
         extra: [] },
-      Investing: { key: 'investing', t: ['Investment', 'Diary'], len: 19,
-        cols: [['Buy Date', 0, 'd'], ['Sell Date', 8, 'd', 0, 'fx'], ['Account', 1, 'b:Investing'], ['Instrument', 2, 'ins'], ['Name', 3], ['Market Index', 9, '', 0, 'fx'], ['Forex Type', 17, 'fxt', 0, 'fx'], ['Forex Rate', 18, 'n', 0, 'fx'], ['($)', 4, 'cur'], ['Avg Entry', 5, 'n'], ['Qty', 6, 'i'], ['Position', 7, 'pos'], ['Market Price', 16, 'n', 1], ['Exit', 10, 'n'], ['Value Invested', 'vi', 'n', 1], ['Value Sold', 'vs', 'n', 1, 'fx'], ['Gain/Loss', 'pl', 'n', 1], ['(%)', 'pct', 'p', 1],
+      Investing: { key: 'investing', t: ['Investment', 'Diary'], len: 20,
+        cols: [['Buy Date', 0, 'd'], ['Sell Date', 8, 'd', 0, 'fx'], ['Account', 1, 'b:Investing'], ['Instrument', 2, 'ins'], ['Name', 3], ['Market Index', 9, '', 0, 'fx'], ['Forex Type', 17, 'fxt', 0, 'fx'], ['Forex Rate', 18, 'n', 0, 'fx'], ['($)', 4, 'cur'], ['Avg Entry', 5, 'n'], ['Qty', 6, 'i'], ['Position', 7, 'pos'], ['Market Price', 16, 'n', 1], ['Exit', 10, 'n'], ['Value Invested', 'vi', 'n', 1], ['Value Sold', 'vs', 'n', 1, 'fx'], ['Gain/Loss', 'pl', 'n', 1], ['(%)', 'pct', 'p', 1], ['Coupon Rate', 19, 'p'], ['Return / Month', 'cpm', 'n', 1], ['Return / Year', 'cpy', 'n', 1],
           ['Ticker', 14, '', 1, 'hid'], ['Group', 'grpa', 't', 1, 'hid'], ['Value Invested (' + MAINC + ')', 11, 'n', 1, 'hid'], ['Value Sold (' + MAINC + ')', 12, 'n', 1, 'hid'], ['Gain/Loss (' + MAINC + ')', 13, 'n', 1, 'hid']],
         extra: [] },
       // Asset (revised 5 Dec 2026, Gunkhaz): no Account or Notes columns (kept in the Add/Edit pop-up: the account gives the Dashboard group), In Possession
@@ -5061,6 +5063,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     function cellVal(r, c) {
       if (typeof c[1] === 'function') return c[1](r); // worked-out column given by its page (Budget tables)
       if (c[2] === 'yn') return r[c[1]] ? 'Yes' : 'No';
+      // coupon income on open positions: rate x value invested, per year and per month (Gunkhaz, 21 Dec 2026)
+      if (c[1] === 'cpm' || c[1] === 'cpy') { var cr = +r[19]; if (!cr || r[7] !== 'HOLD') return null; var cv0 = (invVals(r, null).vi || 0) * cr; return c[1] === 'cpm' ? cv0 / 12 : cv0; }
       if (c[1] === 'cv') return assetAt(r).val;
       if (c[1] === 'age') return Math.round(assetAt(r).yrs * 10) / 10;
       if (c[1] === 'dd') return assetAt(r).dep;

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-YRQ6KuLVcYVLU/ecNZ5hzQmgENaP5c3ZeBmrohM5v+E=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-CKdppnojf1wdGjuS7pmCndEEheJubqdlcs1slgPhOVU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1002,7 +1002,6 @@ section.fxcard .xt th:last-child,section.fxcard .xt td:last-child{display:none}
 .cmpt td .nrowdel{margin-left:6px;vertical-align:middle}
 @media (max-width:640px){.ttools{gap:6px}.ttools .xb{min-height:32px;padding:4px 12px;font-size:12px}}
 /* Performance summary: tiles on the page; its table is only for the export */
-.tcard.pfsum .tscroll{display:none}
 .tcard.pfsum .dsst{padding:16px 18px}
 .tcard.pfsum .dsst b{font-size:22px}
 .tcard.pfsum .dsst{justify-content:center}
@@ -1096,6 +1095,11 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 .wch .wcy{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px}.wch .wcy b{font-size:13px;font-weight:700;white-space:nowrap}.wch .wcy>div:nth-child(2){text-align:center}.wch .wcy>div:last-child{text-align:right}
 .tcard.wlcv .lxbar{justify-content:flex-start}
 .tcard.wlcv .lxsums{display:none}
+/* Performance summary as Investing | Trading | Total table (20 Dec 2026) */
+.tcard.pfsum .tscroll{padding:6px 12px 14px}.xt.pfst{width:100%}.xt.pfst th,.xt.pfst td{padding:9px 10px;white-space:nowrap}.xt.pfst td.pstot{font-weight:800}
+.xt.pfst td:first-child{font-weight:600}
+.wlr.grp.hd{background:transparent}
+.xt.pfst td:first-child,.xt.pfst th:first-child{padding-left:10px!important}@media (max-width:700px){.tcard.pfsum .tscroll{padding:4px 6px 10px}.xt.pfst th,.xt.pfst td{padding:8px 5px;font-size:11.5px}.xt.pfst th{font-size:10px}}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){
@@ -1918,7 +1922,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsM: 12, fsV: 0, fsBal: 1, fsDet: 0, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
       pGrp: 0, pInc: 0, pCur: 0, budSel: -1, annSel: -1, earnSel: -1,
       led: {}, dbSel: {},
-      sTk: 0, sYear: 2026, sCur: 0, wlMore: false, wlView: null, wlZone: '', wlPm: 0, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
+      sTk: 0, sYear: 2026, sCur: 0, wlMore: false, wlView: null, wlZone: '', wlIz: '', wlPm: 0, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
       sc: null, form: null, ed: null, report: null, umenu: false
     };
   }
@@ -4676,15 +4680,20 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var EFF = function (a) { var t = (a.gp || 0) + (a.gl || 0); return t ? ((a.gp || 0) - (a.gl || 0)) / t : null; };
       var plLine = function (lab, arr, cls, lc) { var n = arr.n || 0; return { cls: cls, cells: [ro(lab, lc)].concat(arr.filter(function (x, i) { return QK(i); }).map(plCell)).concat([ro(f0(n), 'n'), ro(f0(arr.w || 0), 'n'), ro(n ? pct((arr.w || 0) / n) : '', 'n'), plPct(arr.c ? arr[12] / arr.c : null), plPct(EFF(arr))]) }; };
       var plRows = [];
-      ['Investing', 'Trading'].forEach(function (m) { var M = plM[m]; if (!M) return; plRows.push(plLine(m, M.a, 'lb catr', 'bl')); Object.keys(M.acc).sort().forEach(function (a) { plRows.push(plLine(a, M.acc[a], 'gold', 'sl')); }); });
+      // each type: its accounts, then 'Total <type>'; the grand total of both last (Gunkhaz, 20 Dec 2026)
+      ['Investing', 'Trading'].forEach(function (m) { var M = plM[m]; if (!M) return; plRows.push({ cls: 'lb catr', cells: [ro(m, 'bl')].concat(plLine('', M.a, '', '').cells.slice(1).map(function () { return ro('', ''); })) }); Object.keys(M.acc).sort().forEach(function (a) { plRows.push(plLine(a, M.acc[a], 'gold', 'sl')); }); plRows.push(plLine('Total ' + m, M.a, 'lb catr', 'bl')); });
       plRows.push(plLine('Total', plTot, 'tot', 'bl'));
       // Performance summary beside the lot size calculator (Gunkhaz, 16 Dec 2026): the year's headline figures as tiles, not a table
       var unr = 0, nOpen = 0; [['trading'], ['investing']].forEach(function (k) { (d[k[0]] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return; nOpen++; var hp = HPX(r); if (hp == null) return; var V = invVals(r, hp); if (V.vs != null) unr += toIDR(V.vs - V.vi, r[4]); }); });
       var sgn = function (v) { return v > 0.0049 ? 'pos' : v < -0.0049 ? 'neg' : ''; }, nT = plTot.n || 0, wr = nT ? (plTot.w || 0) / nT : null, eff = null;
       var eff2 = EFF(plTot), gro = plTot.c ? plTot[12] / plTot.c : null;
-      var PS = [['Value Invested', fm(plTot.c || 0, SC), ''], ['Net Return', fm(plTot[12], SC), sgn(plTot[12])], ['Trades', f0(nT), ''], ['Win Trades', f0(plTot.w || 0), ''], ['Win rate', wr == null ? '–' : pct(wr), ''], ['Growth', gro == null ? '–' : pct(gro), gro == null ? '' : sgn(gro)], ['Efficiency', eff2 == null ? '–' : pct(eff2), eff2 == null ? '' : sgn(eff2)]];
-      var psTab = { wrap: 'flex: 1 1 260px', tcCls: 'tcard pfsum', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Value invested, net return, trades, wins, growth and efficiency on positions sold.', isSubB: true, subStats: PS.map(function (x) { return { k: x[0], v: x[1], c: x[2] }; }),
-        head: [H('Metric'), H('Value', 'n')], rows: PS.map(function (x) { return { cls: 'wh', cells: [ro(x[0], 'bl'), ro(x[1], 'n' + (x[2] ? ' ' + x[2] : ''))] }; }) };
+      // Performance summary: Investing, Trading and the total of both side by side (Gunkhaz, 20 Dec 2026)
+      var z0 = z13(), GI = (plM.Investing || {}).a || z0, GT = (plM.Trading || {}).a || z0, GS = [GI, GT, plTot];
+      var pc0 = function (v) { return v == null ? '–' : pct(v); }, sg0 = function (v) { return v == null ? '' : sgn(v); };
+      var PSM = [['Value Invested', function (a) { return [fm(a.c || 0, SC), '']; }], ['Net Return', function (a) { return [fm(a[12] || 0, SC), sgn(a[12] || 0)]; }], ['Trades', function (a) { return [f0(a.n || 0), '']; }], ['Win Trades', function (a) { return [f0(a.w || 0), '']; }],
+        ['Win rate', function (a) { return [a.n ? pct((a.w || 0) / a.n) : '–', '']; }], ['Growth', function (a) { var g = a.c ? (a[12] || 0) / a.c : null; return [pc0(g), sg0(g)]; }], ['Efficiency', function (a) { var e = EFF(a); return [pc0(e), sg0(e)]; }]];
+      var psTab = { wrap: 'flex: 1 1 340px', tcCls: 'tcard pfsum', tcls: 'xt pfst', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Value invested, net return, trades, wins, growth and efficiency on positions sold, for investing, trading and both.',
+        head: [H('Metric'), H('Investing', 'n'), H('Trading', 'n'), H('Total', 'n')], rows: PSM.map(function (x) { return { cls: 'wh', cells: [ro(x[0], 'bl')].concat(GS.map(function (a, k) { var v = x[1](a); return ro(v[0], 'n' + (v[1] ? ' ' + v[1] : '') + (k === 2 ? ' pstot' : '')); })) }; }) };
       out.tables = [psTab,
         { wrap: 'flex: 2 1 560px', tcCls: 'tcard lotcard', tcls: 'xt lotc', hasTitle: true, title: 'Lot Size Calculator', hasSub: true, sub: 'Position size and lots from your capital, risk and stop loss.', head: [H('Input'), H('Value'), H('Result', 'lres'), H('Value', 'n')], rows: lrows },
         { wrap: 'flex: 1 1 300px', hasTitle: true, title: 'Market Sentiment · Forex Analysis', hasSub: true, sub: 'Your view on each factor that moves the currency pair.', head: [H('Factor'), H('View')], rows: srows },
@@ -4772,7 +4781,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var XI = made['Investing Watchlist'];
         if (XI) { addSwitch(XI, 'I', ['cards', 'Show as cards', 'i-cards'], ['table', 'Show as table', 'i-table']);
           if (WV.I === 'cards') { cardsOn(XI); var today = new Date(); today.setHours(0, 0, 0, 0);
-            XI.wlCards = (XI.rows || []).map(function (R) { var r = R.raw, p = num(r[5]), dv = num(r[6]), tg = num(r[7]), y = p && dv ? dv / p : null, buy = dv && tg ? dv / tg : null;
+            var IZ = ['Buy zone', 'Near buy price', 'Above buy price', 'No dividend data', 'No price'], IZC = { 'Buy zone': 'g', 'Near buy price': 'a', 'Above buy price': 'r' };
+            var ISZ = function (r) { var p = num(r[5]), dv = num(r[6]), tg = num(r[7]), buy = dv && tg ? dv / tg : null; return !p ? 'No price' : buy == null ? 'No dividend data' : p <= buy ? 'Buy zone' : p <= buy * 1.05 ? 'Near buy price' : 'Above buy price'; };
+            var izf = st.wlIz && IZ.indexOf(st.wlIz) >= 0 ? st.wlIz : '', icn = {}; (XI.rows || []).forEach(function (R) { var z = ISZ(R.raw); icn[z] = (icn[z] || 0) + 1; });
+            XI.hasWlChips = true; XI.wlChips = [{ label: 'All ' + (XI.rows || []).length, z: '' }].concat(IZ.map(function (z) { return { label: z + ' ' + (icn[z] || 0), z: z }; })).map(function (c) { var on = c.z === izf; return { label: c.label, on: on ? 'true' : 'false', cls: 'wlchip' + (on ? ' on' : '') + (c.z && IZC[c.z] ? ' ' + IZC[c.z] : ''), click: function () { self.setState({ wlIz: c.z }); } }; });
+            XI.wlCards = (XI.rows || []).filter(function (R) { return !izf || ISZ(R.raw) === izf; }).map(function (R) { var r = R.raw, p = num(r[5]), dv = num(r[6]), tg = num(r[7]), y = p && dv ? dv / p : null, buy = dv && tg ? dv / tg : null;
               var st2 = !p ? 'No price' : buy == null ? 'No dividend data' : p <= buy ? 'Buy zone' : p <= buy * 1.05 ? 'Near buy price' : 'Above buy price', bc = { 'Buy zone': 'g', 'Near buy price': 'a' }[st2] || '';
               var sc2 = Math.max(y || 0, tg || 0) * 1.1 || 1, ex = String(r[9] || ''), exD = /^\d{4}-\d{2}-\d{2}/.test(ex) ? Math.round((new Date(ex.slice(0, 10) + 'T00:00:00') - today) / 864e5) : null;
               return Object.assign({ cls: 'wcard' + (/rsel/.test(R.cls) ? ' sel' : ''), on: /rsel/.test(R.cls) ? 'true' : 'false', click: R.click, al: r[1] + ', ' + st2, name: r[1] || '', sub: [r[2], r[3], r[8]].filter(Boolean).join(' · '), badge: st2, bcls: 'wcb ' + bc,
@@ -4783,7 +4796,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             XI.wlNone = !XI.wlCards.length; XI.wlNoneT = 'No rows yet.'; } }
         // Current holdings: totals, split by instrument, list with each holding's share
         var XH = made['Current Holdings'];
-        if (XH) { addSwitch(XH, 'H', ['list', 'Show as cards', 'i-cards'], ['table', 'Show as table', 'i-table']); if (WV.H !== 'list') XH.hasIbar = false; // holdings come from the ledgers: no tool buttons in table view (Gunkhaz, 20 Dec 2026)
+        if (XH) { addSwitch(XH, 'H', ['list', 'Show as cards', 'i-cards'], ['table', 'Show as table', 'i-table']); if (WV.H !== 'list') XH.hasIbar = false; XH.hasTop = false; XH.hasPer = false; // holdings come from the ledgers: no tool buttons in table view (Gunkhaz, 20 Dec 2026)
           { var hList = WV.H === 'list'; XH.hasWl = true; if (hList) XH.tcCls = (XH.tcCls || 'tcard') + ' wlmode'; var HR = (XH.rows || []).map(function (R) { return R.raw; }), tI = 0, tM = 0, by = {};
             HR.forEach(function (r) { var iv = toIDR(+r[9] || 0, r[5]), mv = r[10] != null ? toIDR(+r[10] || 0, r[5]) : iv; tI += iv; tM += mv; var k = r[3] || 'Other'; by[k] = (by[k] || 0) + mv; });
             var gl = tM - tI, PAL = ['#2F6F7E', '#7FA7B3', '#C9B27C', '#8E7CC3', '#6FAF5A', '#D9705F'];
@@ -4816,7 +4829,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             XP.wlHead = [['Account', ''], ['Net Return', 'n'], ['Trades', 'n'], ['Win Trades', 'n'], ['Win rate', ''], ['Growth', 'n'], ['Efficiency', 'n']].map(function (h) { return { t: h[0], c: h[1] }; });
             var pline = function (lab, a, cls) { var n = a.n || 0, wr2 = n ? (a.w || 0) / n : null, gr = a.c ? a[12] / a.c : null, ef = EFF(a);
               return { cls: 'wlr ' + cls, cells: [{ t: lab, c: cls === 'sub' ? 'in' : '' }, { t: fm(a[12] || 0, SC), c: 'n ' + sgnC(a[12] || 0) }, { t: f0(n), c: 'n' }, { t: f0(a.w || 0), c: 'n' }, { t: wr2 == null ? '–' : pct(wr2), hasBar: wr2 != null, bst: 'width:' + ((wr2 || 0) * 100) + '%', c: 'wlsh' }, { t: gr == null ? '–' : pct(gr), c: 'n ' + (gr == null ? '' : sgnC(gr)) }, { t: ef == null ? '–' : pct(ef), c: 'n ' + (ef == null ? '' : sgnC(ef)) }].map(function (c) { return Object.assign({ hasBar: false, hasSub: false, sub: '', bst: '' }, c); }) }; };
-            var prs = []; ['Investing', 'Trading'].forEach(function (m) { if (pm !== 'All' && pm !== m) return; var M = plM[m]; if (!M) return; prs.push(pline(m, M.a, 'grp')); Object.keys(M.acc).sort().forEach(function (a) { var A = M.acc[a]; if (A.n) prs.push(pline(a, A, 'sub')); }); });
+            var prs = []; ['Investing', 'Trading'].forEach(function (m) { if (pm !== 'All' && pm !== m) return; var M = plM[m]; if (!M) return; var hr = pline(m, M.a, 'grp hd'); hr.cells = hr.cells.map(function (c, i) { return i ? Object.assign({}, c, { t: '', hasBar: false }) : c; }); prs.push(hr); Object.keys(M.acc).sort().forEach(function (a) { var A = M.acc[a]; if (A.n) prs.push(pline(a, A, 'sub')); }); prs.push(pline('Total ' + m, M.a, 'grp')); });
             if (pm === 'All') prs.push(pline('Total', plTot, 'tot'));
             XP.wlRows = prs; XP.hasNote = false; } }
         // page order (Gunkhaz, 16 Dec 2026): watchlists and holdings first, then performance, tools, comparison, fundamental and scorecard

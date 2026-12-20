@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-v8mVVfY7gT+Bi4XP/14l+Hquo9fu7Stj6di2fM71mpk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-O8GIMjGvt4B5pe4kqCzZowdgxgfgE4DCVy2zimZjE+w=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1094,6 +1094,8 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 .wcact.none{display:none}.wcard.wch{cursor:default}.wcbar .hsh{background:#2F6F7E}
 .wch .wcpx{font-size:24px;line-height:1.15}.wch .wcpx small{display:block;margin:2px 0 0}
 .wch .wcy{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px}.wch .wcy b{font-size:13px;font-weight:700;white-space:nowrap}.wch .wcy>div:nth-child(2){text-align:center}.wch .wcy>div:last-child{text-align:right}
+.tcard.wlcv .lxbar{justify-content:flex-start}
+.tcard.wlcv .lxsums{display:none}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){
@@ -4722,8 +4724,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         // view switch kept apart from the tool buttons, on the right (Gunkhaz, 20 Dec 2026); in card/list view the tool bar sits below the cards
         function vSw(k, a, b) { return [a, b].map(function (x) { var on = WV[k] === x[0]; return { label: x[1], tip: 'Show as ' + x[1].toLowerCase() + (on ? ' (shown)' : ''), on: on ? 'true' : 'false', cls: 'wlvb' + (on ? ' on' : ''), ic: 'wlvi ' + x[2], click: function () { setWV(k, x[0]); } }; }); }
         // Record-style header on each section (Gunkhaz, 20 Dec 2026): view picker (icon, opens a small menu), Export, Expand
-        var VICO = { cards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', list: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1', table: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', chart: 'M6 20v-7M12 20V5M18 20v-11M3 20h18' };
-        var VLAB = { cards: 'Cards', list: 'List', table: 'Table', chart: 'Chart' };
+        var VICO = { cards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', list: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', table: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', chart: 'M6 20v-7M12 20V5M18 20v-11M3 20h18' };
+        var VLAB = { cards: 'Cards', list: 'Cards', table: 'Table', chart: 'Chart' };
         if (!window.__pfRcEsc) { window.__pfRcEsc = true; document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && self.state.recCtOpen) self.setState({ recCtOpen: null }); }); }
         function wlHead(X, k, views) { var wk = 'wl_' + k, wide = !!(st.wide || {})[wk], ok = 'wl' + k, op = st.recCtOpen === ok;
           Object.assign(X, { hasExp: true, exp: function () { var o = Object.assign({}, self.state.wide); o[wk] = false; self.setState({ wide: o, report: 'RecSec', repSec: X.title }); }, expLabel: 'Export ' + X.title,
@@ -4778,7 +4780,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             XI.wlNone = !XI.wlCards.length; XI.wlNoneT = 'No rows yet.'; } }
         // Current holdings: totals, split by instrument, list with each holding's share
         var XH = made['Current Holdings'];
-        if (XH) { addSwitch(XH, 'H', ['list', 'Show as list', 'i-cards'], ['table', 'Show as table', 'i-table']);
+        if (XH) { addSwitch(XH, 'H', ['list', 'Show as cards', 'i-cards'], ['table', 'Show as table', 'i-table']); if (WV.H !== 'list') XH.hasIbar = false; // holdings come from the ledgers: no tool buttons in table view (Gunkhaz, 20 Dec 2026)
           { var hList = WV.H === 'list'; XH.hasWl = true; if (hList) XH.tcCls = (XH.tcCls || 'tcard') + ' wlmode'; var HR = (XH.rows || []).map(function (R) { return R.raw; }), tI = 0, tM = 0, by = {};
             HR.forEach(function (r) { var iv = toIDR(+r[9] || 0, r[5]), mv = r[10] != null ? toIDR(+r[10] || 0, r[5]) : iv; tI += iv; tM += mv; var k = r[3] || 'Other'; by[k] = (by[k] || 0) + mv; });
             var gl = tM - tI, PAL = ['#2F6F7E', '#7FA7B3', '#C9B27C', '#8E7CC3', '#6FAF5A', '#D9705F'];
@@ -4799,13 +4801,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             XH.wlNone = hList && !HR.length; } }
         // Performance: monthly chart (All / Investing / Trading) over a compact table; the table view keeps the full monthly table
         var XP = out.tables.filter(function (t) { return t.title === 'Performance'; })[0];
-        if (XP) { var PM = ['All', 'Investing', 'Trading'], pm = PM[(+st.wlPm || 0) % 3];
+        if (XP) { var PM = ['All', 'Investing', 'Trading'], pm = 'All'; // always both Trading and Investing (Gunkhaz, 20 Dec 2026)
           // methods on the left as chips, Chart/Table switch on the right (Gunkhaz, 20 Dec 2026)
           XP.tcCls = 'tcard'; wlHead(XP, 'P', ['chart', 'table']);
-          XP.hasVrow = WV.P === 'chart'; XP.vrowCls = 'wlvrow'; XP.hasVsw = false; XP.vsw = [];
+          XP.hasVrow = false; XP.vrowCls = 'wlvrow'; XP.hasVsw = false; XP.vsw = [];
           XP.hasVchips = WV.P === 'chart'; XP.vChips = PM.map(function (x, i) { var on = x === pm; return { label: x, on: on ? 'true' : 'false', cls: 'wlchip' + (on ? ' on' : ''), click: function () { self.setState({ wlPm: i }); } }; });
           if (WV.P === 'chart') { XP.hasWl = true; XP.tcCls = (XP.tcCls || 'tcard') + ' wlmode'; var arr = pm === 'All' ? plTot : (plM[pm] || { a: [0,0,0,0,0,0,0,0,0,0,0,0,0] }).a, mxv = 0; for (var mi = 0; mi < 12; mi++) mxv = Math.max(mxv, Math.abs(arr[mi] || 0));
-            XP.hasWlChart = true; XP.wlChartLbl = 'Net return by month, ' + pm + ', ' + QL; XP.wlChart = MS.map(function (m, i) { var v = arr[i] || 0, h = mxv ? Math.abs(v) / mxv * 78 : 0, has = Math.abs(v) > 0.0049;
+            XP.hasWlChart = true; XP.wlChartLbl = 'Net return by month, ' + QL; XP.wlChart = MS.map(function (m, i) { var v = arr[i] || 0, h = mxv ? Math.abs(v) / mxv * 78 : 0, has = Math.abs(v) > 0.0049;
               return { l: m, has: has, bcls: 'wlb ' + (v > 0 ? 'pos' : 'neg'), bst: 'height:' + Math.max(3, h) + 'px', v: fm(v, SC), vcls: v > 0 ? 'g' : 'r', vst: v > 0 ? 'bottom:calc(50% + ' + (Math.max(3, h) + 4) + 'px)' : 'top:calc(50% + ' + (Math.max(3, h) + 4) + 'px)' }; }).filter(function (x, i) { return QK(i); });
             XP.hasWlList = true; XP.wlCols = '--wlc:minmax(120px,1.3fr) minmax(100px,1fr) minmax(60px,.6fr) minmax(80px,.7fr) minmax(120px,1.3fr) minmax(80px,.8fr) minmax(80px,.8fr)';
             XP.wlHead = [['Account', ''], ['Net Return', 'n'], ['Trades', 'n'], ['Win Trades', 'n'], ['Win rate', ''], ['Growth', 'n'], ['Efficiency', 'n']].map(function (h) { return { t: h[0], c: h[1] }; });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-uD7PWfLhtyTE4t6dU1V5LQxh+hkdeXEp21TeioHpDwU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ku58OacRcrjOL8yCV6/ql+D9GTN+eWYXIhD0R+4StTI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -7176,7 +7176,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 // Loads a .json file of old Transaction rows (kind 'pf-logs') made from the old Excel Log, adds them to the
 // Transaction ledger and takes each account's imported total off its starting balance, so today's balances
 // (Balance page) stay the same. Rows already in the ledger (same date, type, account, amount and description)
-// are skipped. Missing categories and sub categories in the file are added to Settings.
+// are skipped. Every category and sub category must already be in Settings, or nothing is imported.
+// Group follows each account's group in Settings now.
 // The file is read in the browser only; nothing is sent anywhere except the normal save to your database.
 // Undo = Settings > Data > Backups > Restore (back up first).
 (function () {
@@ -7206,6 +7207,17 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       rows.push(c);
     });
     if (bad) throw new Error(bad + ' rows are not valid. Nothing imported.');
+    // categories and sub categories must already be in Settings (Gunkhaz: check against the live data)
+    var cats = { Expense: {}, Income: {} }, subs = {}, miss = {};
+    (d.dbt.expense || []).forEach(function (x) { if (x[0]) cats.Expense[x[0]] = 1; });
+    (d.dbt.income || []).forEach(function (x) { if (x[0]) cats.Income[x[0]] = 1; });
+    (d.dbt.sub || []).forEach(function (x) { subs[x[0] + '|' + x[1] + '|' + x[2]] = 1; });
+    rows.forEach(function (r) { if (r[2] === 'Transfer') return; if (!cats[r[2]][r[5]]) miss[r[5]] = 1; else if (r[6] && !subs[r[2] + '|' + r[5] + '|' + r[6]]) miss[r[5] + ' > ' + r[6]] = 1; });
+    var mk = Object.keys(miss);
+    if (mk.length) throw new Error('not in Settings: ' + mk.slice(0, 3).join(', ') + (mk.length > 3 ? ' (+' + (mk.length - 3) + ' more)' : '') + '. Nothing imported.');
+    // Group = the account's group now (Settings > Account groups), else Personal
+    var gm = {}; (d.dbt.grouping || []).forEach(function (g) { if (g[1]) gm[g[1]] = g[2]; });
+    rows.forEach(function (r) { r[13] = gm[r[4]] || 'Personal'; });
     var inBal = {}; (d.dbt.balance || []).forEach(function (b) { if (b[0]) inBal[b[0]] = 1; });
     var net = {}; rows.forEach(function (r) { if (inBal[r[4]]) net[r[4]] = (net[r[4]] || 0) + r[11]; });
     var ds = rows.map(function (r) { return r[0]; }).sort();

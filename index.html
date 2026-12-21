@@ -740,6 +740,13 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
   .modalbg .dbmodal.wide{width:fit-content;min-width:min(720px,calc(100vw - 16px));max-width:calc(100vw - 16px)}
   .dbmodal.wide .dbhint,.dbmodal.wide .dbwarn{contain:inline-size}
 }
+
+/* Tab row centred (design thread, 22 Dec 2026, Gunkhaz). Auto margins on the first and last tab centre the row
+   when it fits, and still let it scroll from the first tab when it doesn't (justify-content:center would cut off the start). */
+@media (min-width:641px){
+  .navrow>.tab:first-child{margin-left:auto}
+  .navrow>.tab:last-child{margin-right:auto}
+}
 /* Database pages (Transaction, Credit, Receivable, Trading, Investing): button tool bar, selection, pop-ups. 30 Nov 2026. */
 .xhdr.bar .xb.tb{display:inline-flex;align-items:center;gap:6px}
 .xhdr.bar .xb.tb::before{content:"";width:15px;height:15px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}

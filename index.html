@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-rG8eH99FOh8N8ERZRBsuTUMZGnKy+xcaOrLk961vB+g=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-81NqE/KKIWpUd+4ejRfaEs5I6psiEmgzeacZEIXgsRM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -5497,18 +5497,27 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (P.kind === 'edit' || P.kind === 'add') {
           var isEd = P.kind === 'edit', tried = !!P.tried;
           DB.dbGHead = inCols.map(function (c) { return { label: c[0] + (c[2] === 'p' ? ' (%)' : ''), cls: (isNumT(c[2]) ? 'n' : '') + (DBREQ[name].indexOf(c[1]) >= 0 ? ' req' : '') }; }).concat(isEd ? [] : [{ label: '', cls: 'dbxh' }]);
+          // bulk edit (yellow line): a value set there replaces that field on every row; a parent field set there clears the fields that hang on it
+          // unless they are set there too, like editing one row (Log: Type clears Account list, Account, Category, Sub category; Category clears Sub category)
+          function withAll(v, all) { var e = Object.assign({}, v), set = function (k) { return all[k] !== '' && all[k] != null; };
+            Object.keys(all).forEach(function (k) { if (set(k)) e[k] = all[k]; });
+            if (name === 'Log') { var dep = { 2: [3, 4, 5, 6], 3: [4], 5: [6] }; Object.keys(dep).forEach(function (k) { if (set(k) && String(all[k]) !== String(v[k])) dep[k].forEach(function (d) { if (!set(d)) e[d] = ''; }); }); }
+            return e; }
           var gRows = [];
           if (isEd && P.rows.length > 1) gRows.push({ cls: 'dball', cells: inCols.map(function (c) { var av = P.all[c[1]] == null ? '' : P.all[c[1]]; return cellEd(c, av, P.all, function (v) { setPop(function (p) { p.all[c[1]] = v; return p; }); }, true, false); }) });
+          // many rows (a whole filtered view): draw only the first 30 so the pop-up stays quick on a phone; the yellow line still changes every row (Gunkhaz, 21 Dec 2026)
+          var EDMAX = 30;
           P.rows.forEach(function (R, j) {
-            var eff = Object.assign({}, R.v); if (isEd) Object.keys(P.all).forEach(function (k) { if (P.all[k] !== '' && P.all[k] != null) eff[k] = P.all[k]; });
+            if (isEd && j >= EDMAX) return;
+            var eff = isEd ? withAll(R.v, P.all) : Object.assign({}, R.v);
             var miss = badF(eff);
             gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { return cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; if (name === 'Log' && (c[1] === 2 || c[1] === 3)) { p.rows[j].v[4] = ''; if (c[1] === 2) { p.rows[j].v[3] = ''; p.rows[j].v[5] = ''; p.rows[j].v[6] = ''; } } if (name === 'Log' && c[1] === 5) p.rows[j].v[6] = ''; if (cfg.onDraft) cfg.onDraft(p.rows[j].v); var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0); })
               .concat(isEd ? [] : [{ isSel: false, isInp: false, isDel: P.rows.length > 1, cls: 'dbxc', al: 'Remove this line', del: function () { setPop(function (p) { p.rows.splice(j, 1); return p; }); } }]) });
           });
           DB.dbGRows = gRows;
-          var gBad = P.rows.some(function (R) { var eff = Object.assign({}, R.v); if (isEd) Object.keys(P.all).forEach(function (k) { if (P.all[k] !== '' && P.all[k] != null) eff[k] = P.all[k]; }); return badF(eff).length > 0; });
+          var gBad = P.rows.some(function (R) { var eff = isEd ? withAll(R.v, P.all) : Object.assign({}, R.v); return badF(eff).length > 0; });
           // cfg.check(rows, isEd): a page rule over the lines being saved (Budget: percents may not add up past 100%); returns a message or ''
-          var effRows = function (p) { return p.rows.map(function (R) { var eff = Object.assign({}, R.v); if (isEd) Object.keys(p.all).forEach(function (k) { if (p.all[k] !== '' && p.all[k] != null) eff[k] = p.all[k]; }); return { i: R.i, v: eff }; }); };
+          var effRows = function (p) { return p.rows.map(function (R) { var eff = isEd ? withAll(R.v, p.all) : Object.assign({}, R.v); return { i: R.i, v: eff }; }); };
           var ckMsg = cfg.check ? cfg.check(effRows(P), isEd) || '' : '';
           var save = guard(function () {
             var p = getL().pop, rows = effRows(p);
@@ -5528,7 +5537,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           });
           Object.assign(DB, { dbHead: isEd ? 'Edit ' + P.rows.length + ' row' + (P.rows.length > 1 ? 's' : '') + ' · ' + title : 'Add rows · ' + title, dbIsGrid: true, dbWide: 'modal dbmodal wide', dbCanAddLine: !isEd,
             dbAddLine: function () { setPop(function (p) { var nv = toDraft(null); if (cfg.addDef) cfg.addDef(nv); p.rows.push({ v: nv }); return p; }); },
-            dbHasHint: true, dbHint: isEd && P.rows.length === 1 ? 'Change any field, then press Save changes. Formula columns update by themselves.' : isEd ? 'Yellow line: whatever you set there replaces that field on all ' + P.rows.length + ' rows when you save. Leave it as "Keep" to keep each row as it is. Formula columns update by themselves.' : 'Fields marked * are required; Save turns on once every red field is filled in. Formula columns are worked out when you save.',
+            dbHasHint: true, dbHint: isEd && P.rows.length === 1 ? 'Change any field, then press Save changes. Formula columns update by themselves.' : isEd ? 'Yellow line: whatever you set there replaces that field on all ' + P.rows.length + ' rows when you save. Leave it as "Keep" to keep each row as it is. Formula columns update by themselves.' + (P.rows.length > EDMAX ? ' Showing the first ' + EDMAX + ' rows; the other ' + (P.rows.length - EDMAX) + ' change the same way.' : '') : 'Fields marked * are required; Save turns on once every red field is filled in. Formula columns are worked out when you save.',
             dbHasWarn: !!ckMsg || (name === 'Log' && !isEd), dbWarn: ckMsg ? ckMsg : 'Rows added here are plain log lines. To also create the linked credit, receivable, payment or investment records, use New entry instead.',
             dbBtns: (name === 'Log' && !isEd ? [{ label: 'Use New entry instead', cls: 'xb dbl', click: function () { setL({ pop: null }); self.setState({ form: { fn: 0, tt: 0, im: 0, it: 0, v: {}, preview: [], tip: '' } }); } }] : [{ label: '', cls: 'dbsp', click: function () {} }])
               .concat([{ label: 'Cancel', cls: 'xb', click: closeP }, { label: isEd ? 'Save changes' : 'Save ' + P.rows.length + ' row' + (P.rows.length > 1 ? 's' : ''), cls: 'xb green', click: save, dis: gBad || !!ckMsg }]) });

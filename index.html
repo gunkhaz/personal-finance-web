@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-rVSQwry3oKQ7OYX6zsmc0fSMFY5Ui1ecjI9av2LhmgU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-UmC5HYe78lOMUbCsFk1AHkL0IOp1sBZ7YvgqpTvLJ1s=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1076,7 +1076,7 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 /* holdings cards: Investing teal, Trading amber (20 Dec 2026) */
 /* card rows from the card designer (Gunkhaz, 20 Dec 2026) */
 /* Performance stacked bars (20 Dec 2026): capital gain green/red, dividends amber, interest/coupon blue */
-.wls{position:absolute;left:16%;right:16%;border-radius:3px}.wls.cg.pos,.wlsleg i.cg{background:#6FAF5A}.wls.cg.neg{background:#D9705F}
+.wls{position:absolute;left:16%;right:16%;border-radius:3px}.wls.cg.pos,.wlsleg i.cg{background:#6FAF5A}.wls.cg.neg,.wlsleg i.cl{background:#D9705F}
 .wls.dv,.wlsleg i.dv{background:#D9A441}.wls.it,.wlsleg i.it{background:#5B86B0}
 .wlsleg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:24px 0 4px;font-size:12px}.wlsleg span{display:inline-flex;align-items:center;gap:6px}.wlsleg i{position:static;display:inline-block;width:12px;height:12px;border-radius:3px}
 /* Performance account table (Gunkhaz approved design, 20 Dec 2026) */
@@ -5060,7 +5060,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             /* report: the same stacked bars above the table (Gunkhaz, 21 Dec 2026) */
             var KI = []; for (var ki = 0; ki < 12; ki++) if (QK(ki)) KI.push(ki); var cgA = KI.map(function (i) { return SEG[0][1](i); });
             XP.repMon = KI.map(function (i) { return MS[i]; }); XP.repStk = { segs: [{ l: 'Capital gain', c: '#6FAF5A', arr: cgA.map(function (v) { return v > 0 ? v : 0; }) }, { l: 'Capital loss', c: '#D9705F', arr: cgA.map(function (v) { return v < 0 ? v : 0; }) }, { l: 'Dividends', c: '#D9A441', arr: KI.map(function (i) { return SEG[1][1](i); }) }, { l: 'Interest / coupon', c: '#5B86B0', arr: KI.map(function (i) { return SEG[2][1](i); }) }].filter(function (g) { return g.arr.some(function (v) { return Math.abs(v) > 0.0049; }); }), tot: KI.map(function (i) { return { v: MV(i), t: fm(MV(i), SC) }; }) };
-            XP.hasWlLeg = true; XP.wlLeg = [['cg', 'Capital gain'], ['dv', 'Dividends'], ['it', 'Interest / coupon']].map(function (x) { return { c: 'wls ' + x[0], t: x[1] }; });
+            XP.hasWlLeg = true; XP.wlLeg = [['cg', 'Capital gain'], ['cl', 'Capital loss'], ['dv', 'Dividends'], ['it', 'Interest / coupon']].map(function (x) { return { c: 'wls ' + x[0], t: x[1] }; });
             // account table: more detail, fewer columns (Gunkhaz approved the design, 20 Dec 2026)
             XP.hasWlList = true; XP.wlLcls = 'wllist pfl'; XP.wlCols = '--wlc:minmax(150px,1.1fr) minmax(110px,.9fr) minmax(260px,2.2fr) minmax(120px,1fr) minmax(80px,.7fr) minmax(80px,.7fr)';
             XP.wlHead = [['Account', ''], ['Invested', 'n'], ['Return', 'n'], ['Win rate', 'n'], ['Growth', 'n'], ['Efficiency', 'n']].map(function (h) { return { t: h[0], c: h[1] }; });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/d0NhwFzkyv39zb+JecwR0MJuD4D7VWyonseYCeVLHg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-129YOVSnzt7UF+Eyn5/UPss3DHR+LWIP3s241kocR0k=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1024,7 +1024,7 @@ table.lotc th,table.lotc td{width:25%}
 table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 @media (max-width:560px){
   table.lotc thead{display:none}table.lotc tbody{display:grid;grid-template-columns:1fr 1fr}table.lotc tr{display:contents}
-  table.lotc th,table.lotc td{width:auto}table.lotc .lres,table.lotc .lrv{order:1}table.lotc .lempty{display:none}
+  table.lotc th,table.lotc td{width:auto}table.lotc td:nth-child(n+3){order:1}table.lotc .lempty{display:none}
   table.lotc .lres{border-left:0;padding-left:12px}}
 .tcard.pfsum .dsst .mtk{font-size:12.5px}
 /* 16 Dec 2026 (Gunkhaz): calculator and summary end at the same height; tiles between the first and second size; export inside the card */
@@ -4772,24 +4772,25 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var L = st.lot, INST = ['Stock', 'Forex', 'Cryptocurrency'], inst = INST[L.inst % 3];
       function lotSet(k) { return function (e) { var o = Object.assign({}, self.state.lot), v = e.target.value; if (k === 'risk' && v !== '' && isFinite(+v)) v = String(Math.min(100, Math.max(0, +v))); o[k] = v; self.setState({ lot: o }); }; } // capital risk stays 0-100 % (Gunkhaz, 16 Dec 2026)
       var capital = +L.capital || 0, risk = (+L.risk || 0) / 100, entry = +L.entry || 0, slv = +L.sl || 0, tpv = +L.tp || 0;
-      // Forex (Gunkhaz, 21 Dec 2026): pick the pair; one pip move is in the pair's second currency, so it is turned into the capital currency (header Currency) with the rate, which can be typed over
-      var LCUR = CURS[(st.sCur || 0) % CURS.length] || MAINC, LPAIRS = [], LPRI = ['EUR', 'GBP', 'AUD', 'NZD', 'USD', 'CAD', 'CHF', 'SGD', 'JPY'], lpr = function (c) { var i = LPRI.indexOf(c); return c === 'IDR' ? 100 : i < 0 ? 99 : i; }; CURS.forEach(function (a) { CURS.forEach(function (b) { if (a !== b && (lpr(a) < lpr(b) || (lpr(a) === lpr(b) && a < b))) LPAIRS.push(a + b); }); }); LPAIRS.sort(function (x, y) { return lpr(x.slice(0, 3)) - lpr(y.slice(0, 3)) || lpr(x.slice(3)) - lpr(y.slice(3)) || (x < y ? -1 : 1); }); /* market order: EURUSD, USDJPY, USDIDR… */ if (!LPAIRS.length) LPAIRS = ['USD' + LCUR];
-      var lpair = LPAIRS.indexOf(L.pair) >= 0 ? L.pair : LPAIRS.indexOf('EURUSD') >= 0 ? 'EURUSD' : LPAIRS[0], lq = lpair.slice(3), lrAuto = pairRate(lq, LCUR), lrate = inst === 'Forex' ? (+L.rate > 0 ? +L.rate : lrAuto) : 1;
+      // Forex (Gunkhaz, 21 Dec 2026): pick the pair; the rate shown is the pair's own (23 Dec 2026), can be typed over, and the header Currency plays no part. A price move is in the pair's second currency: ÷ rate gives the first currency, × first currency to capital currency gives the loss in the capital currency
+      var LCUR = CURS.indexOf(L.ccy) >= 0 ? L.ccy : MAINC, LPAIRS = [], LPRI = ['EUR', 'GBP', 'AUD', 'NZD', 'USD', 'CAD', 'CHF', 'SGD', 'JPY'], lpr = function (c) { var i = LPRI.indexOf(c); return c === 'IDR' ? 100 : i < 0 ? 99 : i; }; CURS.forEach(function (a) { CURS.forEach(function (b) { if (a !== b && (lpr(a) < lpr(b) || (lpr(a) === lpr(b) && a < b))) LPAIRS.push(a + b); }); }); LPAIRS.sort(function (x, y) { return lpr(x.slice(0, 3)) - lpr(y.slice(0, 3)) || lpr(x.slice(3)) - lpr(y.slice(3)) || (x < y ? -1 : 1); }); /* market order: EURUSD, USDJPY, USDIDR… */ if (!LPAIRS.length) LPAIRS = ['USD' + LCUR];
+      var lpair = LPAIRS.indexOf(L.pair) >= 0 ? L.pair : LPAIRS.indexOf('EURUSD') >= 0 ? 'EURUSD' : LPAIRS[0], lb = lpair.slice(0, 3), lq = lpair.slice(3), lrAuto = pairRate(lb, lq), lrPair = +L.prate > 0 ? +L.prate : lrAuto;
+      var lrate = inst !== 'Forex' || LCUR === lq ? 1 : pairRate(lb, LCUR) / lrPair; // capital currency for one unit of the pair's second currency
       var riskAmt = capital * risk, perUnit = Math.abs(entry - slv), units = perUnit && lrate ? riskAmt / (perUnit * lrate) : 0;
       var lotUnit = inst === 'Stock' ? 100 : inst === 'Forex' ? 100000 : 1, lots = units / lotUnit;
       var rr = perUnit && (tpv - entry) * (entry - slv) > 0 ? Math.abs(tpv - entry) / perUnit : null; /* long or short; none when TP sits on the stop-loss side */
       // Lot size calculator, full width (Gunkhaz, 16 Dec 2026): inputs on the left, results on the right
       var LIN = [
         [ro('Instrument', 'bl'), cs(inst, INST, function (e) { var o = Object.assign({}, self.state.lot); o.inst = Math.max(0, INST.indexOf(e.target.value)); self.setState({ lot: o }); }, 'Instrument')],
-        [ro('Capital', 'bl'), ci(L.capital, 'number', lotSet('capital'), 'Capital')],
+        [ro('Capital', 'bl'), ci(L.capital, 'number', lotSet('capital'), 'Capital')]].concat(inst === 'Forex' ? [[ro('Capital currency', 'bl'), cs(LCUR, CURS, lotSet('ccy'), 'Capital currency')]] : []).concat([
         [ro('Capital risk (%)', 'bl'), ci(L.risk, 'number', lotSet('risk'), 'Capital risk percent')],
         [ro('Entry', 'bl'), ci(L.entry, 'number', lotSet('entry'), 'Entry price')],
         [ro('Stop loss', 'bl'), ci(L.sl, 'number', lotSet('sl'), 'Stop loss', 'lsl')],
-        [ro('Take profit', 'bl'), ci(L.tp, 'number', lotSet('tp'), 'Take profit', 'ltp')]];
+        [ro('Take profit', 'bl'), ci(L.tp, 'number', lotSet('tp'), 'Take profit', 'ltp')]]);
       var LOUT = (inst === 'Forex' ? [
-        [ro('Pair', 'bl lres'), cs(lpair, LPAIRS, function (e) { var o = Object.assign({}, self.state.lot); o.pair = e.target.value; o.rate = ''; self.setState({ lot: o }); }, 'Currency pair')],
-        [ro('Rate ' + lq + LCUR, 'bl lres'), ci(+L.rate > 0 ? L.rate : String(+lrAuto.toFixed(7)), 'number', lotSet('rate'), 'Rate ' + lq + ' to ' + LCUR)]] : []).concat([
-        [ro('Risk amount', 'bl lres'), ro(f2(riskAmt), 'n b lrv')],
+        [ro('Pair', 'bl lres'), cs(lpair, LPAIRS, function (e) { var o = Object.assign({}, self.state.lot); o.pair = e.target.value; o.prate = ''; self.setState({ lot: o }); }, 'Currency pair')],
+        [ro('Rate ' + lpair, 'bl lres'), ci(+L.prate > 0 ? L.prate : String(+lrAuto.toFixed(7)), 'number', lotSet('prate'), 'Rate ' + lpair)]] : []).concat([
+        [ro('Risk amount' + (inst === 'Forex' ? ' (' + LCUR + ')' : ''), 'bl lres'), ro(f2(riskAmt), 'n b lrv')],
         [ro('Position size (units)', 'bl lres'), ro(f2(units), 'n b lrv')],
         [ro('Position size (lots)', 'bl lres'), ro(inst === 'Stock' ? f0(Math.floor(lots)) : f2(lots), 'n b lrv')],
         [ro('Reward : risk', 'bl lres'), ro(rr == null ? '–' : fN(rr, 2) + ' : 1', 'n b pos lrv')]]);

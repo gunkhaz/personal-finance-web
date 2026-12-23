@@ -1163,9 +1163,9 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 .rvt .ltsw{cursor:default}.ltsw.on{background:#2F6F7E}.ltsw.on::after{left:14px}.app.dark .ltsw.on{background:#3F93A6}
 .rvt .htr.tot,.rvt .htr.tot:not(.hth):hover{background:#EEF3F5;font-weight:700;border:0}.app.dark .rvt .htr.tot,.app.dark .rvt .htr.tot:not(.hth):hover{background:#22303A}
 @media (max-width:700px){.rvt .htr.tot .hta,.rvt .htr.tot .htt{display:none}.rvt .htr.tot .htn{grid-column:1/-1}}
-/* the two watchlists side by side, bar under each row (Gunkhaz chose the design, 23 Dec 2026). Under 1300px they stack; phones keep their own layout; Expand shows the full-width table */
+/* the two watchlists side by side, bar under each row (Gunkhaz chose the design, 23 Dec 2026). Under 960px they stack; phones keep their own layout; Expand shows the full-width table */
 .cxs,.htr.xtra .cxs{display:none!important}.ltmore{display:none}
-@media (min-width:1300px){.tgrid>.tcard.wlpair:not(.wide){flex:1 1 calc(50% - 8px)!important;min-width:0;max-width:calc(50% - 8px);align-self:stretch}}
+@media (min-width:960px){.tgrid>.tcard.wlpair:not(.wide){flex:1 1 calc(50% - 8px)!important;min-width:0;max-width:calc(50% - 8px);align-self:stretch}}
 @media (min-width:701px){
 .wlpair:not(.wide) .ht{min-width:0}.wlpair:not(.wide) .htr{gap:0 9px;padding:9px 8px 9px 12px}.wlpair:not(.wide) .htr.hth{padding:8px 8px 8px 12px}
 .wlpair:not(.wide) .hth button{font-size:10px;white-space:nowrap}
@@ -1180,6 +1180,14 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 .wlpair:not(.wide) .ltbar{flex-wrap:nowrap;align-items:flex-start;gap:8px 12px;min-height:32px}.wlpair:not(.wide) .ltbar .wlchips{flex:1 1 0;flex-wrap:wrap;overflow:visible}/* rows selected: the chips keep their space, so the table doesn't jump */.wlpair:not(.wide) .ltbar.sel{position:relative}.wlpair:not(.wide) .ltbar.sel .wlchips{display:flex;visibility:hidden;margin-right:150px}.wlpair:not(.wide) .ltbar.sel .ltacts{position:absolute;inset:0 0 auto;min-height:32px;padding:0 4px 0 16px}.wlpair:not(.wide) .ltbar.sel .ltbtn{height:32px}.wlpair:not(.wide) .wlchip{min-height:32px;padding:6px 11px}
 .wlpair:not(.wide) .ltbar:not(.sel) .ltacts{flex:none;gap:2px;min-height:32px}.wlpair:not(.wide) .ltbar:not(.sel) .ltbtn{width:32px;height:32px;padding:0;justify-content:center;margin:0}.wlpair:not(.wide) .ltbar:not(.sel) .ltbtn.d{margin-left:4px}.wlpair:not(.wide) .ltbar:not(.sel) .ltbl{display:none}}
 .app.dark .tcard.wlmode>.pager{border-color:#2E3C43}
+/* narrower pages, such as desktop view on a phone (Gunkhaz, 23 Dec 2026): still side by side, nothing dropped. The added date sits under the Active switch, the ex-date or maturity in the middle under the yield bar */
+@media (min-width:960px) and (max-width:1299px){
+.wlpair:not(.wide) .ltt .htr{grid-template-columns:minmax(0,1fr) 98px 74px 56px;gap:0 8px}.wlpair:not(.wide) .lti .htr{grid-template-columns:minmax(0,1fr) 126px 71px 56px}
+.wlpair:not(.wide) .ltt .hth>:nth-child(5),.wlpair:not(.wide) .lti .hth>:nth-child(6),.wlpair:not(.wide) .lti .hth>:nth-child(7){display:none}
+.wlpair:not(.wide) .htr .n[data-l=Added]{grid-row:1;grid-column:-2/-1;align-self:center;font-size:11px;line-height:13px;white-space:nowrap;transform:translateY(11px)}.wlpair:not(.wide) .htr .lts{grid-row:1;grid-column:-2/-1;align-self:center;text-align:right;line-height:0;transform:translateY(-8px)}.wlpair:not(.wide) .hth>:last-child{text-align:right}
+.wlpair:not(.wide) .lti .htr .n[data-l="Ex-date / maturity"]{grid-row:2;grid-column:1/-1;align-self:end;justify-self:center;margin-left:35px;font-size:10.5px;line-height:inherit;white-space:nowrap;transform:translateY(-1px)}.wlpair:not(.wide) .ltl{gap:2px 6px}.wlpair.wlpair:not(.wide) .ltl small,.wlpair.wlpair:not(.wide) .htr .n[data-l="Ex-date / maturity"] small{font-size:10.5px}.wlpair:not(.wide) .htn,.wlpair:not(.wide) .htn>*{min-width:0}.wlpair:not(.wide) .htn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wlpair:not(.wide) .lti .htr .n.mu[data-l="Ex-date / maturity"]{display:none}
+.wlpair:not(.wide) .htr .n[data-l="Ex-date / maturity"] small{display:inline}.wlpair:not(.wide) .htr .n[data-l="Ex-date / maturity"] small.cxs{display:none!important}.wlpair:not(.wide) .htr .n[data-l="Ex-date / maturity"] small:not(:empty)::before{content:' · '}.wlpair:not(.wide) .htr .n[data-l="Ex-date / maturity"] .cxp{display:inline}
+}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){

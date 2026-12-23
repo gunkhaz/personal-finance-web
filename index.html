@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-h/3rtGKKAcVNznbiQG1LiWVHR2TSGywiEgTjCB5xZk8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-FtdqiXds6YB9hJMv864X1ltOwTXxly+bFHPAeM8dkkg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4127,10 +4127,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 
       // ================= Budget planner =================
       if (self.state.bpGrp == null) { self.state.bpGrp = 0; st.bpGrp = 0; } if (self.state.bpYear == null) { self.state.bpYear = YNOW; st.bpYear = YNOW; }
-      // Subscription projection account group (Gunkhaz, 23 Dec 2026): All, Personal or Business; a subscription keeps its group in r[4] (none = All only)
-      if (self.state.subGrp == null) { self.state.subGrp = 0; st.subGrp = 0; }
-      var SGL = ['All'].concat(PGRP), SG = SGL[(+st.subGrp || 0) % SGL.length];
-      function subIn(r) { return SG === 'All' || (Array.isArray(r) && r[4] === SG); }
+      // Subscription projection account group (Gunkhaz, 23 Dec 2026): Personal or Business only, no All; a subscription keeps its group in r[4].
+      // One with no group yet shows under the first group until it is edited (the saved row is not changed).
+      if (self.state.subG == null) { self.state.subG = 0; st.subG = 0; }
+      var SGL = PGRP.slice(), SG = SGL[(+st.subG || 0) % SGL.length];
+      function subIn(r) { if (!Array.isArray(r)) return false; var g = SGL.indexOf(r[4]) >= 0 ? r[4] : SGL[0]; return g === SG; }
       var BP = { g: Math.min(1, +st.bpGrp || 0), y: +st.bpYear || YNOW, m: st.bpMon == null ? MNOW : +st.bpMon, hide: st.bpHide !== false, open: st.bpOpen || {}, add: st.bpAdd || '' };
       function bpSet(o) { self.setState(o); }
       var bpG = PGRP[BP.g];
@@ -4470,7 +4471,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           cols: [['Name', 0], ['Category', 1, 'scat'], ['($)', 2, 'cur', 0, 'fx'], ['Amount per year', 3, 'n', 0, 'fx'], ['Account group', 4, 'sgrp', 0, 'pop'], ['Per year', function (r) { return f2(+r[3] || 0) + ' ' + (r[2] || MAINC); }, 'ntx', 1], ['Year · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])); }, 'n', 1], ['Month · ' + SC, function (r) { return inSC(toIDR(+r[3] || 0, r[2])) / 12; }, 'n', 1]], extra: [],
           req: [0, 1, 2, 3, 4],
           lists: function (ty) { if (ty === 'scat') return ['All'].concat(budCats); if (ty === 'sgrp') return PGRP.slice(); return null; },
-          addDef: function (v) { v[0] = ''; v[1] = 'All'; v[2] = MAINC; v[4] = SG === 'All' ? PGRP[0] : SG; },
+          addDef: function (v) { v[0] = ''; v[1] = 'All'; v[2] = MAINC; v[4] = SG; },
           sums: function (vis, sm) { var y = inSC(sumBy(vis, function (r) { return toIDR(+r[3] || 0, r[2]); })); return [sm('Per year · ' + SC, y), sm('Per month · ' + SC, y / 12)]; } }
       };
       // ---- Split expenses (Gunkhaz, 5 Dec 2026; from the Excel "Tagihan" sheets) ----
@@ -4764,7 +4765,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
               return { r: r, name: c[1] ? c[1].v : '', cat: c[2] ? c[2].v : '', orig: c[3] ? String(c[3].v) : '', y: num(4), m: num(5) }; });
             if (!(lsS.sort && lsS.sort.length)) sRows.sort(function (a, b) { return b.y - a.y; });
             var sMax = Math.max.apply(null, [0].concat(sRows.map(function (x) { return x.y; }))), sTot = sumBy(sRows, function (x) { return x.y; });
-            subT.isSubB = true; subT.subBEmpty = !sRows.length; subT.subSels = [Object.assign(sel('Account group', SGL, 'subGrp', { __drop: true }), { notYear: true, isYear: false })];
+            subT.isSubB = true; subT.subBEmpty = !sRows.length; subT.subSels = [Object.assign(sel('Account group', SGL, 'subG', { __drop: true }), { notYear: true, isYear: false })];
             // key figures in their own boxes at the top (Gunkhaz, 3 Dec 2026)
             var sPaid = sRows.filter(function (x) { return x.y >= 0.005; });
             subT.subStats = [{ k: 'Per month · ' + SC, v: f2(sTot / 12), c: sTot > 0.005 ? 'pos' : '' }, { k: 'Per year · ' + SC, v: f2(sTot), c: sTot > 0.005 ? 'pos' : '' }, { k: 'Subscriptions', v: String(sPaid.length) + (sRows.length > sPaid.length ? ' paid · ' + (sRows.length - sPaid.length) + ' free' : ''), c: '' }];
@@ -7664,7 +7665,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   // ---------- page choices (users/{uid}/prefs/ui): header selections, ledger sort and filters, chart types, last page ----------
   var PREF = ['sheet', 'setTab', 'cur', 'grp', 'month', 'year', 'view', 'start', 'end', 'budIdx', 'budSort', 'bfMode', 'ieCat', 'bsBy', 'bsCnt', 'ieType', 'ieTop', 'ieSort', 'accIdx', 'accSort', 'invM', 'balAt', 'balDate', 'invK', 'invSort', 'bsIdx',
     'rGrp', 'rCur', 'rYear', 'rView', 'rCat', 'rChart', 'bCur', 'bGrp', 'refs', 'bsCntB', 'pGrp', 'pInc', 'pCur', 'sTk', 'sYear', 'sCur', 'wlPm', 'psAc', 'wlMore', 'sQ', 'frRep', 'frTf', 'frPx', 'frImp', 'cmpT', 'cmpTy', 'lot', 'senti', 'pv', 'recCt', 'recSort', 'recCat', 'aGrp', 'catTy', 'led',
-    'bpGrp', 'bpYear', 'bpMon', 'bpHide', 'bpOpen', 'budInc', 'subCur', 'budIncs', 'dsCur', 'splPick', 'splCur', 'budOpen', 'splHideDone', 'subGrp'];
+    'bpGrp', 'bpYear', 'bpMon', 'bpHide', 'bpOpen', 'budInc', 'subCur', 'budIncs', 'dsCur', 'splPick', 'splCur', 'budOpen', 'splHideDone', 'subG'];
   var LED_KEEP = ['sort', 'filters', 'extra', 'spec', 'fx', 'cols', 'hide', 'show'];
   function prefs(c) {
     var s = c.state, o = {};

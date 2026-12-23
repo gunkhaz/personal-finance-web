@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-aCB0EewBAIPk11H6mnVwf9oDkuq4+oWvYjI5ozFx28U=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Bq3rrnGwWY20FM5wbrQTGKdjsZFpqR+oS3DHN6+WiSo=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2061,6 +2061,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       };
       if (!d.dbt.mkt) d.dbt.mkt = self.mktLoad();
       // asset types (5 Dec 2026): starter list, saved with Settings so Gunkhaz can edit it
+      // fixed income reference (23 Dec 2026): instrument whose buys get Maturity date and Coupon rate in the entry form; starts on Bond when there is one
+      if (Array.isArray(d.dbt.refs) && !d.dbt.refs.some(function (r) { return r[0] === 'Coupon'; })) { var fiI = (d.dbt.instrument || []).map(function (r) { return r[0]; }).filter(function (x) { return x === 'Bond'; })[0] || ''; d.dbt.refs = d.dbt.refs.slice(); d.dbt.refs.splice(3, 0, ['Coupon', fiI]); }
       if (!Array.isArray(d.dbt.assetTypes)) d.dbt.assetTypes = ['Property', 'Vehicle', 'Electronics', 'Appliance', 'Furniture', 'Equipment', 'Jewellery', 'Collectibles', 'Other'].map(function (x) { return [x]; });
       // Always live (v1.30, Gunkhaz): no Manual mode for exchange rates or market prices.
       d.dbt.fx = Object.assign({}, d.dbt.fx, { mode: 'Live' }); d.dbt.mkt = Object.assign({}, d.dbt.mkt, { mode: 'Live' });
@@ -2414,6 +2416,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     function incAccts() { return acctsOf(['Bank']); }
     function transferPairs() { var a = incAccts(), o = []; a.forEach(function (x) { a.forEach(function (y) { if (x !== y) o.push(x + '  --> ' + y); }); }); return o; }
     function budHier(main) { var o = [main]; expList.filter(function (c) { return excl.indexOf(c) < 0; }).forEach(function (c) { o.push(c); dbt.sub.forEach(function (r) { if (r[0] === 'Expense' && r[1] === c && r[2]) o.push(' - ' + r[2]); }); }); return o; }
+    var FI_NAME = 'Fixed Income'; // umbrella name for bonds and lending (Gunkhaz choosing the final name, 23 Dec 2026): change it here only
     function refV(k, def) { var v = def; dbt.refs.forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
     var byAcct = {};
     d.tx.forEach(function (t) { (byAcct[t[4]] = byAcct[t[4]] || []).push(t); });
@@ -5831,7 +5834,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         } else if (kind === 'accTy') {
           T.accTypes = accTypes.map(function (t) { return t === o ? n : t; }); trows('grouping', col(0)); rows('tx', col(3));
         } else if (kind === 'ins') {
-          trows('instrument', col(0)); trows('broker', col(2)); trows('refs', col(1, function (r) { return r[0] === 'Forex'; }));
+          trows('instrument', col(0)); trows('broker', col(2)); trows('refs', col(1, function (r) { return r[0] === 'Forex' || r[0] === 'Coupon'; }));
           ['trading', 'investing', 'watch', 'watchInv'].forEach(function (k) { rows(k, col(2)); });
         } else if (kind === 'aty') {
           T.assetTypes = (Array.isArray(T.assetTypes) ? T.assetTypes : ASSET_DEF.map(function (q) { return [q]; })).map(function (r) { return r[0] === o ? [n].concat(r.slice(1)) : r; }); rows('assets', col(2));
@@ -5993,7 +5996,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           addPh: 'Add asset type', addVal: addv('assetTypes'), addChange: addvCh('assetTypes'),
           add: guard(function () { var v = (self.state.addv.assetTypes || '').trim(); if (!v) return; if (aTy.some(function (r) { return String(r[0]).toLowerCase() === v.toLowerCase(); })) { note(v + ' is already there.'); return; } putDbt('assetTypes', aTy.concat([[v]]), { addv: clearAdd('assetTypes') }); }) }));
         // Linked Investment Categories (2 Dec 2026, Gunkhaz): back in the Investing tab, renamed; stored keys unchanged.
-        B.push(grid('refs', 'Linked Investment Categories', 'Categories the entry form uses for investment gains and fees.', [{ label: 'References', ty: 't', ro: true, disp: { 'Investment Income': 'Investment Income Category', 'Gain Sub': 'Capital Gain Sub-Category', 'Forex': 'Forex Instrument Refs', 'Expense': 'Investment Expense Category', 'Fee Sub': 'Capital Expense Sub-Category' } }, { label: 'Category or sub category', ty: 't', optsFn: function (r) { var f = function (ty, cat) { return dbt.sub.filter(function (s) { return s[0] === ty && s[1] === cat; }).map(function (s) { return s[2]; }); }; if (r[0] === 'Investment Income') return incList; if (r[0] === 'Expense') return expList; if (r[0] === 'Gain Sub') return f('Income', refV('Investment Income', 'Passive')); if (r[0] === 'Fee Sub') return f('Expense', refV('Expense', 'Investment')); if (r[0] === 'Forex') return dbt.instrument.map(function (x) { return x[0]; }); return null; } }], { fixed: true }));
+        B.push(grid('refs', 'Linked Investment Categories', 'Categories the entry form uses for investment gains and fees.', [{ label: 'References', ty: 't', ro: true, disp: { 'Investment Income': 'Investment Income Category', 'Gain Sub': 'Capital Gain Sub-Category', 'Forex': 'Forex Instrument Refs', 'Coupon': FI_NAME + ' Instrument Refs', 'Expense': 'Investment Expense Category', 'Fee Sub': 'Capital Expense Sub-Category' } }, { label: 'Category or sub category', ty: 't', optsFn: function (r) { var f = function (ty, cat) { return dbt.sub.filter(function (s) { return s[0] === ty && s[1] === cat; }).map(function (s) { return s[2]; }); }; if (r[0] === 'Investment Income') return incList; if (r[0] === 'Expense') return expList; if (r[0] === 'Gain Sub') return f('Income', refV('Investment Income', 'Passive')); if (r[0] === 'Fee Sub') return f('Expense', refV('Expense', 'Investment')); if (r[0] === 'Forex' || r[0] === 'Coupon') return dbt.instrument.map(function (x) { return x[0]; }); return null; } }], { fixed: true }));
         B.push(grid('broker', 'Investment brokers and fees', 'Buy and sell fees in percent for each broker.', [{ label: 'Broker', ty: 't', opts: acctsOf(['Broker']) }, { label: 'Type', ty: 't', opts: ['Trading', 'Investing'] }, { label: 'Instrument', ty: 't', opts: dbt.instrument.map(function (r) { return r[0]; }) }, { label: 'Buy fee (%)', ty: 'p' }, { label: 'Sell fee (%)', ty: 'p' }]));
         B.push(grid('payment', 'Payment accounts', 'Statement day, due day, monthly interest and minimum payment for each credit or receivable account.', [{ label: 'Account', ty: 't', opts: acctsOf(['Credit', 'Outstanding']) }, { label: 'Statement day', ty: 'n' }, { label: 'Due day', ty: 'n' }, { label: 'Interest (%)', ty: 'p' }, { label: 'Minimum payment (%)', ty: 'p' }]));
       }
@@ -6054,6 +6057,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var BOPT = ['Previous', 'Current', 'Next', 'Non-Budget'], CTYPES = ['Lump Sum', 'Flat', 'Effective', 'Annuity'], FXT = ['Long', 'Short'];
       var MIDX = MIDXALL;
       var FXI = refV('Forex', 'Forex');
+      // fixed income (Gunkhaz, 23 Dec 2026): the instrument set in Settings > Linked Investment Categories gets Maturity date (ledger r[8]) and Coupon rate (r[19])
+      var CPI = refV('Coupon', '');
       function setF(p) { self.setState({ form: Object.assign({}, self.state.form, p) }); }
       // a row being edited or typed in by hand must be finished (✓) or removed (×) before anything else
       // leaving a row mid-edit discards only that row's unsaved changes (back to before the pencil or +); every other row stays
@@ -6088,7 +6093,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var SUG = {}; function sug(k, v, why) { if (v && val[k] !== v) SUG[k] = { v: v, t: 'Use ' + v + (why ? ' (' + why + ')' : '') }; }
       var LOTC = { Forex: 100000, Stock: 100, Crypto: 1 };
       fields.forEach(function (f) { val[f[0]] = f[4]; });
-      var PIF = 'Paid in Full', NFP = 'Not Fully Paid', splitOn = false, splitCats = [], isCredit = false, asOn = false, asKeep = true, asX = -1, isForex = false, held = { qty: 0, cost: 0, rows: [] }, payItems = [], unit = 1;
+      var PIF = 'Paid in Full', NFP = 'Not Fully Paid', splitOn = false, splitCats = [], isCredit = false, asOn = false, asKeep = true, asX = -1, isForex = false, isCpn = false, cpNew = false, held = { qty: 0, cost: 0, rows: [] }, payItems = [], unit = 1;
       // once the function is picked every field shows, greyed out until the function type is picked too
       // 1 Dec 2026 (Gunkhaz): the Excel positions stay, with the earlier availability: every field shows from the start and stays greyed
       // until Function, then Function type, are picked (no function yet: the Transaction layout is shown, all greyed)
@@ -6179,6 +6184,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var q = push('qty', 'Quantity (' + (unit > 1 ? 'lots' : uWord) + ')', 'number', null, '', qHelp);
         push('unit', 'Quantity in', 'check', ['Shares', 'Lot'], 'Lot', 'Lots (1 lot = ' + fN(lotN, 0) + ' ' + uWord + ')', lotN > 1 ? '' : ins ? 'No lots' : 'Instrument'); if (lotN <= 1) val.unit = 'Shares';
         if (isForex) { push('fxt', 'Forex type', 'sel', FXT, 'Long'); push('fxr', 'Forex rate', 'number', null, ''); }
+        isCpn = !!CPI && ins === CPI; if (isCpn) { var cpOff = oc !== 'Open' ? 'Open' : held.qty ? 'Set on position' : ''; cpNew = !cpOff; push('mat', 'Maturity date', 'date', null, '', '', cpOff); push('cpn', 'Coupon rate (%)', 'number', null, '', '', cpOff); }
         var shares = (+q || 0) * unit;
         // Average price of what is held; Quantity in shares (lots in brackets), clicking sets it in shares; Value green for a gain on a sale, red for a loss
         var avgP = held.qty ? held.cost / held.qty : 0, valIv = (+pr || 0) * shares, gl0 = oc === 'Close' && held.qty && +pr ? ((+pr || 0) - avgP) * shares : 0;
@@ -6191,7 +6197,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // no function: every field but Date, Budget period (needs Date) and Function is greyed; function but no type: Function type opens too
       if (blank || ghost) fields.forEach(function (f) { if (f[0] === 'date' || f[0] === 'bper') return; f[4] = ''; f[5] = blank ? 'Function' : 'Function type'; f[6] = true; val[f[0]] = ''; });
       fn = fnReal; ft = ftReal; if (blank) ftl = []; if (ghost) { tips = []; SUG = {}; }
-      var DEPS0 = fn === 'Investment' ? { account: ['inst', 'name', 'market', 'cur', 'qty'], inst: ['name', 'market', 'qty'], oc: ['name', 'market', 'qty', 'price'], name: ['market', 'qty', 'cur'] } : fn === 'Payment' ? { obl: ['src', 'cp', 'list', 'amount', 'cur'], cp: ['list', 'amount'], list: ['amount'] } : { atype: ['account', 'cur', 'ctype', 'rate'], account: ['cur'],  category: ['sub'], from: ['to', 'cur'] }; var DEPS = Object.assign({ date: ['bper'] }, DEPS0);
+      var DEPS0 = fn === 'Investment' ? { account: ['inst', 'name', 'market', 'cur', 'qty', 'mat', 'cpn'], inst: ['name', 'market', 'qty', 'mat', 'cpn'], oc: ['name', 'market', 'qty', 'price', 'mat', 'cpn'], name: ['market', 'qty', 'cur', 'mat', 'cpn'] } : fn === 'Payment' ? { obl: ['src', 'cp', 'list', 'amount', 'cur'], cp: ['list', 'amount'], list: ['amount'] } : { atype: ['account', 'cur', 'ctype', 'rate'], account: ['cur'],  category: ['sub'], from: ['to', 'cur'] }; var DEPS = Object.assign({ date: ['bper'] }, DEPS0);
       function numIn(str) {
         var T = NDOT ? '.' : ',', Dc = NDOT ? ',' : '.', neg = /^\s*-/.test(str);
         var t = String(str).split(T).join('').replace(new RegExp('[^0-9' + (Dc === '.' ? '\\.' : Dc) + ']', 'g'), '');
@@ -6201,12 +6207,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       }
       var DEFV = { split: 'one category', asset: 'not an asset', bper: 'the month of the date', sub: 'None', desc: 'left blank', notes: 'left blank', merch: 'left blank', debtor: 'left blank', terms: fn === 'Transaction' ? '1' : '0', ctype: 'Lump Sum', rate: '0%', market: 'none', type: 'left blank', life: '0', dep: '0%' };
       function boxTxt(t) { var SP = { 'Open': 'Only when opening', 'Receivable': 'Only for receivable', 'Set on position': 'Set on your position', 'None for category': 'No sub-categories', 'Set on the asset': 'Taken from the asset', 'Auto Yes': 'Yes (set by type and amount)', 'Auto No': 'No (set by type and amount)', 'No lots': 'No lots', 'Nothing held': 'Nothing held', 'Nothing to pick': 'Nothing to pick' }; return SP[t] || 'Select ' + t + ' first'; }
-      var DP2 = ['amount', 'price', 'fxr', 'rate', 'dep', 'aval'];
+      var DP2 = ['amount', 'price', 'fxr', 'rate', 'dep', 'aval', 'cpn'];
       out.formFields = fields.map(function (f, n) {
         var k = f[2];
         var isN = k === 'number', disp = f[4] == null ? '' : String(f[4]);
         if (isN) { var typed = F.v[f[0] + '__d']; disp = typed != null ? typed : (disp !== '' && isFinite(+disp) ? fN(+disp, 8, 0) : disp); }
-        var isReq = fn === '' && f[0] === 'cur' ? true : (['date', 'grp', 'atype', 'account', 'category', 'cur', 'amount', 'from', 'to', 'obl', 'src', 'cp', 'list', 'inst', 'oc', 'name', 'price', 'qty', 'unit', 'fxt', 'fxr'].indexOf(f[0]) >= 0 || (asOn && ['aname', 'aval'].indexOf(f[0]) >= 0 && !(f[0] === 'aval' && asX >= 0))), dft = isReq ? '' : (DEFV[f[0]] || ''), sg = SUG[f[0]];
+        var isReq = fn === '' && f[0] === 'cur' ? true : (['date', 'grp', 'atype', 'account', 'category', 'cur', 'amount', 'from', 'to', 'obl', 'src', 'cp', 'list', 'inst', 'oc', 'name', 'price', 'qty', 'unit', 'fxt', 'fxr', 'mat', 'cpn'].indexOf(f[0]) >= 0 || (asOn && ['aname', 'aval'].indexOf(f[0]) >= 0 && !(f[0] === 'aval' && asX >= 0))), dft = isReq ? '' : (DEFV[f[0]] || ''), sg = SUG[f[0]];
         return { key: f[0], label: f[1], lcls: isReq ? 'req' : 'opt', hasDef: !!dft, defTxt: dft ? 'Default: ' + dft : '', hasSug: !!sg, sugTxt: sg ? sg.t : '', useSug: sg ? function () { var v = Object.assign({}, self.state.form.v); v[f[0]] = sg.v; if (k === 'number') v[f[0] + '__d'] = numLive(numDone(sg.v, 2)); (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); setF({ v: v, tip: '' }); } : null, isCal: k === 'date' || k === 'month', calTxt: k === 'month' ? (f[4] === 'NB' ? 'Non-Budget' : f[4] ? mYr(f[4]) : 'Month of the date') : (f[4] ? dmy(f[4]) : 'Pick a date'), calCls: 'calf' + (f[4] ? '' : ' ph'), calOpen: function (e) { if (f[6]) return; openCal({ src: 'f', k: f[0], mode: k === 'month' ? 'm' : 'd', v: f[4] || '' }, e); }, isDate: false, today: function () { var n = new Date(), iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); var v = Object.assign({}, self.state.form.v); v[f[0]] = iso; setF({ v: v, tip: '' }); }, isSel: k === 'sel', isInp: k !== 'sel' && k !== 'combo' && k !== 'check' && k !== 'date' && k !== 'month', isOff: !!f[6], isMiss: !f[6] && !!F.missOn && isReq && (disp === '' || (['amount', 'price', 'qty'].indexOf(f[0]) >= 0 && !(+f[4] > 0))), isCombo: k === 'combo', isChk: k === 'check', checked: k === 'check' && disp === (f[3] || [])[1], chkLbl: k === 'check' ? (f[5] || '') : '', options: (f[3] || []).map(String), itype: k === 'combo' || isN ? 'text' : k, value: disp, ph: isN ? (f[0] === 'terms' ? 'e.g. 3' : f[0] === 'rate' || f[0] === 'dep' ? (NDOT ? 'e.g. 1,5' : 'e.g. 1.5') : f[0] === 'qty' || f[0] === 'life' ? 'e.g. 10' : (NDOT ? 'e.g. 1.250.000,50' : 'e.g. 1,250,000.50')) : '', lid: 'fl' + n, help: k === 'check' || f[6] ? '' : (f[5] || ''), hasHelp: false, needTxt: f[6] ? (f[5] || '') : '',
           change: function (e) { if (ghost || f[6]) return; var v = Object.assign({}, self.state.form.v); if (k === 'check') { var nu = (f[3] || [])[e.target.checked ? 1 : 0]; if (f[0] === 'unit' && nu !== v.unit && +v.qty) { var cq = nu === 'Lot' ? +v.qty / lotN : +v.qty * lotN; cq = Math.round(cq * 1e8) / 1e8; v.qty = String(cq); v.qty__d = fN(cq, 8, 0); } v[f[0]] = nu; setF({ v: v, tip: '' }); return; } if (isN) { var nf = numIn(e.target.value); v[f[0]] = nf.raw; v[f[0] + '__d'] = nf.disp; } else v[f[0]] = e.target.value; (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); if (f[0] === 'grp') { Object.keys(v).forEach(function (kk) { if (['date', 'bper', 'grp', 'cur', 'amount', 'amount__d'].indexOf(kk) < 0) delete v[kk]; }); } setF({ v: v, tip: '' }); },
           // Excel-style: while typing the box keeps what was typed (1.234,6); leaving it pads money values to 2 decimals (1.234,60)
@@ -6286,13 +6292,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           var pr2 = +val.price || 0, sh = val.shares || 0, nm2 = String(val.name || '').toUpperCase();
           if (!val.account) miss.push('Investment account'); if (!val.inst) miss.push('Instrument'); if (!nm2) miss.push('Name'); if (!(pr2 > 0)) miss.push(val.oc === 'Open' ? 'Entry price' : 'Exit price'); if (!(sh > 0)) miss.push('Quantity');
           if (isForex && !val.fxr) miss.push('Forex rate');
+          if (cpNew) { if (!val.mat) miss.push('Maturity date'); if (val.cpn === '' || val.cpn == null) miss.push('Coupon rate'); if (!miss.length && String(val.mat) <= String(val.date)) { warn('The maturity date must be after the buy date.'); return; } }
           if (!miss.length && val.oc === 'Close' && sh > held.qty + 1e-9) e = 'You only hold ' + f2(held.qty) + ' of ' + nm2 + '.';
           if (!miss.length && !e) {
             var fee = pr2 * sh * brokerFee(val.account, val.inst, val.oc === 'Open' ? 3 : 4), qtxt = '[' + f2(+val.qty) + ' ' + (unit > 1 ? 'Lot' : 'Shares') + ' @' + f2(pr2) + ']', fe = fx(fee, val.cur, val.account);
             add.logs.push(lg(val.date, per0, 'Expense', 'Broker', val.account, refV('Expense', 'Investment'), refV('Fee Sub', 'Charges'), 'Fees (' + val.oc + ') ' + nm2, '', jn(qtxt, fxNote(val.account, fee)), fe.c, -fe.a));
             var ret = 0;
             if (val.oc === 'Close') { ret = (pr2 - held.cost / held.qty) * sh; var re = fx(ret, val.cur, val.account); add.logs.push(lg(val.date, per0, ret <= 0 ? 'Expense' : 'Income', 'Broker', val.account, ret <= 0 ? refV('Expense', 'Investment') : refV('Investment Income', 'Passive'), ret <= 0 ? refV('Fee Sub', 'Charges') : refV('Gain Sub', 'Capital Gain'), (ret <= 0 ? 'Loss on ' : 'Gain on ') + nm2, '', jn(qtxt, fxNote(val.account, ret)), re.c, re.a)); }
-            add.inv.push({ method: ft, oc: val.oc, rows: held.rows, avgQty: held.qty, avgEntry: held.qty ? held.cost / held.qty : 0, row: [val.date, ft, val.oc, val.account, val.inst, nm2, val.cur, sh, pr2, val.market || held.mi || '', isForex ? val.fxt : '', isForex ? +val.fxr : '', pr2 * sh] });
+            add.inv.push({ method: ft, oc: val.oc, rows: held.rows, avgQty: held.qty, avgEntry: held.qty ? held.cost / held.qty : 0, row: [val.date, ft, val.oc, val.account, val.inst, nm2, val.cur, sh, pr2, val.market || held.mi || '', isForex ? val.fxt : '', isForex ? +val.fxr : '', pr2 * sh, cpNew ? val.mat : '', cpNew ? (+val.cpn || 0) / 100 : ''] });
           }
         }
         if (miss.length) { warn('Found empty value in: ' + miss.join(', ') + '.'); return; }
@@ -6335,7 +6342,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           if (iv.oc === 'Open') {
             // forex (Excel Function_Investment): r[17] Forex Type, r[18] Forex Rate; a top-up averages the rate like the price
             if (iv.rows.length) { var h = a[iv.rows[0]].slice(), q0 = +h[6] || 0, nq = q0 + R[7]; h[5] = (h[5] * q0 + R[8] * R[7]) / nq; if (R[10]) { while (h.length < 19) h.push(null); var fr0 = +h[18] || 0; h[18] = fr0 ? (fr0 * q0 + (+R[11] || 0) * R[7]) / nq : +R[11] || 0; if (!h[17]) h[17] = R[10]; } h[6] = nq; a[iv.rows[0]] = calcRow(lname, h); }
-            else a.push(calcRow(lname, [R[0], R[3], R[4], R[5], R[6], R[8], R[7], 'HOLD', null, R[9], null, null, null, null, null, null, null, R[10] || null, R[10] ? +R[11] || 0 : null]));
+            else a.push(calcRow(lname, [R[0], R[3], R[4], R[5], R[6], R[8], R[7], 'HOLD', R[13] || null, R[9], null, null, null, null, null, null, null, R[10] || null, R[10] ? +R[11] || 0 : null, +R[14] > 0 ? +R[14] : null]));
           } else {
             var need = R[7];
             iv.rows.forEach(function (ix) { if (need <= 1e-9) return; var h2 = a[ix].slice(), q = +h2[6] || 0; if (q <= need + 1e-9) { h2[7] = 'SOLD'; h2[8] = R[0]; h2[10] = R[8]; a[ix] = calcRow(lname, h2); need -= q; } else { var sold = h2.slice(); sold[6] = need; sold[7] = 'SOLD'; sold[8] = R[0]; sold[10] = R[8]; h2[6] = q - need; a[ix] = calcRow(lname, h2); a.push(calcRow(lname, sold)); need = 0; } });
@@ -6359,7 +6366,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         { k: 'logs', title: 'Logs', head: ['Date', 'Budget Period', 'Transaction Type', 'Account List', 'Account', 'Category', 'Sub Category', 'Description', 'Merchant', 'Notes', '($)', 'Amount'], map: function (r) { return r.slice(0, 12); } },
         { k: 'obl', title: 'Obligations', head: ['Date', 'Obligations Type', 'Account', 'Description', 'Counterparty', 'Notes', '($)', 'Principal', 'Credit Type', 'Credit Interest', 'Credit Term', 'Next Payment', 'Total Debt/Owed'], map: function (o) { var r = o.row, nx = r2o(conv(+r[12] || 0, r[5])), tt = r2o(conv(+r[13] || 0, r[5])); return o.kind === 'Credit' ? [r[0], 'Credit', r[1], r[2], r[3], r[4], r[5], ngv(r[6]), r[7], pct(r[8]), r[9], ngv(nx), ngv(tt)] : [r[0], 'Receivable', r[1], r[2], r[3], r[4], r[5], r[6], r[8], pct(r[9]), r[10], nx, tt]; } },
         { k: 'pay', title: 'Payment', head: ['Date', 'Payment Type', 'Account', 'Description', 'Counterparty', 'Notes', 'Credit Type', '($)', 'Total Debt/Owed', 'Next Payment', 'Payment Status', 'Remaining Debt/Owed'], map: function (p) { return p.row; } },
-        { k: 'inv', title: 'Investment', head: ['Buy/Sell Date', 'Method', 'Open/Close', 'Account', 'Instrument', 'Name', '($)', 'Qty', 'Entry/Exit Price', 'Market Index', 'Forex Type', 'Forex Rate', 'Value Invested'], map: function (iv) { return iv.row; } },
+        { k: 'inv', title: 'Investment', head: ['Buy/Sell Date', 'Method', 'Open/Close', 'Account', 'Instrument', 'Name', '($)', 'Qty', 'Entry/Exit Price', 'Market Index', 'Forex Type', 'Forex Rate', 'Value Invested', 'Maturity Date', 'Coupon Rate (%)'], map: function (iv) { var r = iv.row.slice(); while (r.length < 15) r.push(''); r[14] = r[14] === '' || r[14] == null ? '' : pct(r[14]); return r; } },
         { k: 'ast', title: 'Assets', head: ['Purchase Date', 'Name', 'Types', 'Asset Value', 'Currency', 'In Possession', 'Useful Life', 'Depreciation %', 'Projected Final Value', 'Paid From', 'Notes'], map: function (r) { return r.slice(0, 11).map(function (v, j) { return j === 7 ? pct(v) : j === 5 ? (String(v) === 'No' || v === 'Sold' || v === 'Disposed' ? 'No' : 'Yes') : v; }); } }
       ].map(function (t) { var n = (PV[t.k] || []).length; return { k: t.k, title: t.title + ' (' + n + ')', empty: n === 0, canAdd: t.k !== 'ast', addLbl: { logs: 'Add a log row by hand', obl: 'Add an obligation row by hand', pay: 'Add a payment row by hand', inv: 'Add an investment row by hand', ast: 'Add an asset row by hand' }[t.k], add: function () { addRow(t.k); }, addCls: F.edr ? 'pvadd off' : 'pvadd', addDis: F.edr ? 'true' : 'false', head: t.head.concat(['', '']), rows: (PV[t.k] || []).map(function (x, i) { var raw = t.map(x); if (x && x.noKind) { raw = raw.slice(); raw[1] = ''; } return { i: i, raw: raw, cells: raw.map(function (v, j) { return { v: fmtCell(t.k, j, v), cls: cellCls(t.k, x, j, v) }; }), remove: rm(t.k, i) }; }) }; });
       // the log rows that belong to a hand-added row: a credit is an expense on the credit account, a receivable is a transfer to the receivable account,
@@ -6377,7 +6384,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (k === 'logs') { np.logs.push([td, td.slice(0, 7) + '-01', null, null, null, null, '', '', '', '', MAINC, 0, 0, '']); ngl.push(gid); }
         else if (k === 'ast') { np.ast.push(calcRow('Assets', [td, '', null, 0, MAINC, 'Owned', 0, 0, null, null, null, null, null])); ngaA = (F0.ga || []).concat([gid]); }
         else if (k === 'pay') np.pay.push({ kind: 'Credit', noKind: true, g: gid, man: true, idx: null, full: false, paid: 0, row: [td, 'Credit', null, '', '', '', 'Lump Sum', MAINC, 0, 0, NFP, 0] });
-        else if (k === 'inv') np.inv.push({ method: 'Trading', noKind: true, oc: 'Open', g: gid, man: true, rows: [], avgQty: 0, avgEntry: 0, row: [td, 'Trading', 'Open', null, null, '', MAINC, 0, 0, '', '', '', 0] });
+        else if (k === 'inv') np.inv.push({ method: 'Trading', noKind: true, oc: 'Open', g: gid, man: true, rows: [], avgQty: 0, avgEntry: 0, row: [td, 'Trading', 'Open', null, null, '', MAINC, 0, 0, '', '', '', 0, '', ''] });
         else np.obl.push({ kind: 'Credit', noKind: true, g: gid, man: true, row: calcRow('Credit', [td, null, '', '', '', MAINC, 0, 'Lump Sum', 0, 0, 0, null, null, null, null]) });
         // obligations, payments and investments typed by hand get their linked log rows, as the form does
         if (k !== 'logs' && k !== 'ast') { np.logs = (P0.logs || []).slice(); manLogs(k, np[k][np[k].length - 1]).forEach(function (r) { np.logs.push(r); ngl.push(gid); }); }
@@ -6389,7 +6396,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         // 1 Dec 2026 (Gunkhaz): the sections and their order follow the Excel entry form: Basic (Date, Budget, Function, Function type, Group),
         // Details (primary/secondary account, primary/secondary classification, description, notes, counterparty, list) and Finance
         // (currency, amount or price, terms or quantity, lots, rate type, rate); the app's Asset section follows when Record as asset is ticked
-        var BASIC = ['date', 'bper', 'fn', 'ft', 'grp'], FIN = ['cur', 'amount', 'price', 'terms', 'qty', 'split', 'unit', 'ctype', 'fxt', 'rate', 'fxr', 'life', 'dep'];
+        var BASIC = ['date', 'bper', 'fn', 'ft', 'grp'], FIN = ['cur', 'amount', 'price', 'terms', 'qty', 'split', 'unit', 'ctype', 'fxt', 'rate', 'fxr', 'mat', 'cpn', 'life', 'dep'];
         var OPT = ['desc', 'notes', 'merch', 'debtor', 'market', 'terms', 'sub', 'fxr', 'fxt', 'split', 'asset', 'apos', 'type', 'life', 'dep', 'bper', 'ctype', 'rate'].concat(asOn ? [] : ['aname']), AST = fn === 'Transaction' ? ['aname', 'type', 'aval', 'life', 'dep'] : [];
         var secs = [{ id: 'basic', title: 'Basic', fields: [] }, { id: 'details', title: 'Details', fields: [] }, { id: 'how', title: 'Finance', fields: [] }, { id: 'asset', title: 'Asset', fields: [] }];
         var selF = sels.map(function (h, ix) { return { key: ix ? 'ft' : 'fn', label: h.label, lcls: 'req', wide: h.mcls, isSel: true, value: h.value, change: h.change, selPh: h.ph, options: h.options, isOff: / off/.test(h.mcls), hasDef: false, hasSug: false, hasHelp: false, isInp: false, isCal: false, isChk: false, isCombo: false }; });
@@ -6497,11 +6504,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           } else if (k === 'inv') {
             var o4 = np.inv[i], c4 = o4.row.slice(), old4 = c4[j], o4n = Object.assign({}, o4);
             if (j === 7 || j === 8 || j === 11) { var nv4 = parseFloat(numIn0(x).raw); if (isNaN(nv4) || nv4 < 0) return; c4[j] = nv4; }
+            else if (j === 14) { var cv4 = parseFloat(numIn0(x).raw); c4[14] = isNaN(cv4) || cv4 < 0 ? '' : cv4 / 100; }
             else if (j === 5) c4[5] = String(x || '').toUpperCase(); else c4[j] = x;
             if (j === 1) { o4n.method = x; o4n.noKind = false; c4[3] = null; c4[4] = null; }
             if (j === 2) o4n.oc = x;
             if (j === 3) { c4[4] = null; c4[6] = curOf[x] || c4[6]; }
-            if (j === 4) { if (x !== FXI) { c4[10] = ''; c4[11] = ''; } else if (!c4[10]) c4[10] = 'Long'; }
+            if (j === 4) { if (x !== FXI) { c4[10] = ''; c4[11] = ''; } else if (!c4[10]) c4[10] = 'Long'; if (x !== CPI) { c4[13] = ''; c4[14] = ''; } }
+            if (j === 2 && x !== 'Open') { c4[13] = ''; c4[14] = ''; }
             c4[12] = (+c4[7] || 0) * (+c4[8] || 0); o4n.row = c4; np.inv[i] = o4n;
             if (j === 0) shiftDays(dDiff(old4, x));
             if (j === 3 && x) { if (o4.man) setSide('inv', o4, x); else if (old4) prop('acct', old4, x); }
@@ -6582,13 +6591,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (j === 9) return { t: 'sel', v: iv[9] || '', o: so([''].concat(MIDX)) };
             if (j === 10) return isFx ? { t: 'sel', v: iv[10] || null, o: so(FXT) } : null;
             if (j === 11) return isFx ? { t: 'num', v: iv[11] } : null;
+            if (j === 13 || j === 14) { if (!CPI || iv[4] !== CPI || iv[2] !== 'Open' || (obj.rows && obj.rows.length)) return null; return j === 13 ? { t: 'cal', v: iv[13] || '' } : { t: 'num', v: iv[14] === '' || iv[14] == null ? '' : r2o((+iv[14] || 0) * 100) }; }
             return null; }
           if (k === 'ast') { if (j === 0) return { t: 'date', v: obj[0] }; if (j === 1 || j === 2) return { t: 'text', v: obj[j] }; if (j === 3 || j === 6) return { t: 'num', v: obj[j] }; if (j === 5) return { t: 'sel', v: String(obj[5]) === 'No' ? 'No' : 'Yes', o: so(['Yes', 'No']) }; if (j === 7) return { t: 'num', v: (+obj[7] || 0) * 100 }; if (j === 9) return { t: 'sel', v: obj[9] || '', o: so([''].concat(efAll.filter(function (a) { return ['Cash', 'Bank', 'Credit'].indexOf(typeOf[a]) >= 0; }))) }; if (j === 10) return { t: 'text', v: obj[10] || '' }; return null; }
           return null;
         }
         function isMissing(k, o, j) { if (j === 1 && o && o.noKind) return true; if (k === 'logs') { if (j === 1) return o[1] == null; if (j === 0 || j === 2 || j === 3 || j === 4) return !o[j]; if (j === 5) return !o[5] && o[2] !== 'Transfer' && o[3] !== 'Broker'; if (j === 11) return !(+o[11]) && !astLog((PV.logs || []).indexOf(o)); return false; } if (k === 'obl') { if (j === 0 || j === 2) return !o.row[j === 0 ? 0 : 1]; if (j === 7) return !(+o.row[6] > 0); }
           if (k === 'pay') { if (j === 0 || j === 2) return !o.row[j]; }
-          if (k === 'inv') { if (j === 0 || j === 3 || j === 4 || j === 5) return !o.row[j]; if (j === 7 || j === 8) return !(+o.row[j] > 0); }
+          if (k === 'inv') { if (j === 0 || j === 3 || j === 4 || j === 5) return !o.row[j]; if ((j === 13 || j === 14) && CPI && o.row[4] === CPI && o.row[2] === 'Open' && !(o.rows && o.rows.length)) return o.row[j] === '' || o.row[j] == null; if (j === 7 || j === 8) return !(+o.row[j] > 0); }
           if (k === 'ast') { if (j === 0 || j === 1) return !o[j]; if (j === 3) return !(+o[3] > 0) && o[13] == null; } return false; }
         rowOk = function (F0) { var kk = String(F0.edr).split(':'), k = kk[0], o = (F0.pv[k] || [])[+kk[1]]; if (!o) return true; var t = pvT.filter(function (x) { return x.k === k; })[0]; return !t || !t.head.some(function (h, j) { return h && isMissing(k, o, j); }); };
         var SRT = F.srt || null;

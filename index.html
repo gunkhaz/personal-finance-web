@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/thMPkglDqiG3PDWYkH73Mylxxdhnk02KasPsQFP3kU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ZeRoIYR5309OK9+fZptNByYWMRVBThHgzelYMnbkIoI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -7246,8 +7246,20 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 
   // Runs a scheduled backup when one is due and the passphrase was given in this session. Checked every minute.
   function needTap() { return wantG(load()) && !hasTok(); }
-  function tick() { var c = B.comp; if (!c || !c.state.d || B.busy || B.pass.length < 10 || needTap()) return; var o = load(), per = EVERY[o.every]; if (per && Date.now() - (o.last || 0) >= per) backup(c, true); }
-  if (!B.timer) B.timer = setInterval(tick, 60000);
+  // 23 Dec 2026 (Gunkhaz): warn whenever a scheduled backup is due but can't run on its own (passphrase not typed
+  // since the reload, or the Google Drive key ran out). Shown on opening the app and again every 6 hours while it stays overdue.
+  function overdue(o) { var per = EVERY[o.every]; return per && Date.now() - (o.last || 0) >= per ? (o.last || 0) + per : 0; }
+  function warn(c, o) {
+    if (!overdue(o) || (B.warnAt && Date.now() - B.warnAt < 6 * 36e5)) return;
+    B.warnAt = Date.now();
+    note(c, 'Backup overdue' + (o.last ? ' since ' + when(overdue(o)) : '') + '. Settings > Data > Backups: tap Back up now.');
+  }
+  function tick() {
+    var c = B.comp; if (!c || !c.state.d || B.busy) return; var o = load();
+    if (B.pass.length < 10 || needTap()) { warn(c, o); return; }
+    if (overdue(o)) { B.warnAt = 0; backup(c, true); }
+  }
+  if (!B.timer) { B.timer = setInterval(tick, 60000); setTimeout(tick, 8000); }
 
   // Passphrase pop-up (2 Dec 2026, Gunkhaz). Asked on Back up now (when not given yet), when a schedule is
   // turned on from Off, and for Restore. Switching between Daily, Weekly and Monthly does not ask; Off forgets it.
@@ -7295,7 +7307,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var last = when(o.last), nx = next <= Date.now() ? 'now' : when(next);
     var rowsB = [
       { label: 'Back up now', help: 'Last: ' + last + '.', isBtn: true, btnLabel: B.busy ? 'Working…' : 'Back up now', click: function () { if (B.busy) return; if (B.pass.length >= 10) backup(self, false); else ask(self, { mode: 'now' }); } },
-      { label: 'Frequency', help: !per ? 'Off.' : !has ? 'Paused until you back up now once after a reload.' : needTap() ? 'Paused: tap Back up now to reconnect Google Drive.' : 'Next: ' + nx + '.',
+      { label: 'Frequency', help: !per ? 'Off.' : (!has || needTap()) && overdue(o) ? 'Overdue' + (o.last ? ' since ' + when(overdue(o)) : '') + '. Tap Back up now.' : !has ? 'Paused until you back up now once after a reload.' : needTap() ? 'Paused: tap Back up now to reconnect Google Drive.' : 'Next: ' + nx + '.',
         isSeg: true, opts: seg(['Off', 'Daily', 'Weekly', 'Monthly'], o.every, function (x) {
           var n = load();
           if (x === 'Off') { n.every = 'Off'; store(n); B.pass = ''; B.gh = ''; B.ghFor = null; refresh(self); return; }

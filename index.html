@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Bq3rrnGwWY20FM5wbrQTGKdjsZFpqR+oS3DHN6+WiSo=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/IIBH+kmELjzSY6JayWWcEmGAFjKNT30BbYMPlA/4iQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2061,8 +2061,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       };
       if (!d.dbt.mkt) d.dbt.mkt = self.mktLoad();
       // asset types (5 Dec 2026): starter list, saved with Settings so Gunkhaz can edit it
-      // fixed income reference (23 Dec 2026): instrument whose buys get Maturity date and Coupon rate in the entry form; starts on Bond when there is one
-      if (Array.isArray(d.dbt.refs) && !d.dbt.refs.some(function (r) { return r[0] === 'Coupon'; })) { var fiI = (d.dbt.instrument || []).map(function (r) { return r[0]; }).filter(function (x) { return x === 'Bond'; })[0] || ''; d.dbt.refs = d.dbt.refs.slice(); d.dbt.refs.splice(3, 0, ['Coupon', fiI]); }
+      // fixed income reference (23 Dec 2026): instrument whose buys get Maturity date and Coupon rate in the entry form; starts on the Fixed-Income instrument (else Bond)
+      if (Array.isArray(d.dbt.refs)) { var insN = (d.dbt.instrument || []).map(function (r) { return r[0]; }), fiI = insN.filter(function (x) { return /^fixed.?income$/i.test(String(x)); })[0] || (insN.indexOf('Bond') >= 0 ? 'Bond' : ''), cpR = d.dbt.refs.filter(function (r) { return r[0] === 'Coupon'; })[0];
+        if (!cpR) { d.dbt.refs = d.dbt.refs.slice(); d.dbt.refs.splice(3, 0, ['Coupon', fiI]); }
+        else if (fiI && (!cpR[1] || insN.indexOf(cpR[1]) < 0)) d.dbt.refs = d.dbt.refs.map(function (r) { return r === cpR ? ['Coupon', fiI].concat(r.slice(2)) : r; }); /* blank or no longer an instrument: point it at the merged Fixed-Income instrument */ }
       if (!Array.isArray(d.dbt.assetTypes)) d.dbt.assetTypes = ['Property', 'Vehicle', 'Electronics', 'Appliance', 'Furniture', 'Equipment', 'Jewellery', 'Collectibles', 'Other'].map(function (x) { return [x]; });
       // Always live (v1.30, Gunkhaz): no Manual mode for exchange rates or market prices.
       d.dbt.fx = Object.assign({}, d.dbt.fx, { mode: 'Live' }); d.dbt.mkt = Object.assign({}, d.dbt.mkt, { mode: 'Live' });
@@ -2416,7 +2418,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     function incAccts() { return acctsOf(['Bank']); }
     function transferPairs() { var a = incAccts(), o = []; a.forEach(function (x) { a.forEach(function (y) { if (x !== y) o.push(x + '  --> ' + y); }); }); return o; }
     function budHier(main) { var o = [main]; expList.filter(function (c) { return excl.indexOf(c) < 0; }).forEach(function (c) { o.push(c); dbt.sub.forEach(function (r) { if (r[0] === 'Expense' && r[1] === c && r[2]) o.push(' - ' + r[2]); }); }); return o; }
-    var FI_NAME = 'Fixed Income'; // umbrella name for bonds and lending (Gunkhaz choosing the final name, 23 Dec 2026): change it here only
+    var FI_NAME = 'Fixed-Income'; // umbrella name for bonds and lending (Gunkhaz, 23 Dec 2026): change it here only
     function refV(k, def) { var v = def; dbt.refs.forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
     var byAcct = {};
     d.tx.forEach(function (t) { (byAcct[t[4]] = byAcct[t[4]] || []).push(t); });

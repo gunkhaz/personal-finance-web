@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-I0f9ub5K7EMUJFO2yIqltN2CWg5T8OzTq6sJ2RwWX1w=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-JYy/aK5EDORMVEeXjoSOxdjgjtmOutrUbgC26ZpEEEo=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4541,9 +4541,16 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var who = bill.slice(); function addW(n) { if (n && who.indexOf(n) < 0) who.push(n); }
         var own = {}, whole = {}, onItem = {};
 
-        var Sh = {}, Pd = {}, Sn = {}, Rc = {}, Fx = {}, tot = 0, parts = [];
+        var Sh = {}, Pd = {}, Sn = {}, Rc = {}, Fx = {}, tot = 0, parts = [], lineA = [];
         function inc(o, k, v) { o[k] = (o[k] || 0) + v; }
-        items.forEach(function (r, ii) { var b4 = Object.assign({}, Sh), A = toIDR(+r[2] || 0, r[1] || MAINC); tot += A; var Pp = nm(r[3]).filter(function (x) { return bill.indexOf(x) >= 0; }); if (!Pp.length) Pp = bill.slice(); // someone taken out of the bill drops off its lines
+        // a percent line (Gunkhaz, 24 Dec 2026: service charge, PB1, PPN): r[9] 'Percent', r[2] = the %. It works on the running total of every line above it, in list order,
+        // and each person pays it in proportion to their share so far, so the parts always add up to the bill total. No fixed part on such a line.
+        function isPct(r) { return r && r[9] === 'Percent'; }
+        items.forEach(function (r, ii) { var b4 = Object.assign({}, Sh), Pp = nm(r[3]).filter(function (x) { return bill.indexOf(x) >= 0; }); if (!Pp.length) Pp = bill.slice(); // someone taken out of the bill drops off its lines
+          if (isPct(r)) { var pc = (+r[2] || 0) / 100, A0 = 0; Pp.forEach(function (x) { var c = (Sh[x] || 0) * pc; if (Math.abs(c) > 0) { inc(Sh, x, c); A0 += c; } }); lineA[ii] = A0; tot += A0;
+            parts[ii] = who.filter(function (n) { return Math.abs((Sh[n] || 0) - (b4[n] || 0)) > 0.004; }).map(function (n) { return { n: n, v: (Sh[n] || 0) - (b4[n] || 0), fx: false }; });
+            var pb0 = r[6] || me; addW(pb0); inc(Pd, pb0, A0); return; }
+          var A = toIDR(+r[2] || 0, r[1] || MAINC); lineA[ii] = A; tot += A;
           // like the sheet: "own items only" and a whole-bill fixed amount keep a person out of the shared lines (a line only for them stays theirs)
           if (Pp.length > 1) { var q = Pp.filter(function (x) { return !own[x] && !(x in whole); }); if (q.length) Pp = q; }
           Pp.forEach(addW);
@@ -4568,7 +4575,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         return { splits: splits, shown: shown, hideDone: hideDone, pk: pk, P: P, PID: PID, names: names, bill: bill, parts: parts, me: me, left: set.reduce(function (a, x) { return a + x.v; }, 0),
           chk: rows.map(function (x) { var due = x.sh - x.pd, paid = x.py, d = paid - due, a = Math.abs(d), deb = due > 0.004 || (Math.abs(due) <= 0.004 && d > 0); // someone who should get money back reads the other way
             return { n: x.n, due: due, paid: paid, d: d, st: a < 0.005 ? 'Settled' : deb ? (d < 0 ? 'Overdue ' : 'Overpaid ') + fmx(conv(a, CUR), CUR) : (d > 0 ? 'To receive ' : 'Received too much ') + fmx(conv(a, CUR), CUR),
-              sc: a < 0.005 ? 'ok' : deb ? (d < 0 ? 'bad' : 'over') : (d > 0 ? 'wait' : 'over') }; }), CUR: CUR, items: items, pays: pays, rules: rules, rows: rows, set: set, tot: tot, ok: Math.abs(shSum - tot) < 0.01 || !items.length, coll: coll,
+              sc: a < 0.005 ? 'ok' : deb ? (d < 0 ? 'bad' : 'over') : (d > 0 ? 'wait' : 'over') }; }), CUR: CUR, items: items, pays: pays, rules: rules, rows: rows, set: set, tot: tot, lineA: lineA, isPct: isPct, amtOf: function (r) { var k = items.indexOf(r); return k >= 0 && lineA[k] != null ? lineA[k] : (isPct(r) ? 0 : toIDR(+r[2] || 0, r[1] || MAINC)); }, ok: Math.abs(shSum - tot) < 0.01 || !items.length, coll: coll,
           c: function (idr) { return conv(idr, CUR); }, f: function (idr) { return fmx(idr, CUR); } };
       })();
       function splToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
@@ -4577,14 +4584,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Splits', hasSub: false, sub: '' },
           cols: [['Name', 0], ['Date', 1, 'd']], extra: [], req: [0],
           addDef: function (v) { v[1] = splToday(); }, calc: function (r) { if (!r[3]) r[3] = 'sp' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); } },
-        SplItem: { noSpec: true, noPer: true, key: 'splitItems', rowOk: function (r) { return !!SPL.PID && r[8] === SPL.PID; }, t: ['Planning', ''], len: 8, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Items',
+        SplItem: { noSpec: true, noPer: true, key: 'splitItems', rowOk: function (r) { return !!SPL.PID && r[8] === SPL.PID; }, t: ['Planning', ''], len: 10, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Items',
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Split expenses', hasSub: true, sub: 'Share costs with other people: bills, trips or anything else. Pick who shares each item; it is for reference only.' },
-          cols: [['Item', 0], ['($)', 1, 'cur'], ['Amount', 2, 'n'], ['Shared by', function (r) { return r[3] || 'Everyone'; }, 'tx', 1], ['Shared by', 3, 'ms', 0, 'pop'], ['Paid by', 6, 'sppl'], ['Fixed part for', 4, 'sppl'], ['Fixed part', 5, 'n']], extra: [], req: [0, 1, 2, 6], // a fixed part: that person pays it in full, the rest of the line is split among the others
-          lists: function (ty) { if (ty === 'ms') return SPL.bill.slice(); if (ty === 'sppl') return SPL.names.slice(); return null; },
-          addDef: function (v) { v[1] = SPL.CUR; v[6] = SPL.me || ''; },
+          cols: [['Item', 0], ['Amount or %', 9, 'spk', 0, 'pop'], ['($)', 1, 'cur'], ['Amount', function (r) { return SPL.amtOf(r) / Math.max(1e-9, toIDR(1, r[1] || MAINC)); }, 'n', 1], ['Amount', 2, 'n', 0, 'pop'], ['%', function (r) { return SPL.isPct(r) ? fN(+r[2] || 0, 2) + '%' : ''; }, 'tx', 1], ['Shared by', function (r) { return r[3] || 'Everyone'; }, 'tx', 1], ['Shared by', 3, 'ms', 0, 'pop'], ['Paid by', 6, 'sppl'], ['Fixed part for', 4, 'sppl'], ['Fixed part', 5, 'n']], extra: [], req: [0, 1, 2, 6],
+          lockCell: function (c, v) { if ((c[1] === 4 || c[1] === 5) && v[9] === 'Percent') return 'Not for a % line'; return ''; }, // a fixed part: that person pays it in full, the rest of the line is split among the others
+          lists: function (ty) { if (ty === 'ms') return SPL.bill.slice(); if (ty === 'sppl') return SPL.names.slice(); if (ty === 'spk') return ['Amount', 'Percent']; return null; },
+          addDef: function (v) { v[1] = SPL.CUR; v[6] = SPL.me || ''; v[9] = 'Amount'; },
           check: function (rows) { if (!SPL.PID) return 'Add a bill first, then add its expenses.'; if (!SPL.names.length) return 'Add the people of this bill first.'; if (rows.some(function (R) { return +R.v[2] < 0 || +R.v[5] < 0; })) return 'Amounts cannot be negative.'; var b = rows.filter(function (R) { return R.v && R.v[4] && !(+R.v[5] > 0); })[0]; return b ? 'A fixed part needs an amount above 0.' : ''; },
-          calc: function (r) { r[8] = SPL.PID; if (r[2] == null) r[2] = 0; if (!r[4]) r[5] = null; },
-          sums: function (vis, sm) { return [sm('Total · ' + SPL.CUR, SPL.c(sumBy(vis, function (r) { return toIDR(+r[2] || 0, r[1]); })))]; } },
+          calc: function (r) { r[8] = SPL.PID; if (r[2] == null) r[2] = 0; if (r[9] !== 'Percent') r[9] = null; else { r[4] = null; r[5] = null; } if (!r[4]) r[5] = null; },
+          sums: function (vis, sm) { return [sm('Total · ' + SPL.CUR, SPL.c(sumBy(vis, function (r) { return SPL.amtOf(r); })))]; } },
         SplPay: { noSpec: true, noPer: true, key: 'splitPays', rowOk: function (r) { return !!SPL.PID && r[6] === SPL.PID; }, t: ['Planning', ''], len: 6, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Payments',
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Payments', hasSub: true, sub: 'Money handed over for this split, such as a transfer to you. Add money left from before by hand.' },
           cols: [['Date', 0, 'd'], ['From', 1, 'sppl'], ['To', 2, 'sppl'], ['($)', 3, 'cur'], ['Amount', 4, 'n']], extra: [], req: [0, 1, 2, 3, 4],
@@ -4733,12 +4741,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       function endAdd(T, label) { if (!T) return; var ad = (T.lxBtns || []).filter(function (b) { return /lxrb/.test(b.cls); })[0]; if (!ad) return; T.lxBtns = T.lxBtns.filter(function (b) { return b !== ad; }); if (!(T.ibSums || []).length && !(T.lxSteps || []).length) T.lxAct = false;
         if (T.lxHasP) { T.hasPAdd = true; T.pAdd = ad.click; T.pAddT = label; return; } var g = (T.lxG || [])[(T.lxG || []).length - 1]; if (!g) { g = { cls: 'lx-f', rows: [] }; T.lxG = [g]; } g.hasAdd = true; g.add = ad.click; g.addT = label; T.lxEmpty = false; }
       function lxSplit(T, pT, qT, rT) {
-        if (T) { var tot = sumBy(T.rows || [], function (x) { return toIDR(+x.raw[2] || 0, x.raw[1]); });
-          T.lxG = [{ cls: 'lx-f', rows: (T.rows || []).map(function (x) { var r = x.raw, v = toIDR(+r[2] || 0, r[1]), sh = String(r[3] || '').split(',').map(function (n) { return n.trim(); }).filter(Boolean);
+        if (T) { var tot = sumBy(T.rows || [], function (x) { return SPL.amtOf(x.raw); });
+          T.lxG = [{ cls: 'lx-f', rows: (T.rows || []).map(function (x) { var r = x.raw, v = SPL.amtOf(r), isP = SPL.isPct(r), sh = String(r[3] || '').split(',').map(function (n) { return n.trim(); }).filter(Boolean);
             var fx = r[4] && +r[5] > 0 ? [[r[4], null, null, null, +r[5]]] : [];
             var pa = SPL.parts[SPL.items.indexOf(r)] || [], u = Math.max(1e-9, toIDR(1, r[1] || MAINC));
             // no bar (Gunkhaz, 9 Dec 2026): each person's part of the line, the fixed part marked
-            return Object.assign(lxBase(x, 'lx-r lx-e', r[0] || 'this expense'), { name: r[0] || 'Expense', desc: (r[6] || SPL.me) ? 'Paid by ' + (r[6] || SPL.me) : '', v: f2(+r[2] || 0), vc: 'lx-v blk', hasBar: false, bar: [],
+            return Object.assign(lxBase(x, 'lx-r lx-e', r[0] || 'this expense'), { name: (r[0] || 'Expense') + (isP ? ' · ' + fN(+r[2] || 0, 2) + '%' : ''), desc: ((r[6] || SPL.me) ? 'Paid by ' + (r[6] || SPL.me) : '') + (isP ? ((r[6] || SPL.me) ? ' · ' : '') + 'of the total above' : ''), v: f2(v / u), vc: 'lx-v blk', hasBar: false, bar: [],
               pp: pa.map(function (q) { return { t: q.n + ' ' + f2(q.v / u) + (q.fx ? ' · fixed' : ''), c: 'lx-p' + (q.fx ? ' fx' : '') }; }),
               l: '', r: r[1] || '', hasDup: true, dup: splDup('splitItems', x), dupT: 'Duplicate ' + (r[0] || 'this expense') }); }) }];
           Object.assign(T, { isLx: true, lxHasP: false, lxP: [], lxEmpty: !(T.rows || []).length, lxEmptyT: 'No expenses yet.' }); T.tcCls += ' lxc'; lxPg(T); lxAct(T, 'Add an expense'); }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-ZmEAtCxxyFA+X36BixbgpbqsNst9f5u97lK3+9yWjOM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-cEB+SiPujtUJWa6Toe6l4tR29XoSmy55dgaKv+FXl/A=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3463,15 +3463,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       L(isR, 'sec', 'Income', ''); catLines(isR, incC); L(isR, 'tot', 'Total income', tI);
       L(isR, 'sec', 'Expenses', ''); catLines(isR, expC); L(isR, 'tot', 'Total expenses', tE);
       L(isR, 'sec', 'Result', ''); L(isR, 'tot', 'Net income (income minus expenses)', netOp); L(isR, 'memo', 'Share of income kept', tI > 0 ? 1 : '', 'in1', tI > 0 ? pct(netOp / tI) : '–');
-      // Expected coupon (Gunkhaz, 24 Dec 2026): coupon on fixed-income positions still held (Trading/Investing HOLD with a Coupon Rate, r[19]) for the days
-      // of this period between Buy Date and maturity (Sell Date on a HOLD row; none = to the period end). Rate × value invested × days ÷ 365, like the ledger.
-      // Not received yet, so it is a memo line outside income and every total; received coupons are already in Income (Passive › Coupon).
-      var DN = function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(x || '')); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null; };
-      var pA = DN(from), pB = Math.round(Date.UTC(fy, fp ? fp : 12, 1) / 864e5), expCp = 0, nCp = 0; // period end = first day of the next month (to is always the 31st)
-      ['trading', 'investing'].forEach(function (k) { ((S0.d || d)[k] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD' || !(+r[19] > 0) || (g !== 'All' && grpOf(r[1]) !== g)) return;
-        var b0 = DN(r[0]); if (b0 == null) return; var m0 = DN(r[8]), dA = Math.max(b0, pA), dB = Math.min(m0 == null ? pB : m0, pB), dy = dB - dA; if (dy <= 0) return;
-        var vi = invVals(r, null).vi || 0; expCp += toIDR(vi, r[4]) * +r[19] * dy / 365; nCp++; }); });
-      if (nCp) L(isR, 'memo', 'Expected coupon on bonds held (not in totals)', expCp, 'in1');
       isR[isR.length - 1].acls = 'b ' + (tI > 0 ? sg(netOp) : '');
       var isW = wideOf('is', 'income statement');
       // ---- Cash flow statement

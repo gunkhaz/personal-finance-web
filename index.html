@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-9O+4sR8rwICJFNLZDTZBp8emczv+FEL/fx5S1cOcP1I=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/Dvd7Vt9RsInFgNkdpx6bMtMRD4Ma+2YF8hFPgumujE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2334,6 +2334,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // Account groups (24 Dec 2026, Gunkhaz): typed in Settings > Accounts > Account groups. Personal is the default for every
     // account; other groups exist while a row there uses them (order of first use).
     (dbt.grouping || []).forEach(function (r) { var g = String((r && r[2]) || '').trim(); if (g && !GROUPS.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) GROUPS.push(g); });
+    // safety net: a group still named by Planning rows stays listed, so those rows never drop out of view
+    [['budget', 1], ['incomes', 1], ['annual', 4], ['earning', 0]].forEach(function (q) { (d[q[0]] || []).forEach(function (r) { var g = Array.isArray(r) ? String(r[q[1]] || '').trim() : ''; if (g && g.toLowerCase() !== 'all' && !GROUPS.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) GROUPS.push(g); }); });
     function gset(k, def) { var v = def; (dbt.general || []).forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
     window.__pfGmt = gset('Time zone', 'GMT+7'); // read by addons/app-time.js
     var RATES = {};

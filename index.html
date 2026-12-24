@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-vnfewkvB77kcWmNaVVer703Vn/ahPzcMTfsHuEnYAbs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-eXOWkU1+t6MuChJr51fhZwnrJUl7PC3VYphQ5jP+A6M=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -392,6 +392,8 @@ body:has(.popbg) .qnav,body:has(.modalbg:not(.pfmin)) .qnav,body:has(.calpop) .q
 /* "Not saved" sign in the top bar while the last change is not in the online database yet (Gunkhaz, 24 Dec 2026) */
 .nosave{align-self:center;flex:0 0 auto;padding:4px 10px;border:0;border-radius:999px;background:#E06C5A;color:#FFFFFF;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 @media (max-width:640px){.nosave{font-size:11px;padding:4px 8px}.nosave~.aclock{display:none}} /* no room for both on a phone */
+/* phone: the top bar fits 360 px screens (Gunkhaz, 24 Dec 2026) */
+@media (max-width:640px){.side .brand{gap:8px;font-size:16px}.side .aicons{gap:4px;min-width:0}.aclock{min-width:0;overflow:hidden;text-overflow:ellipsis}}
 .rhero{background:#FFFFFF;color:#18201D}
 .rhero h2{color:#18201D}
 .rhero .rkick{color:#2E5E20;opacity:1}
@@ -2127,7 +2129,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   }
   mktSave(m) { if (window.__PF_WEB) return; try { window.localStorage.setItem('pfMkt', JSON.stringify({ mode: m.mode, link: m.link, code: m.code, updated: m.updated, px: m.px, sym: m.sym, div: m.div })); } catch (e) {} }
   // Which symbol and which feed each holding uses. Market Index codes are exchange MIC codes (Data_MarketIndex).
+  // An instrument renamed in Settings keeps the meaning of its first name (Gunkhaz, 24 Dec 2026); see renameAll in pages/settings.js
+  insBase(n) { var w = ((this.state.d || {}).dbt || {}).insWas || {}; return Object.prototype.hasOwnProperty.call(w, n) ? w[n] : n; }
   mktSym(inst, name, midx) {
+    inst = this.insBase(inst);
     var G = { XIDX: 'IDX', XNAS: 'NASDAQ', XNYS: 'NYSE', ARCX: 'NYSEARCA', XCBO: 'BATS', PINX: 'OTCMKTS', XASX: 'ASX', XTSE: 'TSE', XTSX: 'CVE', NEOE: 'NEO', XLON: 'LON', XETR: 'ETR', XPAR: 'EPA', XAMS: 'AMS', XBRU: 'EBR', XLIS: 'ELI', XMIL: 'BIT', XMAD: 'BME', XSWX: 'SWX', XVIE: 'VIE', XSTO: 'STO', XCSE: 'CPH', XHEL: 'HEL', XOSL: 'OSL', XICE: 'ICE', XWAR: 'WSE', XHKG: 'HKG', XJPX: 'TYO', XKRX: 'KRX', XTAI: 'TPE', XSHG: 'SHA', XSHE: 'SHE', XSES: 'SGX', XBKK: 'BKK', XPHS: 'PSE', XNSE: 'NSE', XBOM: 'BOM', BVMF: 'BVMF', XMEX: 'BMV', XJSE: 'JSE', XTAE: 'TLV', XSAU: 'TADAWUL', XBUE: 'BCBA', XNZE: 'NZE', XATH: 'ATH', MOEX: 'MCX' };
     var n = String(name || '').trim().toUpperCase(), mi = String(midx || '');
     if (!n || !mi || mi === '[Disabled]') return { src: 'Manual', sym: '' };
@@ -2166,6 +2171,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   // Dividends for the Investing watchlist (16 Dec 2026, Gunkhaz chose the free mix): your Google Sheet asks EODHD (free key,
   // kept in the script, never here) and keeps each answer 7 days. Only listed stocks get one; funds, crypto and forex stay typed.
   divSym(inst, name, midx) {
+    inst = this.insBase(inst);
     var E = { XIDX: 'JK', XNAS: 'US', XNYS: 'US', ARCX: 'US', XCBO: 'US', PINX: 'US', XASX: 'AU', XTSE: 'TO', XLON: 'LSE', XETR: 'XETRA', XPAR: 'PA', XAMS: 'AS', XHKG: 'HK', XKRX: 'KO', XBKK: 'BK', XNSE: 'NSE' };
     var n = String(name || '').trim().toUpperCase(), code = String(midx || '').split(' - ')[1] || '';
     if (!/^STOCK/i.test(inst || '') || !E[code] || !/^[A-Z0-9][A-Z0-9\-]{0,14}$/.test(n)) return '';
@@ -2199,7 +2205,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var items = self.mktItems(d), g = [], c = [];
     items.forEach(function (it) { if (it.src === 'Google' && g.indexOf(it.sym) < 0) g.push(it.sym); if (it.src === 'CoinGecko' && c.indexOf(it.sym) < 0) c.push(it.sym); });
     var link = String(m.link || '').trim(), okLink = /^https:\/\/script\.google(usercontent)?\.com\/[A-Za-z0-9_\-\/.?=&]+$/.test(link);
-    var jobs = [], got = {}, msgs = [], when = new Date();
+    var jobs = [], got = {}, msgs = [], when = window.__pfNow();
     function stamp() { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(when.getDate()) + '/' + p(when.getMonth() + 1) + '/' + when.getFullYear() + ' ' + p(when.getHours()) + ':' + p(when.getMinutes()); }
     // k=px tells the sheet this is the full list of price symbols, so it deletes the ones no longer held (1 Dec 2026).
     if (okLink && m.code) {
@@ -2233,7 +2239,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   // Each pair comes from 1) your Google Sheet (GOOGLEFINANCE CURRENCY:USDCAD, same link and access code as Market
   // prices), 2) Frankfurter (European Central Bank, daily), 3) the last saved live rate in this browser, 4) the WISE
   // rates saved in your workbook, worked out through IDR. One direction is fetched; the reverse is 1 / rate.
-  fxStamp() { var w = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return p2(w.getDate()) + '/' + p2(w.getMonth() + 1) + '/' + w.getFullYear() + ' ' + p2(w.getHours()) + ':' + p2(w.getMinutes()); }
+  fxStamp() { var w = window.__pfNow(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return p2(w.getDate()) + '/' + p2(w.getMonth() + 1) + '/' + w.getFullYear() + ' ' + p2(w.getHours()) + ':' + p2(w.getMinutes()); }
   fetchFx() {
     var self = this, d0 = self.state.d; if (!d0 || !d0.dbt.fx || d0.dbt.fx.mode !== 'Live') return;
     var curs = d0.dbt.currency.map(function (r) { return r[0]; }).filter(function (c, i, a) { return c && /^[A-Z]{3}$/.test(c) && a.indexOf(c) === i; });
@@ -2317,7 +2323,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       isRecord: false, net: [], netCur: '', hasTables: false, tables: [], isGuides: false, guides: [],
       showTabs: !st.full, full: st.full, exitFull: function () { self.setState({ full: false }); },
       tabs: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'tab on' : 'tab', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s }); } }; }),
-      footYear: String(new Date().getFullYear()), footVer: '2.000',
+      footYear: String(window.__pfNow().getFullYear()), footVer: '2.000',
       qnavOpen: !!st.qnav, qnavToggle: function () { self.setState({ qnav: !self.state.qnav }); },
       toTop: function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } self.setState({ qnav: false }); },
       qnavItems: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'qni on' : 'qni', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s, qnav: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } }; }),
@@ -2334,6 +2340,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var MAIN = 'All (Main)';
     var dbt = d.dbt;
     function gset(k, def) { var v = def; (dbt.general || []).forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
+    window.__pfGmt = gset('Time zone', 'GMT+7'); // read by addons/app-time.js
     var RATES = {};
     dbt.currency.forEach(function (r) { if (r[0] && +r[1] > 0) RATES[r[0]] = +r[1]; });
     RATES.IDR = RATES.IDR || 1;
@@ -2374,7 +2381,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     }
     function selYear(label, key, after) {
       function put(y) { var o = { yOpen: null }; o[key] = y; if (after) Object.assign(o, after); self.setState(o); }
-      function go(n) { return function () { var y = (+self.state[key] || new Date().getFullYear()) + n; if (y < 1900) { note('Years start at 1900.'); return; } put(y); }; }
+      function go(n) { return function () { var y = (+self.state[key] || window.__pfNow().getFullYear()) + n; if (y < 1900) { note('Years start at 1900.'); return; } put(y); }; }
       var open = st.yOpen === key, cur = +st[key];
       return { isDrop: true, isYear: true, boxCls: 'sbox', tip: '', label: label, value: String(st[key]), options: YEARS.map(String), prev: go(-1), next: go(1), prevLabel: 'Previous year', nextLabel: 'Next year',
         yOpen: open, yExp: open ? 'true' : 'false', yToggle: function () { self.setState({ yOpen: self.state.yOpen === key ? null : key }); },
@@ -2444,6 +2451,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     function budHier(main) { var o = [main]; expList.filter(function (c) { return excl.indexOf(c) < 0; }).forEach(function (c) { o.push(c); dbt.sub.forEach(function (r) { if (r[0] === 'Expense' && r[1] === c && r[2]) o.push(' - ' + r[2]); }); }); return o; }
     var FI_NAME = 'Fixed-Income'; // umbrella name for bonds and lending (Gunkhaz, 23 Dec 2026): change it here only
     function refV(k, def) { var v = def; dbt.refs.forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
+    var FXREF = refV('Forex', 'Forex'); // the forex instrument: the one picked in Settings > Linked Investment Categories, whatever its name
+    function insKey(n) { return self.insBase(n); }
     var byAcct = {};
     d.tx.forEach(function (t) { (byAcct[t[4]] = byAcct[t[4]] || []).push(t); });
     // Excel order (1 Dec 2026, Gunkhaz): accounts sort by account type (the Settings > Accounts column order), then by their row in that column.
@@ -2656,7 +2665,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       budCats.forEach(function (c) { allSet += setRange(c); });
       // Accounts (as of the end of the range, using the selected view's date)
       var ACCS = ['All'].concat(accTypes), at = ACCS[st.accIdx % ACCS.length];
-      var tn = new Date(), todayIso = tn.getFullYear() + '-' + pad(tn.getMonth() + 1) + '-' + pad(tn.getDate());
+      var tn = window.__pfNow(), todayIso = tn.getFullYear() + '-' + pad(tn.getMonth() + 1) + '-' + pad(tn.getDate());
       var balMode = st.balAt ? 1 : 0, asOf, balDi = 0, lastTx = '';
       d.tx.forEach(function (t) { var x = String(t[0] || '').slice(0, 10); if (x > lastTx) lastTx = x; });
       if (balMode === 0) asOf = null; else asOf = custom && !st.end ? todayIso : to;
@@ -3072,9 +3081,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (!r[1] || !r[0] || typeof r[0] !== 'string' || r[0].slice(0, 10) > asD) return;
         if (r[7] === 'SOLD' && !(r[8] && String(r[8]).slice(0, 10) > asD)) return;
         if (D.g !== 'All' && grpOf(r[1]) !== D.g) return;
-        var cost = +r[11] || 0, lab = INL[r[2]] || 'Other investments';
+        var cost = +r[11] || 0, lab = r[2] === FXREF ? 'Forex' : INL[insKey(r[2])] || 'Other investments';
         hold[lab] = hold[lab] || {}; hold[lab][r[1]] = (hold[lab][r[1]] || 0) + cost; heldBy[r[1]] = (heldBy[r[1]] || 0) + cost;
-        if (r[7] !== 'SOLD') unreal += +r[13] || 0;
+        if (r[7] === 'SOLD') return;
+        // the Watchlist's Unrealized P/L: capital gain at the market price, no coupon (Gunkhaz, 24 Dec 2026)
+        var mp = r[9] !== '[Disabled]' && r[16] != null && r[16] !== '' && isNum(+r[16]) ? +r[16] : null, V = invVals(r, mp); if (V.vs != null) unreal += toIDR(V.vs - V.vi, r[4]);
       });
       // Memo: items a full balance sheet would value but your accounts do not record
       // Fixed assets (Asset page): owned on the date, in the selected account group (group of the paying account), valued with assetAt()
@@ -3583,7 +3594,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Watchlist Performance: the page's stacked monthly bars over the table (Gunkhaz, 21 Dec 2026)
       if (st.sheet === 'Screener') { var usedT = []; (out.repSections || []).forEach(function (sec) { if (sec.chart) return; try { var tb = (out.tables || []).filter(function (t) { return t.title === sec.title && t.repStk && usedT.indexOf(t) < 0; })[0]; if (!tb) return; usedT.push(tb); var ch = rcVStack(tb.repStk, tb.repMon); if (ch) sec.chart = ch; } catch (e) { } }); } /* each table once */
       (function () { var secs = out.repSections || []; secs.forEach(function (sec) { if (sec._tiles0 == null) sec._tiles0 = !!sec.isTiles; }); var md = st.repMode || 0; applyRepMode(secs, md); out.hasRepCharts = secs.some(function (sec) { return !!sec.chart; }); out.repModes = ['Charts and tables', 'Charts only', 'Tables only'].map(function (l, i) { return { label: l, cls: 'segb' + (i === md ? ' on' : ''), pressed: i === md ? 'true' : 'false', click: function () { self.setState({ repMode: i }); } }; }); })();
-      var pd = new Date();
+      var pd = window.__pfNow();
       var repPage = TABLABEL[st.sheet] || st.sheet;
       out.repKick = 'Gunkhaz Finance · Report · ' + repPage;
       (function () {
@@ -3592,7 +3603,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         function p2(x) { return (x < 10 ? '0' : '') + x; }
         var tz = -pd.getTimezoneOffset(), tzs = 'UTC' + (tz >= 0 ? '+' : '-') + p2(Math.floor(Math.abs(tz) / 60)) + ':' + p2(Math.abs(tz) % 60);
         var when = DW[pd.getDay()] + ', ' + pd.getDate() + ' ' + MS[pd.getMonth()] + ' ' + pd.getFullYear() + ', ' + p2(pd.getHours()) + ':' + p2(pd.getMinutes()) + ' (' + tzs + ')';
-        var last = ''; ((st.d && st.d.tx) || []).forEach(function (t) { var x = String(t[0] || '').slice(0, 10); if (x > last && x <= pd.toISOString().slice(0, 10)) last = x; });
+        var last = ''; ((st.d && st.d.tx) || []).forEach(function (t) { var x = String(t[0] || '').slice(0, 10); if (x > last && x <= window.__pfToday()) last = x; });
         var lastTxt = last ? (+last.slice(8, 10)) + ' ' + MS[+last.slice(5, 7) - 1] + ' ' + last.slice(0, 4) : '–';
         var fx = (st.d && st.d.dbt && st.d.dbt.fx && st.d.dbt.fx.mode) || 'Manual';
         out.repFoot = [
@@ -3608,7 +3619,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var pgFoot = '@page{@bottom-left{content:' + cssStr(out.repTitle + ' · page ') + ' counter(page) " of " counter(pages);font-family:Arial,sans-serif;font-size:7.5pt;color:#6E7873;vertical-align:top;padding-top:4mm;border-top:0.5pt solid #C9D0CB}'
           + '@bottom-right{content:' + (out.repFoot || []).map(cssStr).join(' "\\A" ') + ';white-space:pre;text-align:right;font-family:Arial,sans-serif;font-size:7.5pt;line-height:1.45;color:#6E7873;vertical-align:top;padding-top:4mm;border-top:0.5pt solid #C9D0CB}}'
           + '@media print{.rfoot{display:none}}';
-        var now = new Date(), stamp = now.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()] + ' ' + now.getFullYear();
+        var now = window.__pfNow(), stamp = now.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()] + ' ' + now.getFullYear();
         var h = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(out.repTitle) + '</title><style>'
           + (out.repLand ? '@page{size:A4 landscape;margin:12mm 12mm 20mm}' : '@page{size:A4 portrait;margin:14mm 12mm 22mm}') + '.wsec{font-size:8px}.wsec td,.wsec th{padding:2px 3px!important}.wsec th{font-size:7px}' + pgFoot + 'body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#18201D;margin:0;font-size:11px}'
           + 'h1{font-size:20px;margin:0 0 4px}.meta{color:#5A6661;margin:0 0 14px}h2{font-size:13px;margin:16px 0 6px;break-after:avoid}'
@@ -3915,7 +3926,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // with income, expense and transfers. Uses the stored rows, the Record account group and currency.
       (function () {
         var MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        var now = new Date(), nowK = now.getFullYear() + '-' + pad(now.getMonth() + 1), yN0 = +ry;
+        var now = window.__pfNow(), nowK = now.getFullYear() + '-' + pad(now.getMonth() + 1), yN0 = +ry;
         // v2 (Gunkhaz, 8 Dec 2026): no month slider. The calendar opens on 12 month cards for the Record year; pick one to see its days.
         // v3 (Gunkhaz, 9 Dec 2026): month cards follow Count by (budget month or transaction date); days open only with Count by = Transaction date
         var byTx = st.rView === 1, isDays = byTx && !!(st.rCalM && st.rCalM.slice(0, 4) === ry);
@@ -4125,7 +4136,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         document.addEventListener('click', function (e) { if (ignoreClick && chipAt(e.target)) { e.stopPropagation(); e.preventDefault(); ignoreClick = false; } }, true); }
       function repGo(k) { try { window.__budY = window.scrollY; } catch (e) { } self.setState({ report: 'Bud:' + k }); }
       if (!st.report && window.__budY != null) { var y0 = window.__budY; window.__budY = null; var back = function () { try { window.scrollTo(0, y0); } catch (e) { } }; requestAnimationFrame(function () { back(); setTimeout(back, 60); }); }
-      var PGRP = ['Personal', 'Business'], YNOW = new Date().getFullYear(), MNOW = new Date().getMonth();
+      var PGRP = ['Personal', 'Business'], YNOW = window.__pfNow().getFullYear(), MNOW = window.__pfNow().getMonth();
       function mc(idr) { return conv(idr, MAINC); }
       function enabled(r) { return r[7] === true || r[7] === 'Yes'; }
       function sumBy(vis, f) { var s = 0; vis.forEach(function (r) { s += f(r) || 0; }); return s; }
@@ -4583,7 +4594,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
               sc: a < 0.005 ? 'ok' : deb ? (d < 0 ? 'bad' : 'over') : (d > 0 ? 'wait' : 'over') }; }), CUR: CUR, items: items, pays: pays, rules: rules, rows: rows, set: set, tot: tot, lineA: lineA, isPct: isPct, amtOf: function (r) { var k = items.indexOf(r); return k >= 0 && lineA[k] != null ? lineA[k] : (isPct(r) ? 0 : toIDR(+r[2] || 0, r[1] || MAINC)); }, ok: Math.abs(shSum - tot) < 0.01 || !items.length, coll: coll,
           c: function (idr) { return conv(idr, CUR); }, f: function (idr) { return fmx(idr, CUR); } };
       })();
-      function splToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+      function splToday() { var t = window.__pfNow(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
       var SPCFG = {
         SplList: { noSpec: true, noPer: true, key: 'splits', t: ['Planning', ''], len: 3, multi: true, noFx: true, keepOrder: true, sort: [], title: 'Splits',
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Splits', hasSub: false, sub: '' },
@@ -4961,8 +4972,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var WRR = function (r) { var sl = +r[5], lo = +r[9] || +r[10], hi = +r[10] || +r[9], t = [+r[6], +r[7], +r[8]].filter(function (x) { return x > 0; })[0], m = (lo + hi) / 2; return m && sl && t && (t - m) * (m - sl) > 0 ? Math.abs(t - m) / Math.abs(m - sl) : null; };
       // coupon rate r[11] (bonds, Gunkhaz 20 Dec 2026): Yield shows the coupon rate when it is set, else dividend ÷ price; a coupon row is in the buy zone when the coupon reaches the target yield
       // time left to a maturity date, e.g. '· in 2y 3m' or '· matured' (Gunkhaz, 21 Dec 2026)
-      var CTM = function (r) { var rt = +r[13], a = /^\d{4}-\d{2}-\d{2}/.exec(String(r[0] || '')), b = /^\d{4}-\d{2}-\d{2}/.exec(String(r[14] || '')); if (!rt || (!b && !a)) return null; var n0 = new Date(); n0.setHours(0, 0, 0, 0); /* no maturity date: counted up to today, as in the ledger (Gunkhaz, 23 Dec 2026) */ var dy = Math.round(((b ? new Date(b[0] + 'T00:00:00') : n0) - (a ? new Date(a[0] + 'T00:00:00') : n0)) / 864e5); return dy > 0 ? (+r[9] || 0) * rt * dy / 365 : null; }; /* actual days ÷ 365, same as the ledger Proj. Return */ /* holdings: coupon from buy date to maturity, in the row currency (Gunkhaz, 21 Dec 2026) */
-      var MTL = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if (!m) return ''; var n = new Date(), mo = (+m[1] - n.getFullYear()) * 12 + (+m[2] - 1 - n.getMonth()) - (+m[3] < n.getDate() ? 1 : 0); if (mo < 0) return '· matured'; var y = Math.floor(mo / 12), r = mo % 12; return '· in ' + (y ? y + 'y ' : '') + r + 'm'; };
+      var CTM = function (r) { var rt = +r[13], a = /^\d{4}-\d{2}-\d{2}/.exec(String(r[0] || '')), b = /^\d{4}-\d{2}-\d{2}/.exec(String(r[14] || '')); if (!rt || (!b && !a)) return null; var n0 = window.__pfNow(); n0.setHours(0, 0, 0, 0); /* no maturity date: counted up to today, as in the ledger (Gunkhaz, 23 Dec 2026) */ var dy = Math.round(((b ? new Date(b[0] + 'T00:00:00') : n0) - (a ? new Date(a[0] + 'T00:00:00') : n0)) / 864e5); return dy > 0 ? (+r[9] || 0) * rt * dy / 365 : null; }; /* actual days ÷ 365, same as the ledger Proj. Return */ /* holdings: coupon from buy date to maturity, in the row currency (Gunkhaz, 21 Dec 2026) */
+      var MTL = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if (!m) return ''; var n = window.__pfNow(), mo = (+m[1] - n.getFullYear()) * 12 + (+m[2] - 1 - n.getMonth()) - (+m[3] < n.getDate() ? 1 : 0); if (mo < 0) return '· matured'; var y = Math.floor(mo / 12), r = mo % 12; return '· in ' + (y ? y + 'y ' : '') + r + 'm'; };
       var ICP = function (r) { return +r[11] > 0 ? +r[11] : null; };
       var IYLD = function (r) { return ICP(r) || (+r[5] > 0 && +r[6] > 0 ? +r[6] / +r[5] : null); }, IBUY = function (r) { return !ICP(r) && +r[6] > 0 && +r[7] > 0 ? +r[6] / +r[7] : null; };
       var ISZ = function (r) { var cp = ICP(r), tg = +r[7] > 0 ? +r[7] : null; if (cp) return !tg ? 'No target' : cp >= tg ? 'Buy zone' : 'Below target'; var p = +r[5] > 0 ? +r[5] : null, buy = IBUY(r); return !p ? 'No price' : buy == null ? (+r[6] > 0 ? 'No target' : 'No dividend data') : p <= buy ? 'Buy zone' : p <= buy * 1.05 ? 'Near buy price' : 'Above buy price'; };
@@ -4970,11 +4981,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var HOLDROWS = function () { var a = []; [['trading', 'Trading'], ['investing', 'Investing']].forEach(function (k) { (self.state.d[k[0]] || []).forEach(function (r) { if (!Array.isArray(r) || r[7] !== 'HOLD') return;
         var hp = HPX(r), V = invVals(r, hp), gl = V.vs == null ? null : V.vs - V.vi;
         var h0 = [String(r[0] || '').slice(0, 10), k[1], r[1] || '', r[2] || '', r[3] || '', r[4] || '', r[5], r[6], hp, V.vi, V.vs, gl, gl != null && V.vi ? gl / V.vi : null, +r[19] > 0 ? +r[19] : null, r[8] || null]; /* on a HOLD row the Sell Date holds the maturity date (Gunkhaz, 21 Dec 2026) */
-        h0[15] = gl; h0[16] = r[2] === 'Forex' && /^(Long|Short)$/.test(r[17]) ? r[17] : ''; /* Long or Short on forex rows (Gunkhaz, 23 Dec 2026) */ var ct0 = CTM(h0); if (ct0 != null) { h0[11] = (gl || 0) + ct0; h0[12] = V.vi ? h0[11] / V.vi : null; } /* Return and (%) = capital gain + coupon to maturity, as the ledger Proj. Return (Gunkhaz, 22 Dec 2026) */ a.push(h0); }); }); return a; };
+        h0[15] = gl; h0[16] = r[2] === FXREF && /^(Long|Short)$/.test(r[17]) ? r[17] : ''; /* Long or Short on forex rows (Gunkhaz, 23 Dec 2026) */ var ct0 = CTM(h0); if (ct0 != null) { h0[11] = (gl || 0) + ct0; h0[12] = V.vi ? h0[11] / V.vi : null; } /* Return and (%) = capital gain + coupon to maturity, as the ledger Proj. Return (Gunkhaz, 22 Dec 2026) */ a.push(h0); }); }); return a; };
       var WMIDX = function (ty) { return ty === 'midx' ? MIDXALL : ty === 'pay' ? ['Monthly', 'Quarterly', 'Semi-annual', 'Annual'] : null; };
       BUDRUN = function (dbRun, LCFG) {
         // watchlists (Gunkhaz, 16 Dec 2026): no Listed Date to type; a new row gets the day it was added (kept, not shown)
-        var tdy = new Date(), td = tdy.getFullYear() + '-' + ('0' + (tdy.getMonth() + 1)).slice(-2) + '-' + ('0' + tdy.getDate()).slice(-2); DBDEF.WatchT = { 0: td }; DBDEF.WatchI = { 0: td };
+        var tdy = window.__pfNow(), td = tdy.getFullYear() + '-' + ('0' + (tdy.getMonth() + 1)).slice(-2) + '-' + ('0' + tdy.getDate()).slice(-2); DBDEF.WatchT = { 0: td }; DBDEF.WatchI = { 0: td };
         LCFG.WatchT = { key: 'watch', title: 'Trading Watchlist', t: ['Trading Watchlist', ''], len: 12, allRows: true, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [1, 2, 3], lists: WMIDX, hide: ['i-special', 'i-export', 'search'], afterSave: function () { setTimeout(function () { self.fetchPx(); self.fetchDiv(); }, 50); }, sort: [{ c: 0, asc: true }],
           cols: [['Name', 1], ['Instrument', 2, 'ins'], ['Market Index', 3, 'midx'], ['Added', 0, 'd'], ['Active', 4, 'yn'], ['SL', 5, 'n'], ['TP 1', 6, 'n'], ['TP 2', 7, 'n'], ['TP 3', 8, 'n'], ['Lowest Entry', 9, 'n'], ['Highest Entry', 10, 'n'], ['Market Price', function (r) { return r[11]; }, 'n', 1], ['Zone', WZONE, 't', 1], ['To Entry', WTOE, 'p', 1], ['Reward : Risk', WRR, 'n', 1]], extra: [] }; // Added = date the row was added, column 4 (Gunkhaz, 20 Dec 2026)
         LCFG.WatchI = { key: 'watchInv', title: 'Investing Watchlist', t: ['Investing Watchlist', ''], len: 13, allRows: true, multi: true, noSpec: true, noFx: true, ynToggle: true, req: [1, 2, 3], lists: WMIDX, hide: ['i-special', 'i-export', 'search'], afterSave: function () { setTimeout(function () { self.fetchPx(); self.fetchDiv(); }, 50); }, sort: [{ c: 0, asc: true }],
@@ -4984,7 +4995,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         // Holdings = term timeline (Gunkhaz chose the design, 23 Dec 2026): one flat list, no group rows (Gunkhaz, 23 Dec 2026); the chips still show one kind.
         // Kind FI_NAME = the instrument picked in Settings > Linked Investment Categories (refs row 'Coupon'), so a rename can't break it; a row with a coupon rate counts too.
         var FIREF = ((dbt.refs || []).filter(function (r) { return r[0] === 'Coupon'; })[0] || [])[1];
-        var HKIND = function (r) { var t = String(r[3] || ''); return (FIREF && t === FIREF) || +r[13] > 0 ? FI_NAME : /stock|equit|share|\betf\b/i.test(t) ? 'Stocks' : 'Other'; };
+        var HKIND = function (r) { var t = String(insKey(r[3]) || ''); return (FIREF && r[3] === FIREF) || +r[13] > 0 ? FI_NAME : /stock|equit|share|\betf\b/i.test(t) ? 'Stocks' : 'Other'; };
         var HKS = [FI_NAME, 'Stocks', 'Other'], DAYN = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null; };
         // term of a row: days in total, days passed (up to today) and days left; null without a buy date and a later maturity date
         var HTERM = function (r) { var a = DAYN(r[0]), b = DAYN(r[14]), n = DAYN(td); return a == null || b == null || b <= a ? null : { all: b - a, done: Math.max(0, Math.min(b - a, n - a)), left: b - n }; };
@@ -5009,7 +5020,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var dS = function (s) { return dLong(s).replace(/\d\d(\d\d)$/, '$1'); }, dLeft = function (n) { return n > 0 ? fN(n, 0) + ' day' + (n === 1 ? '' : 's') + ' left' : ''; };
         // two-letter mark: the common instruments have their own, any other name uses its first letters
         var MK = [[/bond|sukuk|obligasi/i, 'BD', 'bd'], [/lending|p2p/i, 'LN', 'ln'], [/stock.*\bus\b/i, 'US', 'us'], [/stock/i, 'ID', 'st'], [/gold|metal/i, 'GD', 'gd'], [/crypto/i, 'CR', 'us'], [/forex/i, 'FX', 'bd']];
-        var mark = function (t) { var m = MK.filter(function (x) { return x[0].test(t); })[0]; if (m) return m; var w = String(t || '?').split(/[^A-Za-z0-9]+/).filter(Boolean); return [0, ((w[1] ? w[0].charAt(0) + w[1].charAt(0) : (w[0] || '?').slice(0, 2))).toUpperCase(), FIREF && t === FIREF ? 'bd' : 'gd']; };
+        var mark = function (t) { var b = t === FXREF ? 'Forex' : insKey(t), m = MK.filter(function (x) { return x[0].test(b); })[0]; if (m) return m; var w = String(t || '?').split(/[^A-Za-z0-9]+/).filter(Boolean); return [0, ((w[1] ? w[0].charAt(0) + w[1].charAt(0) : (w[0] || '?').slice(0, 2))).toUpperCase(), FIREF && t === FIREF ? 'bd' : 'gd']; };
         // ---- Watchlist tables: price bars in one flat list, the zone as the row's edge colour (Gunkhaz, 23 Dec 2026: no grouping) ----
         var fP = function (v) { return fN(v, Math.abs(v) < 100 ? 4 : 2, 2); }; // small prices (forex) keep up to 4 decimals
         var cel = function (o) { return Object.assign({ isBar: false, isV: false, isSw: false, l: '', v: '', sub: '', cls: '', pre: '', cx: '', scls: '', bits: [], lbs: [], on: 'false', tip: '', click: null }, o); };
@@ -5041,13 +5052,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           // ten rows per page, like Current Holdings (Gunkhaz, 24 Dec 2026); the report keeps every row
           var WP = 10, wpn = Math.max(1, Math.ceil(shown.length / WP)), wp = Math.min(st[pk] || 0, wpn - 1), toP = function (n) { return function () { var o = {}; o[pk] = n; self.setState(o); }; };
           X.hasPager = wpn > 1; X.pageText = 'Rows ' + (wp * WP + 1) + '–' + Math.min(shown.length, wp * WP + WP) + ' of ' + shown.length; X.prevDis = wp <= 0; X.nextDis = wp >= wpn - 1; X.prev = toP(wp - 1); X.next = toP(wp + 1);
-          X.htRows = []; X.ltRows = shown.slice(wp * WP, wp * WP + WP).map(function (x) { var r = x.R.raw, m = mark(r[2] + ' ' + (r[3] || '')), on = /rsel/.test(x.R.cls); return { cls: 'htr ' + (x.on ? 'z' + TN[x.z] : 'z off') + (on ? ' sel' : '') + (/dbpend/.test(x.R.cls) ? ' dbpend' : ''), click: x.R.click, mk: on ? '✓' : m[1], mcls: 'htm ' + (on ? 'on' : m[2]), name: r[1] || '', sub: [r[2], r[3]].filter(Boolean).join(' · '), tip: x.z, cells: c.cells(x.R, x.z) }; });
+          X.htRows = []; X.ltRows = shown.slice(wp * WP, wp * WP + WP).map(function (x) { var r = x.R.raw, m = mark(insKey(r[2]) + ' ' + (r[3] || '')), on = /rsel/.test(x.R.cls); return { cls: 'htr ' + (x.on ? 'z' + TN[x.z] : 'z off') + (on ? ' sel' : '') + (/dbpend/.test(x.R.cls) ? ' dbpend' : ''), click: x.R.click, mk: on ? '✓' : m[1], mcls: 'htm ' + (on ? 'on' : m[2]), name: r[1] || '', sub: [r[2], r[3]].filter(Boolean).join(' · '), tip: x.z, cells: c.cells(x.R, x.z) }; });
           X.hasLt = true; X.wlNone = !all.length; X.wlNoneT = (self.state.d[c.dk] || []).length ? 'Nothing matches the filter.' : 'No rows yet.';
           // export: same order, every figure in its own column
           var RN = function (q) { return /^[npr]$/.test(q[2] || ''); };
           X.repHead = c.rc.map(function (q) { return H(q[0], RN(q) ? 'n' : ''); });
           // the report shows this table as it looks here, all rows (Gunkhaz, 23 Dec 2026); repHead/repRows stay as the plain version
-          X.repVt = function () { return { grid: 'ht ' + c.grid, head: c.heads.map(function (h) { return { t: h[0], cls: h[2] || '' }; }), rows: all.map(function (x) { var r = x.R.raw, m = mark(r[2] + ' ' + (r[3] || ''));
+          X.repVt = function () { return { grid: 'ht ' + c.grid, head: c.heads.map(function (h) { return { t: h[0], cls: h[2] || '' }; }), rows: all.map(function (x) { var r = x.R.raw, m = mark(insKey(r[2]) + ' ' + (r[3] || ''));
             return { cls: 'htr ' + (x.on ? 'z' + TN[x.z] : 'z off'), edge: x.on ? TN[x.z] || '-' : '-', off: !x.on, tot: false, hasMk: true, mk: m[1], mcls: 'htm ' + m[2], name: r[1] || '', sub: [r[2], r[3]].filter(Boolean).join(' · '), cells: c.cells(x.R, x.z).map(vtc) }; }) }; };
           X.repRows = function () { return all.map(function (x) { return { cls: x.on ? '' : 'offr', cells: c.rc.map(function (q) { var r = x.R.raw, v = typeof q[1] === 'function' ? q[1](r) : r[q[1]], e = v == null || v === '', t = q[2]; return ro(t === 'y' ? (v ? 'Yes' : 'No') : e || (t === 'n' && !+v) ? '' : t === 'd' ? String(v).slice(0, 10) : t === 'p' ? pct(+v) : t === 'n' ? fP(+v) : t === 'r' ? fN(+v, 2) + ' : 1' : v, (RN(q) ? 'n' : '') + (t === 'r' && !e && x.on ? { g: ' pos', r: ' neg' }[RRC(+v)] || '' : '')); }) }; }); }; }
         // Trading: stop loss, entry zone, TP 1-3 and the market price on one bar; a short trade runs the other way
@@ -5080,7 +5091,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             // term timeline, one flat list
             { XH.tcCls += ' wlmode'; XH.hasPager = false; XH.hasHt = true; XH.htCls = 'ht';
               var KR = (XH.rows || []).map(function (R) { return { R: R, r: R.raw, k: HKIND(R.raw) }; }), KS = HKS.filter(function (k) { return KR.some(function (x) { return x.k === k; }); }), kf = KS.indexOf(st.wlKind) >= 0 ? st.wlKind : '';
-              var pxT = function (r) { var a = +r[6] || 0, j = /JPY$/i.test(String(r[4] || '')); return r[3] === 'Forex' ? fN(a, j ? 3 : 5, j ? 2 : 4) : null; }, dec = function (c) { return rOf(c) < 1000 ? 0 : 2; }, plus = function (v, t) { return (v > 0.0049 ? '+' : '') + t; };
+              var pxT = function (r) { var a = +r[6] || 0, j = /JPY$/i.test(String(r[4] || '')); return r[3] === FXREF ? fN(a, j ? 3 : 5, j ? 2 : 4) : null; }, dec = function (c) { return rOf(c) < 1000 ? 0 : 2; }, plus = function (v, t) { return (v > 0.0049 ? '+' : '') + t; };
               var tot = function (L) { var o = { n: L.length, iv: 0, mv: 0, rt: 0, cs: 0, ct: 0, cg: 0 }; L.forEach(function (x) { var r = x.r, iv = toIDR(+r[9] || 0, r[5]); o.iv += iv; o.mv += r[10] != null ? toIDR(+r[10] || 0, r[5]) : iv; o.rt += r[11] != null ? toIDR(+r[11] || 0, r[5]) : 0; o.cg += r[15] != null ? toIDR(+r[15] || 0, r[5]) : 0; o.cs += toIDR(CSF(x.r) || 0, r[5]); o.ct += toIDR(CTM(r) || 0, r[5]); }); return o; };
               // tiles follow the picked chip (Gunkhaz, 23 Dec 2026); the split bar keeps showing the whole portfolio. Unrealized return = (capital gain + total coupon) ÷ value invested
               var K = tot(HR.map(function (r) { return { r: r, k: HKIND(r) }; }).filter(function (x) { return !kf || x.k === kf; }));
@@ -5195,7 +5206,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // Amounts are in the asset's own currency. Older rows say Owned / Sold / Disposed; Owned counts as in possession.
     function inPos(v) { return v == null || v === '' || v === 'Yes' || v === 'Owned' || v === true; }
     function assetAt(r, asOf) {
-      var on = String(asOf || new Date().toISOString()).slice(0, 10), p0 = String(r[0] || '').slice(0, 10), P = +r[3] || 0, dr = +r[7] || 0, life = +r[6] || 0;
+      var on = String(asOf || window.__pfToday()).slice(0, 10), p0 = String(r[0] || '').slice(0, 10), P = +r[3] || 0, dr = +r[7] || 0, life = +r[6] || 0;
       var gone = !inPos(r[5]), sd = r[11] ? String(r[11]).slice(0, 10) : '', out0 = gone && (!sd || sd <= on), end = out0 && sd ? sd : on;
       var yrs = p0 && end >= p0 ? (Date.parse(end) - Date.parse(p0)) / 31557600000 : 0, used = life ? Math.min(yrs, life) : yrs, book = P * Math.pow(1 - dr, used);
       var eol = ''; if (p0 && life) { var e = new Date(p0 + 'T00:00:00Z'); e.setUTCMonth(e.getUTCMonth() + Math.round(life * 12)); eol = e.toISOString().slice(0, 10); }
@@ -5221,7 +5232,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Proj. Return (Gunkhaz, 22 Dec 2026): capital gain, plus the coupon when Coupon Rate is filled: rate × Value Invested × years from Buy Date to Sell / Maturity Date (actual days ÷ 365; no date yet = up to today). The toolbar P/L adds Total Coupon too (7d0cf6b) (c[5] 'cap').
       if (c[1] === 'vi' || c[1] === 'vs' || c[1] === 'pl' || c[1] === 'pct' || c[1] === 'cg' || c[1] === 'cpt') { var ex = r[10] != null && r[10] !== '', mp = r[7] !== 'SOLD' && r[16] != null && r[16] !== '' && isNum(+r[16]), V = invVals(r, ex ? +r[10] : mp ? +r[16] : null);
         if (c[1] === 'vi') return V.vi; if (c[1] === 'vs') return r[7] === 'SOLD' && ex ? V.vs : null;
-        var cpn = null, crt = +r[19]; if (crt) { var bd0 = /^\d{4}-\d{2}-\d{2}/.exec(String(r[0] || '')), sd0 = /^\d{4}-\d{2}-\d{2}/.exec(String(r[8] || '')); if (bd0) { var dy = Math.round(((sd0 ? new Date(sd0[0] + 'T00:00:00') : new Date(new Date().setHours(0, 0, 0, 0))) - new Date(bd0[0] + 'T00:00:00')) / 864e5); cpn = dy > 0 ? (V.vi || 0) * crt * dy / 365 : 0; } } /* Total Coupon: rate × Value Invested × actual days ÷ 365, Buy Date -> Sell / Maturity Date (no date yet = to today) */
+        var cpn = null, crt = +r[19]; if (crt) { var bd0 = /^\d{4}-\d{2}-\d{2}/.exec(String(r[0] || '')), sd0 = /^\d{4}-\d{2}-\d{2}/.exec(String(r[8] || '')); if (bd0) { var dy = Math.round(((sd0 ? new Date(sd0[0] + 'T00:00:00') : new Date(window.__pfNow().setHours(0, 0, 0, 0))) - new Date(bd0[0] + 'T00:00:00')) / 864e5); cpn = dy > 0 ? (V.vi || 0) * crt * dy / 365 : 0; } } /* Total Coupon: rate × Value Invested × actual days ÷ 365, Buy Date -> Sell / Maturity Date (no date yet = to today) */
         var cap = V.vs != null ? V.vs - V.vi : r[7] !== 'SOLD' ? 0 : null; /* Capital Gain: Exit, else Market Price of an open position; open with no price = 0 */
         if (c[1] === 'cg' || c[5] === 'cap') { if (c[1] === 'cg') return V.vs != null ? cap : null; return c[1] === 'pl' ? cap : (V.vi && cap != null ? cap / V.vi : null); } if (c[1] === 'cpt') return cpn;
         var pv = cap == null && cpn == null ? null : (cap || 0) + (cpn || 0); /* Proj. Return = Capital Gain + Total Coupon (Gunkhaz, 22 Dec 2026) */ return c[1] === 'pl' ? pv : (V.vi && pv != null && (V.vs != null || cpn) ? pv / V.vi : null); }
@@ -5231,7 +5242,20 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // Forex positions follow the Excel formulas (Gunkhaz, 5 Dec 2026): Forex Type (Long/Short) in r[17], Forex Rate in r[18].
     // Value Invested = Qty / Forex Rate / (1 when the name ends in JPY, else 100); Pip Movement = (Exit − Avg Entry) × 100.000 × (+1 Long, −1 Short);
     // Value Sold = Value Invested + (Qty / 100.000) × Pip Movement / Forex Rate. A forex row with no rate (brought over from Excel without it) shows its saved values.
-    function isFxRow(r) { return r[2] === 'Forex'; }
+    function isFxRow(r) { return r[2] === FXREF; }
+    // A new buy of a holding you already have joins its row: quantity adds up, price (and forex rate) are averaged (Gunkhaz, 24 Dec 2026).
+    // Own row: Fixed-Income or any row with a coupon or maturity, forex Long against Short, another currency. Returns the joined row, or null when added as new.
+    function addBuy(name, a, row) {
+      var FI = refV('Coupon', ''), side = function (r) { return r[17] === 'Short' ? 'Short' : 'Long'; }, up = function (x) { return String(x || '').trim().toUpperCase(); };
+      var own = function (r) { return r[7] !== 'HOLD' || (FI && r[2] === FI) || +r[19] > 0 || !!r[8] || (r[10] != null && r[10] !== '') || !(+r[6] > 0); };
+      for (var i = 0; i < a.length && !own(row); i++) { var h = a[i];
+        if (!Array.isArray(h) || own(h) || h[1] !== row[1] || h[2] !== row[2] || !up(h[3]) || up(h[3]) !== up(row[3]) || h[4] !== row[4] || (isFxRow(row) && side(h) !== side(row))) continue;
+        h = h.slice(); var q0 = +h[6], q1 = +row[6], nq = q0 + q1; h[5] = ((+h[5] || 0) * q0 + (+row[5] || 0) * q1) / nq; h[6] = nq;
+        if (isFxRow(row)) { h[18] = +h[18] && +row[18] ? (+h[18] * q0 + +row[18] * q1) / nq : +h[18] || +row[18] || null; h[17] = h[17] || row[17]; }
+        if (row[0] && (!h[0] || String(row[0]) < String(h[0]))) h[0] = row[0]; if (!h[9]) h[9] = row[9];
+        a[i] = calcRow(name, h); return a[i]; }
+      a.push(calcRow(name, row)); return null;
+    }
     function invVals(r, exit) {
       var q = +r[6] || 0, a = +r[5] || 0, fr = +r[18] || 0;
       if (isFxRow(r) && fr) { var vi = q / fr / (/JPY$/i.test(String(r[3] || '')) ? 1 : 100), pip = exit == null ? 0 : (exit - a) * 100000 * (r[17] === 'Short' ? -1 : 1); return { vi: vi, vs: exit == null ? null : vi + q / 100000 * pip / fr, fx: true }; }
@@ -5455,7 +5479,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // "Filter: (Trans ≥ 25 Nov AND Trans ≤ 24 Dec) OR Bud: Dec 2026". The full rule shows on hover, or on a long press on a phone; a click clears the filter.
       function fChips() { // full column names (Gunkhaz, 9 Dec 2026: no shortening), one chip starting with "Filter:"
         var SYM = { has: ':', is: ':', isnt: ' ≠', not: ' not', gt: ' >', ge: ' ≥', lt: ' <', le: ' ≤', empty: ' empty', full: ' not empty' };
-        function sv(f, c) { var v = String(f.v == null ? '' : f.v); if (c[2] === 'd' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var y = v.slice(0, 4); v = (+v.slice(8, 10)) + ' ' + MS[+v.slice(5, 7) - 1] + (y === String(new Date().getFullYear()) ? '' : ' ' + y); } return v; }
+        function sv(f, c) { var v = String(f.v == null ? '' : f.v); if (c[2] === 'd' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var y = v.slice(0, 4); v = (+v.slice(8, 10)) + ' ' + MS[+v.slice(5, 7) - 1] + (y === String(window.__pfNow().getFullYear()) ? '' : ' ' + y); } return v; }
         function one(f) { var c = allCols[f.c]; if (!c) return ''; var vs = Array.isArray(f.vs) && f.vs.length > 1 && MULTI[f.op] ? f.vs.join('/') : sv(f, c); return c[0] + (SYM[f.op] || ':') + (f.op === 'empty' || f.op === 'full' ? '' : ' ' + vs); }
         if (!ls.filters.length) return [];
         var txt = ls.filters.map(function (f, j) { return (j > 0 ? (f.j === 'or' ? ' OR ' : ' AND ') : '') + '('.repeat(+f.lp || 0) + one(f) + ')'.repeat(+f.rp || 0); }).join(''), full = ruleTxt(ls.filters);
@@ -5505,7 +5529,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       requestAnimationFrame(window.__pfDbFit);
       // ---- pop-up builders ----
       function opt(v, t) { return { v: String(v), t: t == null ? String(v) : String(t) }; }
-      function monthOpts() { var ys = YEARS.slice(), y1 = Math.min.apply(null, ys) - 1, y2 = Math.max(Math.max.apply(null, ys), new Date().getFullYear()) + 1, o = []; for (var y = y2; y >= y1; y--) for (var m = 12; m >= 1; m--) o.push(opt(y + '-' + pad(m), MS[m - 1] + ' ' + y)); return o; }
+      function monthOpts() { var ys = YEARS.slice(), y1 = Math.min.apply(null, ys) - 1, y2 = Math.max(Math.max.apply(null, ys), window.__pfNow().getFullYear()) + 1, o = []; for (var y = y2; y >= y1; y--) for (var m = 12; m >= 1; m--) o.push(opt(y + '-' + pad(m), MS[m - 1] + ' ' + y)); return o; }
       function lists(ty, col, rv) {
         if (cfg.lists) { var lx = cfg.lists(ty, col, rv); if (lx) return lx; }
         if (ty === 'yn') return ['Yes', 'No'];
@@ -5674,15 +5698,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (bad.length) { setPop(function (q) { q.tried = true; return q; }); note('Fill the required fields marked red on ' + bad.length + ' line' + (bad.length > 1 ? 's' : '') + ' first.'); return; }
             var ck = check(rows); if (ck) { note(ck); return; }
             var a = (self.state.d[key] || []).slice();
-            adjFix = {};
+            adjFix = {}; var joined = [];
             if (isEd) rows.forEach(function (R) { a[R.i] = fromDraft(a[R.i], R.v); });
-            else rows.forEach(function (R) { a.push(fromDraft(null, R.v)); });
+            else rows.forEach(function (R) { var nr = fromDraft(null, R.v), jr = name === 'Trading' || name === 'Investing' ? addBuy(name, a, nr) : (a.push(nr), null); if (jr) joined.push(jr[3]); });
             if (Object.keys(adjFix).length) { var nd = Object.assign({}, self.state.d), adj = Object.assign({}, nd.adj || {}); Object.keys(adjFix).forEach(function (k) { adj[k] = (adj[k] || 0) + adjFix[k]; }); nd[key] = a; nd.adj = adj; self.setState({ d: nd }); }
             else patchD(key, a);
             var n = rows.length;
             setL({ pop: null, sel: isEd ? getL().sel : [] });
             if (cfg.afterSave) cfg.afterSave(isEd); // e.g. Watchlists fetch the new row's price and dividends at once
-            note(isEd ? n + ' row' + (n > 1 ? 's' : '') + ' updated in ' + title + '.' : n + ' row' + (n > 1 ? 's' : '') + ' added to ' + title + '.');
+            note(isEd ? n + ' row' + (n > 1 ? 's' : '') + ' updated in ' + title + '.' : n + ' row' + (n > 1 ? 's' : '') + ' added to ' + title + '.' + (joined.length ? ' ' + joined.filter(function (x, i) { return joined.indexOf(x) === i; }).join(', ') + ': joined with your open position, price averaged.' : ''));
           });
           Object.assign(DB, { dbHead: isEd ? 'Edit ' + P.rows.length + ' row' + (P.rows.length > 1 ? 's' : '') + ' · ' + title : 'Add rows · ' + title, dbIsGrid: true, dbWide: 'modal dbmodal wide', dbCanAddLine: !isEd,
             dbAddLine: function () { setPop(function (p) { var nv = toDraft(null); if (cfg.addDef) cfg.addDef(nv); p.rows.push({ v: nv }); return p; }); },
@@ -5890,6 +5914,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         } else if (kind === 'accTy') {
           T.accTypes = accTypes.map(function (t) { return t === o ? n : t; }); trows('grouping', col(0)); rows('tx', col(3));
         } else if (kind === 'ins') {
+          // the new name keeps what the old one meant (lot size, price source, labels): insWas = { new name: first name }
+          var was = Object.assign({}, T.insWas || {}), first = was[o] || o; delete was[o]; delete was[n]; if (first !== n) was[n] = first; T.insWas = was;
+          if (o === 'Forex' && !refOf('Forex')) T.refs = (T.refs || []).filter(function (r) { return r[0] !== 'Forex'; }).concat([['Forex', o]]);
           trows('instrument', col(0)); trows('broker', col(2)); trows('refs', col(1, function (r) { return r[0] === 'Forex' || r[0] === 'Coupon'; }));
           ['trading', 'investing', 'watch', 'watchInv'].forEach(function (k) { rows(k, col(2)); });
         } else if (kind === 'aty') {
@@ -5924,6 +5951,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         function gch(name, extraFn) { return guard(function (v) { var g2 = self.state.d.dbt.general.map(function (x) { return x[0] === name ? [name, v] : x; }); if (!g2.some(function (x) { return x[0] === name; })) g2.push([name, v]); putDbt('general', g2, extraFn ? extraFn(v) : null); }); }
         function segCtl(name, list, extraFn, labels) { var cur = gset(name, list[0]), fnc = gch(name, extraFn); return { isSeg: true, opts: list.map(function (x, i) { return { label: labels ? labels[i] : x, cls: x === cur ? 'segb on' : 'segb', pressed: x === cur ? 'true' : 'false', click: function () { fnc(x); } }; }) }; }
         function dropCtl(name, list, extraFn) { var fnc = gch(name, extraFn); return { isDrop: true, value: gset(name, list[0]), options: list, change: function (e) { fnc(e.target.value); } }; }
+        var GMTS = '-12 -11 -10 -9:30 -9 -8 -7 -6 -5 -4 -3:30 -3 -2 -1 +0 +1 +2 +3 +3:30 +4 +4:30 +5 +5:30 +5:45 +6 +6:30 +7 +8 +8:45 +9 +9:30 +10 +10:30 +11 +12 +12:45 +13 +14'.split(' ').map(function (x) { return 'GMT' + x; });
         var uName = gset('User name', 'Gunkhaz') || 'Gunkhaz', uPhoto = gset('User photo', '');
         function putGen(name, v) { var g2 = self.state.d.dbt.general.filter(function (x) { return x[0] !== name; }); g2.push([name, v]); putDbt('general', g2); }
         B.push({ isForm: true, title: 'Profile', desc: 'Your name and picture.', rows: [
@@ -5936,6 +5964,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           formRow('Count by', 'Budget month counts an entry in the month it is budgeted for. Transaction date counts it on the day the money moved.', segCtl('Default view', VIEWS, function (v) { var vi = Math.max(0, VIEWS.indexOf(v)); return { view: vi, rView: vi }; })),
           formRow('Theme', 'Light or dark mode.', segCtl('Theme', ['Light', 'Dark'])),
           formRow('Number format', 'Locale separators for thousands and decimals.', segCtl('Number format', ['1.234.567,89', '1,234,567.89'])),
+          formRow('Time zone', 'Sets the date and time the app uses as today.', Object.assign(dropCtl('Time zone', GMTS), { value: gset('Time zone', 'GMT+7') })),
           // Investment buys (1 Dec 2026, Gunkhaz; moved to General with a short text). Read by invView() in core/01-app-start.js.
           formRow('Investment buys', gset('Investment buys', 'Transfer') === 'Expense'
             ? 'Money sent to a broker counts as spending in ' + refV('Expense', 'Investment') + '. Withdrawals stay transfers.'
@@ -6125,7 +6154,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var S1 = F0.edSnap || { pv: F0.pv, gl: F0.gl, ga: F0.ga }, ch = S1.pv !== F0.pv;
         var nf = Object.assign({}, F0, { pv: S1.pv, gl: S1.gl, ga: S1.ga, edr: null, edSnap: null, cal: null }, extra || {}); self.setState({ form: nf, msg: ch ? DISC : self.state.msg }); return nf; }
       function dmy(x) { x = String(x || ''); return /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : x; }
-      function isoToday() { var n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); }
+      function isoToday() { var n = window.__pfNow(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); }
       // one calendar pop-up for the form and the waiting list: mode 'd' picks a day, mode 'm' picks a budget month
       function openCal(spec, e) { var el = e && e.currentTarget, r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { left: 40, bottom: 120, top: 100 }, W = window.innerWidth || 1200, H = window.innerHeight || 800, top = r.bottom + 6, left = Math.max(8, Math.min(r.left, W - 316));
         if (top + 410 > H) top = Math.max(8, r.top - 416);
@@ -6147,7 +6176,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // every field of the function shows; a field whose prerequisite is not met yet (off) is greyed out, empty and cannot be picked
       function push(k, label, kind, opts, def, help, need) { if (kind === 'sel') { opts = opts.filter(function (o) { return o !== ''; }); if (F.v[k] == null) def = ''; } var off = !!need || (kind === 'sel' && !opts.length); var v = off ? '' : fv(k, def); if (kind === 'sel' && opts.indexOf(v) < 0) v = ''; fields.push([k, label, kind, opts, v, off ? (need || 'Nothing to pick') : help, off]); val[k] = v; return v; }
       var SUG = {}; function sug(k, v, why) { if (v && val[k] !== v) SUG[k] = { v: v, t: 'Use ' + v + (why ? ' (' + why + ')' : '') }; }
-      var LOTC = { Forex: 100000, Stock: 100, Crypto: 1 };
+      var LOTC = { Stock: 100, Crypto: 1 };
       fields.forEach(function (f) { val[f[0]] = f[4]; });
       var PIF = 'Paid in Full', NFP = 'Not Fully Paid', splitOn = false, splitCats = [], isCredit = false, asOn = false, asKeep = true, asX = -1, isForex = false, isCpn = false, cpNew = false, held = { qty: 0, cost: 0, rows: [] }, payItems = [], unit = 1;
       // once the function is picked every field shows, greyed out until the function type is picked too
@@ -6170,6 +6199,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       function dueOwn(kind, r) { if (r[5] === 'IDR') return { nx: +r[12] || 0, rem: +r[13] || 0 }; var c = calcRow(kind, r.slice()); return { nx: Math.round(conv(+c[12] || 0, r[5]) * 100) / 100, rem: Math.round(conv(+c[13] || 0, r[5]) * 100) / 100 }; }
       // how much of one item a payment covers. left: what is still unspent, in IDR; pcur: the currency that was paid. A gap under half a cent of the paid currency is rounding, not a shortfall
       function payItem(due, cur, left, pcur) { var av = conv(Math.max(0, left), cur), tol = Math.max(0.005, Math.min(0.005 * rOf(pcur) / rOf(cur), due * 0.01)), full = due <= 0.004 || (av > 0.004 && av >= due - tol), paid = full ? due : Math.round(av * 100) / 100; return { full: full, paid: paid, left: left - toIDR(paid, cur) }; }
+      // an instalment takes its fixed Next Payment only (Gunkhaz, 24 Dec 2026); a Lump Sum still takes any amount. True = the paid amount is not that figure
+      function instBad(p) { var c = p.row; return !!c && c[6] !== 'Lump Sum' && p.due != null && +c[9] > 0.004 && (!p.full || +c[9] > +p.due + 0.005); }
       if (fn === 'Transaction') {
         var types = accTypes.filter(function (t) { return efOf([t]).some(inG); });
         var aty = push('atype', 'Account type', 'sel', types, types[0], '', grp ? '' : 'Account group');
@@ -6244,7 +6275,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var oc = push('oc', 'Open/Close', 'sel', ['Open', 'Close'], 'Open');
         var lk = ft === 'Trading' ? 'trading' : 'investing', same = d[lk].filter(function (r) { return r[1] === bk && r[2] === ins; });
         var nIns = ins ? '' : 'Instrument', nm = oc === 'Close' ? push('name', 'Name', 'sel', uniq(same.filter(function (r) { return r[7] === 'HOLD'; }).map(function (r) { return r[3]; })), '', '', nIns || (ins && !same.some(function (r) { return r[7] === 'HOLD'; }) ? 'Nothing held' : '')) : push('name', 'Name', 'combo', uniq(same.map(function (r) { return r[3]; })), '', '', nIns);
-        d[lk].forEach(function (r, i) { if (r[1] === bk && r[3] === String(nm || '').toUpperCase() && r[7] === 'HOLD' && sameSide(ins, r, fv('fxt', ''))) { held.qty += +r[6] || 0; held.cost += (+r[5] || 0) * (+r[6] || 0); held.rows.push(i); held.cur = r[4]; held.mi = r[9]; } });
+        d[lk].forEach(function (r, i) { if (r[1] === bk && !!nm && String(r[3] || '').toUpperCase() === String(nm).toUpperCase() && r[7] === 'HOLD' && sameSide(ins, r, fv('fxt', ''))) { held.qty += +r[6] || 0; held.cost += (+r[5] || 0) * (+r[6] || 0); held.rows.push(i); held.cur = r[4]; held.mi = r[9]; } });
         // Fixed-Income (Gunkhaz, 23 Dec 2026): each buy is its own row, so a sale picks the row (position) it sells from
         if (CPI && ins === CPI && oc === 'Close' && held.rows.length) { var lotL = held.rows.map(function (ix, n) { var r = d[lk][ix]; return 'Bought ' + dmy(r[0]) + ' · ' + fN(+r[6] || 0, 8, 0) + ' @ ' + f2(+r[5] || 0) + (+r[19] ? ' · ' + fN(+r[19] * 100, 2) + '%' : '') + (r[8] ? ' · matures ' + dmy(r[8]) : '') + ' (#' + (n + 1) + ')'; });
           var lotV = push('lot', 'Position', 'sel', lotL, lotL.length === 1 ? lotL[0] : ''), lotI = lotL.indexOf(lotV);
@@ -6252,7 +6283,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         push('market', 'Market index', 'sel', MIDX, '', '', oc !== 'Open' ? 'Open' : held.qty ? 'Set on position' : '');
         push('cur', 'Currency', 'sel', curList, ''); sug('cur', held.cur || curOf[bk], held.cur ? 'currency of your position' : 'account currency');
         var pr = push('price', oc === 'Open' ? 'Entry price' : oc === 'Close' ? 'Exit price' : 'Entry/Exit price', 'number', null, '');
-        var lotN = LOTC[ins] || 1, uWord = isForex ? 'units' : 'shares', unV = lotN > 1 ? fv('unit', 'Lot') : 'Shares'; unit = unV === 'Lot' ? lotN : 1;
+        var lotN = isForex ? 100000 : LOTC[insKey(ins)] || 1, uWord = isForex ? 'units' : 'shares', unV = lotN > 1 ? fv('unit', 'Lot') : 'Shares'; unit = unV === 'Lot' ? lotN : 1;
         var qv = +fv('qty', '') || 0, qHelp = !qv || lotN <= 1 ? '' : unit > 1 ? '= ' + fN(qv * lotN, 8, 0) + ' ' + uWord : '= ' + fN(qv / lotN, 8, 0) + ' lots';
         var q = push('qty', 'Quantity (' + (unit > 1 ? 'lots' : uWord) + ')', 'number', null, '', qHelp);
         push('unit', 'Quantity in', 'check', ['Shares', 'Lot'], 'Lot', 'Lots (1 lot = ' + fN(lotN, 0) + ' ' + uWord + ')', lotN > 1 ? '' : ins ? 'No lots' : 'Instrument'); if (lotN <= 1) val.unit = 'Shares';
@@ -6286,7 +6317,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var isN = k === 'number', disp = f[4] == null ? '' : String(f[4]);
         if (isN) { var typed = F.v[f[0] + '__d']; disp = typed != null ? typed : (disp !== '' && isFinite(+disp) ? fN(+disp, 8, 0) : disp); }
         var isReq = fn === '' && f[0] === 'cur' ? true : (['date', 'grp', 'atype', 'account', 'category', 'cur', 'amount', 'from', 'to', 'obl', 'src', 'cp', 'list', 'inst', 'oc', 'name', 'price', 'qty', 'unit', 'fxt', 'fxr', 'mat', 'cpn', 'lot'].indexOf(f[0]) >= 0 || (asOn && ['aname', 'aval'].indexOf(f[0]) >= 0 && !(f[0] === 'aval' && asX >= 0))), dft = isReq ? '' : (DEFV[f[0]] || ''), sg = SUG[f[0]];
-        return { key: f[0], label: f[1], lcls: isReq ? 'req' : 'opt', hasDef: !!dft, defTxt: dft ? 'Default: ' + dft : '', hasSug: !!sg, sugTxt: sg ? sg.t : '', useSug: sg ? function () { var v = Object.assign({}, self.state.form.v); v[f[0]] = sg.v; if (k === 'number') v[f[0] + '__d'] = numLive(numDone(sg.v, 2)); (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); setF({ v: v, tip: '' }); } : null, isCal: k === 'date' || k === 'month', calTxt: k === 'month' ? (f[4] === 'NB' ? 'Non-Budget' : f[4] ? mYr(f[4]) : 'Month of the date') : (f[4] ? dmy(f[4]) : 'Pick a date'), calCls: 'calf' + (f[4] ? '' : ' ph'), calOpen: function (e) { if (f[6]) return; openCal({ src: 'f', k: f[0], mode: k === 'month' ? 'm' : 'd', v: f[4] || '' }, e); }, isDate: false, today: function () { var n = new Date(), iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); var v = Object.assign({}, self.state.form.v); v[f[0]] = iso; setF({ v: v, tip: '' }); }, isSel: k === 'sel', isInp: k !== 'sel' && k !== 'combo' && k !== 'check' && k !== 'date' && k !== 'month', isOff: !!f[6], isMiss: !f[6] && !!F.missOn && isReq && (disp === '' || (['amount', 'price', 'qty'].indexOf(f[0]) >= 0 && !(+f[4] > 0))), isCombo: k === 'combo', isChk: k === 'check', checked: k === 'check' && disp === (f[3] || [])[1], chkLbl: k === 'check' ? (f[5] || '') : '', options: (f[3] || []).map(String), itype: k === 'combo' || isN ? 'text' : k, value: disp, ph: isN ? (f[0] === 'cpn' ? (NDOT ? 'e.g. 6,75' : 'e.g. 6.75') : f[0] === 'fxr' || (f[0] === 'price' && isForex) ? (NDOT ? 'e.g. 1,1688' : 'e.g. 1.1688') : f[0] === 'terms' ? 'e.g. 3' : f[0] === 'rate' || f[0] === 'dep' ? (NDOT ? 'e.g. 1,5' : 'e.g. 1.5') : f[0] === 'qty' || f[0] === 'life' ? 'e.g. 10' : (NDOT ? 'e.g. 1.250.000,50' : 'e.g. 1,250,000.50')) : '', lid: 'fl' + n, help: k === 'check' || f[6] ? '' : (f[5] || ''), hasHelp: false, needTxt: f[6] ? (f[5] || '') : '',
+        return { key: f[0], label: f[1], lcls: isReq ? 'req' : 'opt', hasDef: !!dft, defTxt: dft ? 'Default: ' + dft : '', hasSug: !!sg, sugTxt: sg ? sg.t : '', useSug: sg ? function () { var v = Object.assign({}, self.state.form.v); v[f[0]] = sg.v; if (k === 'number') v[f[0] + '__d'] = numLive(numDone(sg.v, 2)); (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); setF({ v: v, tip: '' }); } : null, isCal: k === 'date' || k === 'month', calTxt: k === 'month' ? (f[4] === 'NB' ? 'Non-Budget' : f[4] ? mYr(f[4]) : 'Month of the date') : (f[4] ? dmy(f[4]) : 'Pick a date'), calCls: 'calf' + (f[4] ? '' : ' ph'), calOpen: function (e) { if (f[6]) return; openCal({ src: 'f', k: f[0], mode: k === 'month' ? 'm' : 'd', v: f[4] || '' }, e); }, isDate: false, today: function () { var n = window.__pfNow(), iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); var v = Object.assign({}, self.state.form.v); v[f[0]] = iso; setF({ v: v, tip: '' }); }, isSel: k === 'sel', isInp: k !== 'sel' && k !== 'combo' && k !== 'check' && k !== 'date' && k !== 'month', isOff: !!f[6], isMiss: !f[6] && !!F.missOn && isReq && (disp === '' || (['amount', 'price', 'qty'].indexOf(f[0]) >= 0 && !(+f[4] > 0))), isCombo: k === 'combo', isChk: k === 'check', checked: k === 'check' && disp === (f[3] || [])[1], chkLbl: k === 'check' ? (f[5] || '') : '', options: (f[3] || []).map(String), itype: k === 'combo' || isN ? 'text' : k, value: disp, ph: isN ? (f[0] === 'cpn' ? (NDOT ? 'e.g. 6,75' : 'e.g. 6.75') : f[0] === 'fxr' || (f[0] === 'price' && isForex) ? (NDOT ? 'e.g. 1,1688' : 'e.g. 1.1688') : f[0] === 'terms' ? 'e.g. 3' : f[0] === 'rate' || f[0] === 'dep' ? (NDOT ? 'e.g. 1,5' : 'e.g. 1.5') : f[0] === 'qty' || f[0] === 'life' ? 'e.g. 10' : (NDOT ? 'e.g. 1.250.000,50' : 'e.g. 1,250,000.50')) : '', lid: 'fl' + n, help: k === 'check' || f[6] ? '' : (f[5] || ''), hasHelp: false, needTxt: f[6] ? (f[5] || '') : '',
           change: function (e) { if (ghost || f[6]) return; var v = Object.assign({}, self.state.form.v); if (k === 'check') { var nu = (f[3] || [])[e.target.checked ? 1 : 0]; if (f[0] === 'unit' && nu !== v.unit && +v.qty) { var cq = nu === 'Lot' ? +v.qty / lotN : +v.qty * lotN; cq = Math.round(cq * 1e8) / 1e8; v.qty = String(cq); v.qty__d = fN(cq, 8, 0); } v[f[0]] = nu; setF({ v: v, tip: '' }); return; } if (isN) { var nf = numIn(e.target.value); v[f[0]] = nf.raw; v[f[0] + '__d'] = nf.disp; } else v[f[0]] = e.target.value; (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); if (f[0] === 'grp') { Object.keys(v).forEach(function (kk) { if (['date', 'bper', 'grp', 'cur', 'amount', 'amount__d'].indexOf(kk) < 0) delete v[kk]; }); } setF({ v: v, tip: '' }); },
           // Excel-style: while typing the box keeps what was typed (1.234,6); leaving it pads money values to 2 decimals (1.234,60)
           blur: function () { if (!isN || DP2.indexOf(f[0]) < 0) return; var F1 = self.state.form, raw = F1 && F1.v ? F1.v[f[0]] : ''; if (raw == null || raw === '' || !isFinite(+raw)) return; var d2 = numLive(numDone(raw, 2)); if (F1.v[f[0] + '__d'] === d2) return; var v = Object.assign({}, F1.v); v[f[0] + '__d'] = d2; setF({ v: v }); } };
@@ -6363,6 +6394,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             var p1 = fx(amt, val.cur, a1), p2 = fx(amt, val.cur, a2), pn = jn(val.list, fxNote(val.obl));
             add.logs.push(lg(val.date, per0, 'Transfer', 'From', a1, 'To', a2, 'Payment ' + val.obl, val.cp === '[All]' ? '' : val.cp, pn, p1.c, -p1.a), lg(val.date, per0, 'Transfer', 'To', a2, 'From', a1, 'Payment ' + val.obl, val.cp === '[All]' ? '' : val.cp, pn, p2.c, p2.a));
             payItems.forEach(function (x) { var r = x.r, O = dueOwn(ft, r), P = payItem(O.nx, r[5], left, val.cur); left = P.left; add.pay.push({ kind: ft, idx: x.i, ref: r, full: P.full, paid: P.paid, due: O.nx, row: [r[0], ft, r[1], r[2], r[3], r[4], ft === 'Credit' ? r[7] : r[8], r[5], O.rem, Math.round(P.paid * 100) / 100, P.full ? PIF : NFP, Math.max(0, O.rem - P.paid)] }); });
+            var ib = add.pay.filter(instBad)[0], over = left > 0.01 * rOf(val.cur) && add.pay.every(function (p) { return p.row[6] !== 'Lump Sum' && p.row[7] === val.cur; });
+            if (ib || over) { var dueT = 0; payItems.forEach(function (x) { dueT += dueOwn(ft, x.r).nx; }); warn('Instalments take only their fixed Next Payment: ' + (ib ? (ib.row[3] || ib.row[2]) + ' = ' + ib.row[7] + ' ' + f2(ib.due) : val.cur + ' ' + f2(dueT)) + '. Nothing was added.'); return; }
             if (left > 0.005 + 0.005 * rOf(val.cur)) e = fm(left, MAINC) + ' is more than the items due and is still recorded as a transfer.';
           }
         } else if (fn === 'Investment') {
@@ -6408,7 +6441,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       function pvProblems(P) { var out2 = [];
         (P.logs || []).forEach(function (r, i) { var m = []; if (r[1] == null) m.push('Budget period'); if (!r[2]) m.push('Type'); if (!r[3]) m.push('Account type'); if (!r[4]) m.push('Account'); if (r[2] !== 'Transfer' && r[3] !== 'Broker' && !r[5]) m.push('Category'); if (!r[0]) m.push('Date'); if (!(+r[11]) && !zeroOk(r) && !astLog(i)) m.push('Amount'); if (m.length) out2.push('Logs row ' + (i + 1) + ' (' + m.join(', ') + ')'); });
         (P.obl || []).forEach(function (o, i) { var c = o.row, m = []; if (o.noKind) m.push('Obligations Type'); if (!c[0]) m.push('Date'); if (!c[1]) m.push('Account'); if (!(+c[6] > 0)) m.push('Principal'); if (m.length) out2.push('Obligations row ' + (i + 1) + ' (' + m.join(', ') + ')'); });
-        (P.pay || []).forEach(function (o, i) { var c = o.row, m = []; if (o.noKind) m.push('Payment Type'); if (!c[0]) m.push('Date'); if (!c[2]) m.push('Account'); if (o.ref && locate(self.state.d[o.kind === 'Credit' ? 'credit' : 'receivable'], o.idx, o.ref, PAYK) < 0) m.push('the item is no longer in the ledger, remove this row'); if (m.length) out2.push('Payment row ' + (i + 1) + ' (' + m.join(', ') + ')'); });
+        (P.pay || []).forEach(function (o, i) { var c = o.row, m = []; if (o.noKind) m.push('Payment Type'); if (!c[0]) m.push('Date'); if (!c[2]) m.push('Account'); if (instBad(o)) m.push('an instalment takes only its Next Payment, ' + f2(o.due)); if (o.ref && locate(self.state.d[o.kind === 'Credit' ? 'credit' : 'receivable'], o.idx, o.ref, PAYK) < 0) m.push('the item is no longer in the ledger, remove this row'); if (m.length) out2.push('Payment row ' + (i + 1) + ' (' + m.join(', ') + ')'); });
         (P.inv || []).forEach(function (o, i) { var c = o.row, m = []; if (o.noKind) m.push('Method'); if (!c[0]) m.push('Date'); if (!c[3]) m.push('Account'); if (!c[4]) m.push('Instrument'); if (!c[5]) m.push('Name'); if (!(+c[7] > 0)) m.push('Qty'); if (!(+c[8] > 0)) m.push('Price'); if (o.oc === 'Close' && (o.refs || []).some(function (q, n) { return locate(self.state.d[invKey(o)], o.rows[n], q, INVK) < 0; })) m.push('the position is no longer in the ledger, remove this row'); if (earlySale(o)) m.push('Date is before the buy date'); if (m.length) out2.push('Investment row ' + (i + 1) + ' (' + m.join(', ') + ')'); });
         (P.ast || []).forEach(function (r, i) { var m = []; if (!r[0]) m.push('Purchase Date'); if (!r[1]) m.push('Name'); if (!(+r[3] > 0) && r[13] == null) m.push('Asset Value'); if (m.length) out2.push('Assets row ' + (i + 1) + ' (' + m.join(', ') + ')'); });
         return out2; }
@@ -6437,7 +6470,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           if (iv.oc === 'Open') {
             // forex (Excel Function_Investment): r[17] Forex Type, r[18] Forex Rate; a top-up averages the rate like the price
             if (iv.rows.length) { var h = a[iv.rows[0]].slice(), q0 = +h[6] || 0, nq = q0 + R[7]; h[5] = (h[5] * q0 + R[8] * R[7]) / nq; if (R[10]) { while (h.length < 19) h.push(null); var fr0 = +h[18] || 0; h[18] = fr0 ? (fr0 * q0 + (+R[11] || 0) * R[7]) / nq : +R[11] || 0; if (!h[17]) h[17] = R[10]; } h[6] = nq; a[iv.rows[0]] = calcRow(lname, h); }
-            else a.push(calcRow(lname, [R[0], R[3], R[4], R[5], R[6], R[8], R[7], 'HOLD', R[13] || null, R[9], null, null, null, null, null, null, null, R[10] || null, R[10] ? +R[11] || 0 : null, +R[14] > 0 ? +R[14] : null]));
+            else addBuy(lname, a, [R[0], R[3], R[4], R[5], R[6], R[8], R[7], 'HOLD', R[13] || null, R[9], null, null, null, null, null, null, null, R[10] || null, R[10] ? +R[11] || 0 : null, +R[14] > 0 ? +R[14] : null]); // two buys of a new holding in one waiting list end up in one row
           } else {
             var need = R[7];
             iv.rows.forEach(function (ix) { if (need <= 1e-9) return; var h2 = a[ix].slice(), q = +h2[6] || 0; if (R[10] && !(+h2[18])) { while (h2.length < 19) h2.push(null); h2[18] = +R[11] || null; if (!h2[17]) h2[17] = R[10]; } /* a forex row with no rate yet takes the one typed on the sale */ if (q <= need + 1e-9) { h2[7] = 'SOLD'; h2[8] = R[0]; h2[10] = R[8]; a[ix] = calcRow(lname, h2); need -= q; } else { var sold = h2.slice(); sold[6] = need; sold[7] = 'SOLD'; sold[8] = R[0]; sold[10] = R[8]; h2[6] = q - need; a[ix] = calcRow(lname, h2); a.push(calcRow(lname, sold)); need = 0; } });
@@ -6694,7 +6727,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           return null;
         }
         function isMissing(k, o, j) { if (j === 1 && o && o.noKind) return true; if (k === 'logs') { if (j === 1) return o[1] == null; if (j === 0 || j === 2 || j === 3 || j === 4) return !o[j]; if (j === 5) return !o[5] && o[2] !== 'Transfer' && o[3] !== 'Broker'; if (j === 11) return !(+o[11]) && !zeroOk(o) && !astLog((PV.logs || []).indexOf(o)); return false; } if (k === 'obl') { if (j === 0 || j === 2) return !o.row[j === 0 ? 0 : 1]; if (j === 7) return !(+o.row[6] > 0); }
-          if (k === 'pay') { if (j === 0 || j === 2) return !o.row[j]; }
+          if (k === 'pay') { if (j === 0 || j === 2) return !o.row[j]; if (j === 9) return instBad(o); }
           if (k === 'inv') { if (j === 0 && earlySale(o)) return true; if (j === 0 || j === 3 || j === 4 || j === 5) return !o.row[j]; if ((j === 13 || j === 14) && CPI && o.row[4] === CPI && o.row[2] === 'Open' && !(o.rows && o.rows.length)) return o.row[j] === '' || o.row[j] == null; if (j === 7 || j === 8) return !(+o.row[j] > 0); }
           if (k === 'ast') { if (j === 0 || j === 1) return !o[j]; if (j === 3) return !(+o[3] > 0) && o[13] == null; } return false; }
         rowOk = function (F0) { var kk = String(F0.edr).split(':'), k = kk[0], o = (F0.pv[k] || [])[+kk[1]]; if (!o) return true; var t = pvT.filter(function (x) { return x.k === k; })[0]; return !t || !t.head.some(function (h, j) { return h && isMissing(k, o, j); }); };
@@ -6752,7 +6785,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       })();
       Object.assign(out, { hasForm: true, formWin: !st.formMin, formMinim: !!st.formMin, minForm: function () { edLeave(); self.setState({ formMin: true }); }, restoreForm: function () { self.setState({ formMin: false }); }, formBg: function (e) { if (e && e.target === e.currentTarget && out.closeForm) out.closeForm(); }, edLeave: function () { edLeave(); }, drawerCls: 'eddrawer' + (F.edr ? ' edlock' : ''), drawerDis: F.edr ? 'true' : 'false', drawerTitle: F.edr ? 'Finish the row you are editing first (✓ or ×)' : '', formPill: 'Entry Form' + (pvCount ? ' · ' + pvCount + ' waiting' : ''), formFn: fn ? fn + (ft ? ' · ' + ft : '') : 'Record transactions, transfers, payments, investments and assets', closeForm: function () { var F0 = edLeave(); if (!F0) return; var n0 = 0; Object.keys(F0.pv || {}).forEach(function (k) { n0 += (F0.pv[k] || []).length; }); self.setState({ form: null, formMin: false, formKeep: n0 ? F0 : null }); }, formSels: sels, hasFormTip: false, formTip: '', formTips: tips.map(function (t) { var can = t.setK && t.setV != null; return { label: t.label, val: t.val, vcls: t.vcls || '', clk: !!can, noClk: !can, click: can ? function () { var v = Object.assign({}, self.state.form.v, t.setX || {}); v[t.setK] = String(t.setV); v[t.setK + '__d'] = fN(t.setV, 8, 0); setF({ v: v, tip: '' }); } : null }; }), hasFormTips: tips.length > 0, sideHidden: !!F.hideSide, sideShown: !F.hideSide, edPanesCls: F.hideSide ? 'edpanes noside' : 'edpanes', toggleSide: function () { setF({ hideSide: !self.state.form.hideSide }); }, sideLbl: F.hideSide ? 'Show entry panel' : 'Hide entry panel',
         submitForm: guard(submit), clearEntry: function () { setF({ fn: null, ft: null, v: {}, split: null, tip: '', missOn: false }); self.setState({ msg: 'Entry cleared.' }); }, clearPreview: function () { setF({ pv: { logs: [], obl: [], pay: [], inv: [], ast: [] }, gl: [], ga: [], edr: null, edSnap: null, srt: null, tip: '' }); self.setState({ msg: 'List cleared.' }); }, recordForm: record,
-        previewCount: String(pvCount), hasPreview: pvCount > 0, noPreview: pvCount === 0, addLogRow: function () { addRow('logs'); }, addOblRow: function () { addRow('obl'); }, addPayRow: function () { addRow('pay'); }, addInvRow: function () { addRow('inv'); }, addAstRow: function () { addRow('ast'); }, tipDate: (function(){var d=new Date();return d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();})(), tipQuote: QUOTES[(F && F.qi != null ? F.qi : 0) % QUOTES.length] || '', pvTables: pvT });
+        previewCount: String(pvCount), hasPreview: pvCount > 0, noPreview: pvCount === 0, addLogRow: function () { addRow('logs'); }, addOblRow: function () { addRow('obl'); }, addPayRow: function () { addRow('pay'); }, addInvRow: function () { addRow('inv'); }, addAstRow: function () { addRow('ast'); }, tipDate: (function(){var d=window.__pfNow();return d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();})(), tipQuote: QUOTES[(F && F.qi != null ? F.qi : 0) % QUOTES.length] || '', pvTables: pvT });
     }
 
     // ---------- Insert row editor for Credit, Receivable, Trading, Investing, Assets ----------
@@ -6861,13 +6894,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         { label: 'Export this page', cls: 'ico', d: 'M12 3v12M7 10l5 5 5-5M5 21h14', click: function () { self.setState({ report: 'Page' }); } }
       ];
       if (st.report === 'Accounts' && out.isBalPage) {
-        var anow = new Date(), ast = anow.getFullYear() + '-' + pad(anow.getMonth() + 1) + '-' + pad(anow.getDate());
+        var anow = window.__pfNow(), ast = anow.getFullYear() + '-' + pad(anow.getMonth() + 1) + '-' + pad(anow.getDate());
         Object.assign(out, { hasReport: true, repTitle: 'Accounts Reconciliation Report', repMeta: '', repDesc: 'Reconcile balance on each account.', repInfo: out.hdr.filter(function (h) { return h.isDrop || h.isSeg || h.isStat; }).map(function (h) { return { label: h.label, value: h.isSeg ? h.opts.filter(function (o) { return o.pressed === 'true'; }).map(function (o) { return o.label; }).join('') : h.value, cls: 'rval' }; }),
           repSections: pgSecs().filter(function (s) { return s.title === 'Accounts'; }), closeReport: set({ report: null }), repBg: function (e) { if (e && e.target === e.currentTarget) self.setState({ report: null }); } });
         finishReport('Accounts-Report-' + ast);
       }
       if (st.report === 'Page' || ((st.report === 'Chart' && out.isRecord) || (st.report === 'RecSec' && (out.isRecord || out.secExp)))) {
-        var pnow = new Date(), pst = pnow.getFullYear() + '-' + pad(pnow.getMonth() + 1) + '-' + pad(pnow.getDate());
+        var pnow = window.__pfNow(), pst = pnow.getFullYear() + '-' + pad(pnow.getMonth() + 1) + '-' + pad(pnow.getDate());
         Object.assign(out, { hasReport: true, repTitle: st.report === 'Chart' ? 'Ledger Records' : out.repTitleOv ? out.repTitleOv : (/report$/i.test(out.pageTitle) ? out.pageTitle : out.pageTitle + (out.dbRepInfo && st.report === 'Page' ? ' Ledger Report' : ' Report')), repMeta: '', repDesc: st.report === 'Page' ? '' : out.pageSub, repInfo: out.hdr.filter(function (h) { return h.isDrop || h.isSeg || h.isStat; }).map(function (h) { return { label: h.label, value: h.isSeg ? h.opts.filter(function (o) { return o.pressed === 'true'; }).map(function (o) { return o.label; }).join('') : h.value, cls: h.isStat && /(^| )g( |$)/.test(h.vcls) ? 'pos' : (h.isStat && /(^| )r( |$)/.test(h.vcls) ? 'neg' : '') }; }).concat(out.dbRepInfo || []), repSections: pgSecs(), repBg: function (e) { if (e && e.target === e.currentTarget) self.setState({ report: null }); }, closeReport: function () { self.setState({ report: null }); } });
         if (st.report === 'Chart') { out.repDesc = out.netSub.replace(' Hover a month for the breakdown.', ''); out.repInfo = out.repInfo.filter(function (m) { return m.label !== 'View by'; }); }
         // one Record section on its own (Export on that section; Gunkhaz, 13 Dec 2026)
@@ -6885,7 +6918,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     out.hasYPop = !!st.yOpen; out.yPopClose = function () { self.setState({ yOpen: null }); };
     out.showNew = st.sheet !== 'Database' && st.sheet !== 'Guides';
     var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MS3c = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    window.__pfClockText = function () { var n = new Date(); function p2(x) { return (x < 10 ? '0' : '') + x; } return DAYS[n.getDay()] + ', ' + n.getDate() + ' ' + MS3c[n.getMonth()] + ' ' + n.getFullYear() + ' · ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); };
+    window.__pfClockText = function () { var n = window.__pfNow(); function p2(x) { return (x < 10 ? '0' : '') + x; } return DAYS[n.getDay()] + ', ' + n.getDate() + ' ' + MS3c[n.getMonth()] + ' ' + n.getFullYear() + ' · ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); };
     out.clockText = window.__pfClockText();
     // Excel form header: a random quote from Data_Quotes, now shown in the app header (one per visit)
     window.__pfQuotes = QUOTES; out.popMin = function (e) { if (window.__pfPopMin) window.__pfPopMin(e); }; if (window.__pfQi == null) window.__pfQi = Math.floor(Math.random() * QUOTES.length); out.hdrQuote = QUOTES[window.__pfQi % QUOTES.length] || ''; out.hasHdrQuote = !!out.hdrQuote;
@@ -6902,6 +6935,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     return out;
   }
 }
+// ---- The app's clock (Gunkhaz, 24 Dec 2026): "today" follows Settings > General > Time zone, not the device ----
+// __pfAt(t) gives a Date whose normal getters (getDate, getHours, ...) read the time in the chosen GMT offset.
+// Use it only to show or pick a date; for saved time stamps and waiting times keep Date.now().
+(function () {
+  function mins() { var m = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(window.__pfGmt || ''); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + (+m[3] || 0)) : 420; }
+  window.__pfAt = function (t) { var u = new Date(+t + mins() * 60000); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds()); };
+  window.__pfNow = function () { return window.__pfAt(Date.now()); };
+  window.__pfToday = function () { var n = window.__pfNow(), p = function (x) { return (x < 10 ? '0' : '') + x; }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); };
+})();
 // ---- Login page (design thread, 29 Nov 2026). Self-contained: wraps renderVals, adds lg* template values and a Sign out menu item.
 (function () {
   var KEY = 'pfSignedIn';
@@ -6919,7 +6961,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var checking = lg.step === 'check';
     out.lgShow = !!lg.on;
     out.lgCls = 'login' + (dark ? ' dark' : '');
-    out.lgYear = String(new Date().getFullYear());
+    out.lgYear = String(window.__pfNow().getFullYear());
     out.lgPick = lg.step === 'pick';
     out.lgChecking = checking; out.lgIdle = !checking;
     out.lgHasNote = !!lg.note && !checking; out.lgNote = lg.note; out.lgNoteCls = 'lgnote ' + (lg.kind || 'info');
@@ -6966,11 +7008,11 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
   function p2(x) { return (x < 10 ? '0' : '') + x; }
   var MS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function when(t) { if (!t) return 'Not yet'; var n = new Date(t); return n.getDate() + ' ' + MS3[n.getMonth()] + ' ' + n.getFullYear() + ' · ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); }
+  function when(t) { if (!t) return 'Not yet'; var n = window.__pfAt(t); return n.getDate() + ' ' + MS3[n.getMonth()] + ' ' + n.getFullYear() + ' · ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); }
   function num(v, dp) { return Number(v || 0).toLocaleString('id-ID', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 }); }
   function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
   function clearInputs() { ['odbP1', 'odbP2', 'odbP3', 'odbPU'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; }); var f = document.getElementById('odbFile'); if (f) f.value = ''; }
-  function today() { var n = new Date(); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); }
+  function today() { var n = window.__pfNow(); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); }
   function okCrypto() { return !!(window.crypto && crypto.subtle); }
   function passProblem(p1, p2v) {
     if (p1.length < 10) return 'Use at least 10 characters. A short sentence you remember works well.';
@@ -7234,7 +7276,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     out.odbSaveNow = function () { write(self, 'now'); };
     out.odbBackup = function () { backup(self); };
     out.odbLockNow = function () { lock(self, 'Locked. Your data file stays encrypted.'); };
-    out.odbYear = String(new Date().getFullYear());
+    out.odbYear = String(window.__pfNow().getFullYear());
     // Settings > Data no longer shows this section (1 Dec 2026, Gunkhaz): Backups (addons/backups.js) replaced it.
     // The unlock screen still has 'Turn the offline database off' for anyone who had it on.
     return out;
@@ -7271,7 +7313,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
   function p2(x) { return (x < 10 ? '0' : '') + x; }
   var MS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function when(t) { if (!t) return 'never'; var n = new Date(t); return n.getDate() + ' ' + MS3[n.getMonth()] + ' ' + n.getFullYear() + ', ' + p2(n.getHours()) + ':' + p2(n.getMinutes()); }
+  function when(t) { if (!t) return 'never'; var n = window.__pfAt(t); return n.getDate() + ' ' + MS3[n.getMonth()] + ' ' + n.getFullYear() + ', ' + p2(n.getHours()) + ':' + p2(n.getMinutes()); }
   function derive(pass, salt) {
     return crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
@@ -7361,7 +7403,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var sn = { v: 1, savedAt: Date.now(), d: s.d, sc: s.sc, notes: s.notes, accept: s.accept, refEdit: s.refEdit }, salt = rnd(16), iv = rnd(12);
     derive(B.pass, salt).then(function (key) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(JSON.stringify(sn))); }).then(function (ct) {
       var t = JSON.stringify({ app: 'Gunkhaz Finance', kind: 'pf-backup', v: 1, saved: new Date(sn.savedAt).toISOString(), kdf: 'PBKDF2-SHA-256', iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct), rows: rows(sn.d) });
-      var n = new Date(sn.savedAt), day = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), name = 'finance-backup-' + day + '.pfbackup';
+      var n = window.__pfAt(sn.savedAt), day = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), name = 'finance-backup-' + day + '.pfbackup';
       var o = load(), pre = auto ? 'Scheduled backup ' : 'Backup ', up = 'finance-backup-' + day + '-' + p2(n.getHours()) + p2(n.getMinutes()) + p2(n.getSeconds()) + '.pfbackup';
       function done(m) { o.last = sn.savedAt; store(o); B.busy = false; note(c, m); }
       var jobs = [];
@@ -7600,8 +7642,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
   function p2(x) { return (x < 10 ? '0' : '') + x; }
   var MS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function when(t) { if (!t) return 'Not yet'; var n = new Date(t); return n.getDate() + ' ' + MS3[n.getMonth()] + ' ' + n.getFullYear() + ' · ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); }
-  function today() { var n = new Date(); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); }
+  function when(t) { if (!t) return 'Not yet'; var n = window.__pfAt(t); return n.getDate() + ' ' + MS3[n.getMonth()] + ' ' + n.getFullYear() + ' · ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); }
+  function today() { var n = window.__pfNow(); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); }
   function num(v) { return Number(v || 0).toLocaleString('id-ID'); }
   function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
   function clearInputs() { ['cdbP1', 'cdbP2', 'cdbPI'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; }); var f = document.getElementById('cdbFile'); if (f) f.value = ''; C.picked = null; }
@@ -7963,7 +8005,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     out.cdbBackupGo = function () { if (!busy) backup(self); };
     out.cdbClose = function () { clearInputs(); set({ panel: false, err: '' }); };
     out.cdbBg = function (e) { if (e && e.target === e.currentTarget) out.cdbClose(); };
-    out.cdbYear = String(new Date().getFullYear());
+    out.cdbYear = String(window.__pfNow().getFullYear());
     // Real sign-in on the login page
     out.lgGo = function () { if (C.F && !(st.lg && st.lg.step === 'check')) signIn(self); };
     out.lgPick = false;
@@ -8053,7 +8095,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   var pop = null, bg = null, inp = null, ym = null;
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function today() { return iso(new Date()); }
+  function today() { return iso(window.__pfNow()); }
   function isDate(el) { return el && el.tagName === 'INPUT' && el.type === 'date' && !el.disabled && !el.readOnly; }
   function dark() { var a = document.querySelector('.app'); return !!(a && a.classList.contains('dark')); }
 

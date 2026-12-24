@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-3Uoi1PlHcyXrQg6Ha9AEot8riuTwMZ0fGS3Sq4fk1y0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-459iMfd7n6prjvZ9qzNjHbndqZnE4khEhZNCqzd8CcI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2334,8 +2334,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var MAIN = 'All (Main)';
     var dbt = d.dbt;
     // Account groups (24 Dec 2026, Gunkhaz): typed in Settings > Accounts > Account groups. Personal is the default for every
-    // account; other groups exist while a row there uses them (order of first use).
-    (dbt.grouping || []).forEach(function (r) { var g = r && r[1] ? String(r[2] || '').trim() : ''; if (g && !GROUPS.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) GROUPS.push(g); });
+    // account; other groups exist while a row there uses them for an account that is in Settings > Accounts (order of first use).
+    function groupsOf(grouping, accounts) { var has = {}, L = ['All', 'Personal']; (accounts || []).forEach(function (r) { r.forEach(function (v) { if (v) has['a|' + v] = 1; }); });
+      (grouping || []).forEach(function (r) { var g = r && r[1] && has['a|' + r[1]] ? String(r[2] || '').trim() : ''; if (g && !L.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) L.push(g); }); return L; }
+    GROUPS = groupsOf(dbt.grouping, dbt.accounts);
+    // the group pickers save a position in the list; one that no longer exists goes back to the first choice
+    ['grp', 'rGrp', 'bGrp', 'bpGrp'].forEach(function (k) { var n = GROUPS.length - (k === 'bpGrp' ? 1 : 0); if (typeof st[k] === 'number' && st[k] >= n) { self.state[k] = 0; st[k] = 0; } });
     function gset(k, def) { var v = def; (dbt.general || []).forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
     window.__pfGmt = gset('Time zone', 'GMT+7'); // read by addons/app-time.js
     var RATES = {};
@@ -2434,6 +2438,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     dbt.grouping.forEach(function (r) { if (r[1]) grpMap[r[1]] = r[2]; });
     function grpOf(a) { return grpMap[a] || 'Personal'; }
     var allAccts = dbt.balance.map(function (r) { return r[0]; }).filter(Boolean);
+    // Dropdown lists follow Settings (25 Dec 2026, Gunkhaz): something removed there is no longer offered; saved entries keep it.
+    // Accounts to pick = Settings > Accounts, with a starting balance row (as in the entry form).
+    var pickAccts = allAccts.filter(function (a) { return !!typeOf[a]; });
+    // Investment accounts and instruments to pick: the brokers and fees rows, only while the account is a Broker account and the instrument is in Investment instruments.
+    function brokerRows(kind, acct) { return dbt.broker.filter(function (r) { return r[0] && r[2] && r[1] === kind && (!acct || r[0] === acct) && typeOf[r[0]] === 'Broker' && dbt.instrument.some(function (q) { return q[0] === r[2]; }); }); }
+    function onceEach(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+    function brokerAccts(kind) { return onceEach(brokerRows(kind).map(function (r) { return r[0]; })); }
+    function brokerInst(kind, acct) { return onceEach(brokerRows(kind, acct).map(function (r) { return r[2]; })); }
     function acctsOf(types) { return allAccts.filter(function (a) { return types.indexOf(typeOf[a]) >= 0; }); }
     var excl = dbt.exclusion.map(function (r) { return r[0]; });
     var expList = dbt.expense.map(function (r) { return r[0]; }).filter(Boolean);
@@ -5554,22 +5566,22 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (ty === 'yn') return ['Yes', 'No'];
         if (name === 'Log') { var tt = rv[2] || '';
           if (col === 3) return tt === 'Transfer' ? ['From', 'To'] : accTypes;
-          if (col === 4) return tt !== 'Transfer' && rv[3] ? acctsOf([rv[3]]) : allAccts;
+          if (col === 4) return tt !== 'Transfer' && rv[3] ? acctsOf([rv[3]]) : pickAccts;
           if (col === 5) return tt === 'Transfer' ? ['From', 'To'] : tt === 'Income' ? incList : tt === 'Expense' ? expList : expList.concat(incList);
-          if (col === 6) return tt === 'Transfer' ? allAccts : dbt.sub.filter(function (r) { return r[0] === tt && r[1] === rv[5]; }).map(function (r) { return r[2]; }); }
-        if ((name === 'Trading' || name === 'Investing') && col === 2) { var bl = dbt.broker.filter(function (r) { return (!rv[1] || r[0] === rv[1]) && r[1] === name; }).map(function (r) { return r[2]; }); return bl.filter(function (x, j) { return bl.indexOf(x) === j; }); }
+          if (col === 6) return tt === 'Transfer' ? pickAccts : dbt.sub.filter(function (r) { return r[0] === tt && r[1] === rv[5]; }).map(function (r) { return r[2]; }); }
+        if ((name === 'Trading' || name === 'Investing') && col === 2) return brokerInst(name, rv[1]);
         if ((name === 'Trading' || name === 'Investing') && col === 9) return MIDXALL;
-        if (ty === 'aty') { var tl = ASSET_TYPES.slice(); data.forEach(function (r) { if (r[2] && tl.indexOf(r[2]) < 0) tl.push(r[2]); }); return tl; }
+        if (ty === 'aty') return ASSET_TYPES.slice();
         if (ty === 'ast') return ['Yes', 'No'];
         if (ty === 'cur') return curList;
         if (ty === 'tt') return ['Expense', 'Income', 'Transfer'];
-        if (ty === 'acct') return allAccts;
+        if (ty === 'acct') return pickAccts;
         if (ty === 'it') return ['Lump Sum', 'Flat', 'Effective', 'Annuity'];
         if (ty === 'pos') return ['HOLD', 'SOLD'];
         if (ty === 'fxt') return ['Long', 'Short'];
         if (ty === 'ins') return dbt.instrument.map(function (r) { return r[0]; });
         if (ty && ty.indexOf('a:') === 0) return acctsOf([ty.slice(2)]);
-        if (ty && ty.indexOf('b:') === 0) { var b = []; dbt.broker.forEach(function (r) { if (r[1] === ty.slice(2) && b.indexOf(r[0]) < 0) b.push(r[0]); }); return b; }
+        if (ty && ty.indexOf('b:') === 0) return brokerAccts(ty.slice(2));
         return null;
       }
       var inCols = allCols.filter(function (c) { return c[3] !== 1 && typeof c[1] === 'number'; });
@@ -6072,8 +6084,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var lists = accTypes.map(function (t, ci2) { return dbt.accounts.map(function (r) { return r[ci2]; }).filter(Boolean); });
         function writeAcc(ls2) { var n = 0; ls2.forEach(function (l) { n = Math.max(n, l.length); }); var rows = []; for (var i = 0; i < n; i++) rows.push(ls2.map(function (l) { return l[i] || ''; })); return rows; }
         var curTy = accTypes.indexOf(SP.accTy) >= 0 ? SP.accTy : '', tyI = accTypes.indexOf(curTy);
-        var accIt = curTy ? lists[tyI].map(function (a, i) { return liItem(a, Object.assign(renF('a|' + a, 'acc', a, [].concat.apply([], lists)), { canMove: true, mg: 'acc', mvAl: 'Drag to move ' + a, move: mover('acc', i, (function (a2, b2) { var ls2 = lists.map(function (l) { return l.slice(); }); ls2[tyI] = moveSlots(ls2[tyI], slots(ls2[tyI], function () { return true; }), a2, b2); putDbt('accounts', writeAcc(ls2)); })), sub: (curOf[a] || '') + (grpOf(a) !== 'Personal' ? ' · ' + grpOf(a) : ''), remove: guard(function () { var ls2 = lists.map(function (l) { return l.slice(); }); ls2[tyI].splice(i, 1); putDbt('accounts', writeAcc(ls2)); }) })); }) : [];
-        var accAdd = guard(function () { var v = (self.state.addv.acc || '').trim(); if (!v) return; if (lists.some(function (l) { return l.indexOf(v) >= 0; })) { note(v + ' already exists.'); return; } var ls2 = lists.map(function (l) { return l.slice(); }); ls2[tyI].push(v); var bal = self.state.d.dbt.balance.some(function (r) { return r[0] === v; }) ? self.state.d.dbt.balance : self.state.d.dbt.balance.concat([[v, MAINC, 0]]); var nd = Object.assign({}, self.state.d); nd.dbt = Object.assign({}, nd.dbt, { accounts: writeAcc(ls2), balance: bal }); self.setState({ d: nd, addv: clearAdd('acc') }); });
+        var accIt = curTy ? lists[tyI].map(function (a, i) { return liItem(a, Object.assign(renF('a|' + a, 'acc', a, [].concat.apply([], lists)), { canMove: true, mg: 'acc', mvAl: 'Drag to move ' + a, move: mover('acc', i, (function (a2, b2) { var ls2 = lists.map(function (l) { return l.slice(); }); ls2[tyI] = moveSlots(ls2[tyI], slots(ls2[tyI], function () { return true; }), a2, b2); putDbt('accounts', writeAcc(ls2)); })), sub: (curOf[a] || '') + (grpOf(a) !== 'Personal' ? ' · ' + grpOf(a) : ''), remove: guard(function () { var ls2 = lists.map(function (l) { return l.slice(); }); ls2[tyI].splice(i, 1); var na = writeAcc(ls2); putDbt('accounts', na, grpShift(self.state.d.dbt.grouping, na)); }) })); }) : [];
+        var accAdd = guard(function () { var v = (self.state.addv.acc || '').trim(); if (!v) return; if (lists.some(function (l) { return l.indexOf(v) >= 0; })) { note(v + ' already exists.'); return; } var ls2 = lists.map(function (l) { return l.slice(); }); ls2[tyI].push(v); var bal = self.state.d.dbt.balance.some(function (r) { return r[0] === v; }) ? self.state.d.dbt.balance : self.state.d.dbt.balance.concat([[v, MAINC, 0]]); var nd = Object.assign({}, self.state.d); nd.dbt = Object.assign({}, nd.dbt, { accounts: writeAcc(ls2), balance: bal }); self.setState(Object.assign(grpShift(nd.dbt.grouping, nd.dbt.accounts), { d: nd, addv: clearAdd('acc') })); });
         function withAcc(items) { var o2 = []; items.forEach(function (it) { o2.push(it); if (it.pressed === 'true') o2.push(liKids(accIt.map(function (x) { return { label: x.label, sub: x.sub, al: x.al, remove: x.remove, canMove: true, mg: x.mg, mvAl: x.mvAl, move: x.move, canRen: x.canRen, editing: x.editing, notEditing: x.notEditing, renVal: x.renVal, renAl: x.renAl, renTip: x.renTip, renStart: x.renStart, renCh: x.renCh, renKey: x.renKey, renBlur: x.renBlur }; }), 'No ' + curTy + ' accounts yet.', 'Add ' + curTy.toLowerCase() + ' account', 'acc', accAdd)); }); return o2; }
         B.push(listCard({ cls: curTy ? 'setcard half' : 'setcard', title: 'Account types', desc: 'Kinds of accounts, each with its accounts.',
           items: withAcc(accTypes.map(function (t, ti) { var built = BUILT.indexOf(t) >= 0, n = lists[ti].length;
@@ -6090,12 +6102,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         function grpNorm(v) { var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); var hit = GROUPS.filter(function (g) { return g.toLowerCase() === t.toLowerCase(); })[0]; return hit || t; }
         function planUse(g) { var D = self.state.d, n = 0; (D.budget || []).forEach(function (r) { if (Array.isArray(r) && r[1] === g) n++; }); (D.incomes || []).forEach(function (r) { if (Array.isArray(r) && r[1] === g) n++; }); (D.annual || []).forEach(function (r) { if (Array.isArray(r) && r[4] === g) n++; }); (D.earning || []).forEach(function (r) { if (Array.isArray(r) && r[0] === g) n++; }); return n; }
         // the group pickers on other pages remember a position in the list, so keep them on the same group by name
-        function grpPut(rows2, extra) {
-          var oldL = GROUPS.slice(), newL = ['All', 'Personal']; rows2.forEach(function (r) { var g = r && r[1] ? String(r[2] || '').trim() : ''; if (g && !newL.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) newL.push(g); });
+        function grpShift(rows2, accounts2) {
+          var oldL = GROUPS.slice(), newL = groupsOf(rows2, accounts2);
           var px = {}; ['grp', 'rGrp', 'bGrp', 'aGrp'].forEach(function (k) { var v = self.state[k]; if (typeof v !== 'number') return; var at = newL.indexOf(oldL[v % oldL.length]); px[k] = at >= 0 ? at : 0; });
           var bp = self.state.bpGrp; if (typeof bp === 'number') { var at2 = newL.indexOf(oldL.filter(function (g) { return g !== 'All'; })[bp]); px.bpGrp = at2 > 0 ? at2 - 1 : 0; }
-          putDbt('grouping', rows2, Object.assign(px, extra || {}));
+          return px;
         }
+        function grpPut(rows2, extra) { putDbt('grouping', rows2, Object.assign(grpShift(rows2, self.state.d.dbt.accounts), extra || {})); }
         // Gunkhaz chose Allow (24 Dec 2026): removing or retyping a group is not refused; Planning rows of a group with no accounts stay saved but hidden until that group name is used again.
         function leaves() { return 0; }
         var GD = st.grpDraft || null;
@@ -6118,7 +6131,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
               blur: function () { setTimeout(save, 0); } }; } }],
           { onRemove: function (i) { var rows0 = self.state.d.dbt.grouping, og = rows0[i] ? String(rows0[i][2] || '') : '', rows2 = rows0.filter(function (r, k) { return k !== i; }); var n = leaves(rows2, og); if (n) { note(og + ' still has ' + fN(n, 0) + ' Planning ' + (n === 1 ? 'row' : 'rows') + '. Move ' + (n === 1 ? 'it' : 'them') + ' to another group first.'); return; } grpPut(rows2); },
             put: function (a) { grpPut(a); }, addRow: function (row) { row[2] = ''; return row; } }));
-        B.push(grid('balance', 'Starting balances', 'Balance of each account before its first entry.', [{ label: 'Account', ty: 't', opts: allAccts }, { label: 'Currency', ty: 't', opts: curList }, { label: 'Starting balance', ty: 'n' }], { warn: function (r) { return 'Deleting this row drops ' + r[0] + ' from your net worth.'; } })); // a confirmation, not a block (Gunkhaz, 24 Dec 2026)
+        B.push(grid('balance', 'Starting balances', 'Balance of each account before its first entry.', [{ label: 'Account', ty: 't', opts: onceEach([].concat.apply([], lists)) }, { label: 'Currency', ty: 't', opts: curList }, { label: 'Starting balance', ty: 'n' }], { warn: function (r) { return 'Deleting this row drops ' + r[0] + ' from your net worth.'; } })); // a confirmation, not a block (Gunkhaz, 24 Dec 2026)
       }
       if (tab === 'Investing & payments') {
         // Investing and Payments in one tab (v1.30, Gunkhaz). Market prices moved to General, Live price integration;
@@ -6321,9 +6334,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         push('amount', 'Amount', 'number', null, '', 'Type it, or click Minimum Payment or Full Payment below');
         val.minP = minP; val.fullP = fullP;
       } else if (fn === 'Investment') {
-        var bks = uniq(dbt.broker.filter(function (r) { return r[1] === ft && r[0]; }).map(function (r) { return r[0]; })).filter(inG);
+        var bks = uniq(brokerAccts(ft)).filter(inG);
         var bk = push('account', 'Investment account', 'sel', bks, bks[0], '', grp ? '' : 'Account group');
-        var ins = push('inst', 'Instrument', 'sel', uniq(dbt.broker.filter(function (r) { return r[0] === bk && r[1] === ft; }).map(function (r) { return r[2]; })), '', '', bk ? '' : 'Investment account');
+        var ins = push('inst', 'Instrument', 'sel', bk ? uniq(brokerInst(ft, bk)) : [], '', '', bk ? '' : 'Investment account');
         isForex = ins === FXI;
         var oc = push('oc', 'Open/Close', 'sel', ['Open', 'Close'], 'Open');
         var lk = ft === 'Trading' ? 'trading' : 'investing', same = d[lk].filter(function (r) { return r[1] === bk && r[2] === ins; });
@@ -6789,8 +6802,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             if (j === 0) return { t: 'cal', v: iv[0] };
             if (j === 1) return { t: 'sel', v: obj.noKind ? null : iv[1], o: so(['Trading', 'Investing']) };
             if (j === 2) return { t: 'sel', v: iv[2], o: so(['Open', 'Close']) };
-            if (j === 3) { var bl = uniq(dbt.broker.filter(function (q) { return q[1] === iv[1] && q[0]; }).map(function (q) { return q[0]; })); if (iv[3] && bl.indexOf(iv[3]) < 0) bl.unshift(iv[3]); return { t: 'sel', v: iv[3] || null, o: so(bl) }; }
-            if (j === 4) { var il = uniq(dbt.broker.filter(function (q) { return q[0] === iv[3] && q[1] === iv[1]; }).map(function (q) { return q[2]; })); if (iv[4] && il.indexOf(iv[4]) < 0) il.unshift(iv[4]); return { t: 'sel', v: iv[4] || null, o: so(il) }; }
+            if (j === 3) { var bl = uniq(brokerAccts(iv[1])); if (iv[3] && bl.indexOf(iv[3]) < 0) bl.unshift(iv[3]); return { t: 'sel', v: iv[3] || null, o: so(bl) }; }
+            if (j === 4) { var il = iv[3] ? uniq(brokerInst(iv[1], iv[3])) : []; if (iv[4] && il.indexOf(iv[4]) < 0) il.unshift(iv[4]); return { t: 'sel', v: iv[4] || null, o: so(il) }; }
             if (j === 5) return { t: 'text', v: iv[5] };
             if (j === 6) return { t: 'sel', v: iv[6], o: so(curList.indexOf(iv[6]) < 0 ? [iv[6]].concat(curList) : curList) };
             if (j === 7 || j === 8) return { t: 'num', v: iv[j] };
@@ -6872,19 +6885,19 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var ev = evals;
         if (E.name === 'Log') { var tt = ev[2] || '';
           if (col === 3) return tt === 'Transfer' ? ['From', 'To'] : accTypes;
-          if (col === 4) return tt !== 'Transfer' && ev[3] ? acctsOf([ev[3]]) : allAccts;
+          if (col === 4) return tt !== 'Transfer' && ev[3] ? acctsOf([ev[3]]) : pickAccts;
           if (col === 5) return tt === 'Transfer' ? ['From', 'To'] : tt === 'Income' ? incList : tt === 'Expense' ? expList : expList.concat(incList);
-          if (col === 6) return tt === 'Transfer' ? allAccts : [''].concat(dbt.sub.filter(function (r) { return r[0] === tt && r[1] === ev[5]; }).map(function (r) { return r[2]; })); }
-        if ((E.name === 'Trading' || E.name === 'Investing') && col === 2 && ev[1]) return dbt.broker.filter(function (r) { return r[0] === ev[1] && r[1] === E.name; }).map(function (r) { return r[2]; });
+          if (col === 6) return tt === 'Transfer' ? pickAccts : [''].concat(dbt.sub.filter(function (r) { return r[0] === tt && r[1] === ev[5]; }).map(function (r) { return r[2]; })); }
+        if ((E.name === 'Trading' || E.name === 'Investing') && col === 2 && ev[1]) return brokerInst(E.name, ev[1]);
         if ((E.name === 'Trading' || E.name === 'Investing') && col === 9) return MIDXALL;
         if (ty === 'cur') return curList;
         if (ty === 'tt') return ['Expense', 'Income', 'Transfer'];
-        if (ty === 'acct') return allAccts;
+        if (ty === 'acct') return pickAccts;
         if (ty === 'it') return ['Lump Sum', 'Flat', 'Effective', 'Annuity'];
         if (ty === 'pos') return ['HOLD', 'SOLD'];
         if (ty === 'ins') return dbt.instrument.map(function (r) { return r[0]; });
         if (ty && ty.indexOf('a:') === 0) return acctsOf([ty.slice(2)]);
-        if (ty && ty.indexOf('b:') === 0) { var b = []; dbt.broker.forEach(function (r) { if (r[1] === ty.slice(2) && b.indexOf(r[0]) < 0) b.push(r[0]); }); return b; }
+        if (ty && ty.indexOf('b:') === 0) return brokerAccts(ty.slice(2));
         return null;
       }
       var evals = {};

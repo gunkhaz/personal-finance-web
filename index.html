@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-eXOWkU1+t6MuChJr51fhZwnrJUl7PC3VYphQ5jP+A6M=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-uy/s/yGbIXk8A5KB4PuCS3TJx9JquaR5yvm3Zjat/NE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -567,14 +567,6 @@ tr.pvrow.ed td{background:#F2F7EE}
 .lgpkn{margin:6px 0 0;font-size:12px;color:var(--lg-mut)}
 .lgcancel{align-self:flex-end;min-height:40px;padding:8px 16px;border:1px solid var(--lg-btnline);border-radius:14px;background:transparent;color:var(--lg-tx);font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
 @media (max-width:860px){.lgside{display:none}.lgmain{padding-top:32px}.lgfoot2{margin-top:auto}.lgmb{display:flex}.lgfoot2{display:flex}.lgcard{padding:28px 20px}}
-/* Idle lock (scripts/addons/idle-lock.js): hides the whole app, on screen and in print, without changing it */
-html.pflocked{overflow:hidden}
-html.pflocked body *{visibility:hidden!important}
-html.pflocked body .pflock,html.pflocked body .pflock *{visibility:visible!important}
-.login.pflock{z-index:2147483000}
-.pflock [hidden]{display:none}
-.pflockout{align-self:center;min-height:40px;padding:8px 12px;border:0;border-radius:14px;background:transparent;color:var(--lg-mut);font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.pflockout:focus-visible{outline:2px solid var(--lg-acc);outline-offset:2px}
 
 /* split bill */
 .msplit{margin-top:12px;padding:12px;border:1px dashed #9ACFC6;border-radius:12px;display:flex;flex-direction:column;gap:10px}
@@ -7526,95 +7518,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     return out;
   };
 })();
-// ---- Idle lock (23 Dec 2026, Gunkhaz: lock after 1 hour). Live site only; used by addons/cloud-db.js.
-// After 1 hour without typing, tapping or scrolling, the app is hidden behind a lock screen until the same Google
-// account signs in again (Firebase refuses any other account). The time of the last activity is kept in localStorage
-// (a time only), so sleep, a closed tab and a reload count too, and every tab locks and unlocks together.
-// While locked: the page stays in memory, so an unfinished entry, saving and scheduled backups carry on. After a
-// reload nothing is loaded until the unlock. A missing or impossible time counts as idle.
-// Never locked out for good: the lock needs only the Google account; Sign out is always there too.
-// Limits: it stops someone who picks up the device, not someone who can read the browser's memory. Google decides
-// whether to ask for its password; a browser already signed in to Google may need only a tap.
-(function () {
-  if (!window.__PF_WEB) return;
-  var LIMIT = 3600000, KEY = 'pfLastActive', EVERY = 15000;
-  var L = { on: false, busy: false, user: false, tries: 0, mem: 0, wrote: 0, el: null, back: null, h: null };
-  function last() { var v = 0; try { v = +window.localStorage.getItem(KEY) || 0; } catch (e) {} return Math.max(v, L.mem); }
-  function stale() { var t = last(), n = Date.now(); return !(t > 0) || t > n + 60000 || n - t >= LIMIT; }
-  function touch(now) {
-    var n = Date.now(); L.mem = n;
-    if (now || n - L.wrote > 5000 || n < L.wrote) { try { window.localStorage.setItem(KEY, String(n)); L.wrote = n; } catch (e) {} }
-  }
-  // h: { dark(), open() = an entry is unfinished, reauth() = promise, signOut(), done() = after the unlock }
-  function check() {
-    if (!L.user) return;
-    var s = stale();
-    if (s && !L.on) show(); else if (!s && L.on) hide(true);
-  }
-
-  // ---------- lock screen (plain elements outside #app, so the app underneath is left exactly as it was) ----------
-  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  function show() {
-    L.on = true; L.busy = false; L.back = document.activeElement;
-    var w = mk('div', 'login pflock' + (L.h.dark() ? ' dark' : '')), m = mk('div', 'lgmain'), c = mk('div', 'lgcard');
-    w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pflockT');
-    var t = mk('h1', '', 'Locked'); t.id = 'pflockT';
-    L.note = mk('div', 'lgnote err'); L.note.setAttribute('role', 'alert'); L.note.hidden = true;
-    L.go = mk('button', 'lggo', 'Unlock with Google'); L.go.type = 'button';
-    L.out = mk('button', 'pflockout', L.h.open() ? 'Sign out and discard the open entry' : 'Sign out instead'); L.out.type = 'button';
-    [t, mk('p', 'lgsub', 'No activity for 1 hour.' + (L.h.open() ? ' Your unfinished entry is kept.' : '')), L.note, L.go, L.out].forEach(function (x) { c.appendChild(x); });
-    m.appendChild(c); w.appendChild(m); document.body.appendChild(w); L.el = w;
-    document.documentElement.classList.add('pflocked');
-    try { L.go.focus({ preventScroll: true }); } catch (e) {}
-  }
-  function hide(done) {
-    if (!L.on) return;
-    L.on = false; L.busy = false; document.documentElement.classList.remove('pflocked');
-    if (L.el) L.el.remove(); L.el = null;
-    var b = L.back; L.back = null;
-    if (done) { if (b && b !== document.body && b.isConnected) { try { b.focus({ preventScroll: true }); } catch (e) {} } L.h.done(); }
-  }
-  function say(m) { if (!L.el) return; L.note.textContent = m; L.note.hidden = !m; }
-  function busy(on) { L.busy = on; if (!L.el) return; L.go.textContent = on ? 'Waiting for Google… Tap to reopen' : 'Unlock with Google'; }
-  function unlock() {
-    var n = ++L.tries; // a second tap opens a new Google window (Firebase drops the first), so a stuck window never blocks the unlock
-    say(''); busy(true);
-    L.h.reauth().then(function () { if (!L.user || !L.on) return; touch(true); hide(true); }, function (e) {
-      if (n !== L.tries || !L.on) return;
-      var k = e && (e.code || e.message) || '';
-      busy(false); if (L.el) L.go.focus();
-      say(k === 'auth/popup-closed-by-user' || k === 'auth/cancelled-popup-request' ? 'The Google window was closed. Try again.'
-        : k === 'auth/popup-blocked' ? 'The browser blocked the Google window. Allow pop-ups for this site and try again.'
-        : k === 'auth/user-mismatch' ? 'That is a different Google account. Use the one you signed in with.'
-        : k === 'auth/network-request-failed' ? 'No internet connection. Connect and try again.'
-        : 'Unlock did not work (' + (k || 'unknown error') + '). Try again, or sign out and sign in.');
-    });
-  }
-
-  // ---------- activity ----------
-  // Runs before every other handler. The time is checked first, so the tap that wakes a sleeping page locks it
-  // instead of restarting the hour. While locked, real input reaches only the lock screen (Escape would close the
-  // entry form underneath). Clicks made by the app itself (backup downloads, notices closing) still work.
-  function onInput(e) {
-    if (!L.user || !e.isTrusted) return;
-    if (!L.on) { check(); if (!L.on) { if (e.type !== 'click') touch(); return; } }
-    var inside = L.el && e.target && e.target.nodeType && L.el.contains(e.target);
-    e.stopImmediatePropagation();
-    if (!inside) { if (e.cancelable && !(e.type === 'keydown' && (/^(Tab|F\d+)$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey))) e.preventDefault(); return; }
-    if (e.type === 'click') { if (e.target === L.go) unlock(); else if (e.target === L.out) L.h.signOut(say); }
-  }
-  ['keydown', 'keyup', 'beforeinput', 'input', 'pointerdown', 'mousedown', 'touchstart', 'touchmove', 'wheel', 'click', 'paste', 'drop'].forEach(function (n) { window.addEventListener(n, onInput, { capture: true, passive: /^(wheel|touch)/.test(n) }); });
-  window.addEventListener('storage', function (e) { if (e.key === KEY) check(); });
-  ['focus', 'pageshow'].forEach(function (n) { window.addEventListener(n, check); });
-  document.addEventListener('visibilitychange', check);
-  setInterval(check, EVERY);
-
-  window.__pfIdle = {
-    start: function (h, fresh) { L.h = h; L.user = true; if (fresh) touch(true); check(); return !L.on; }, // false = locked: wait for h.done
-    stop: function () { L.user = false; hide(false); },
-    locked: function () { return L.on; }
-  };
-})();
 // ---- Online database (migration thread, 1 Dec 2026). Self-contained add-on, active only in the
 // web build for GitHub Pages (tools/web.py sets window.__PF_WEB). The mockup is unchanged.
 // Real Google sign-in through Firebase Authentication. All app data (every ledger, Settings, budget,
@@ -7635,6 +7538,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   var enc = new TextEncoder(), dec = new TextDecoder();
   // Sign-in is decided by Firebase only. The mock login's flag just picks the first screen: the loading screen when this browser was signed in before.
   try { if (window.localStorage.getItem('pfCdbSignedIn') === '1') window.sessionStorage.setItem('pfSignedIn', '1'); else window.sessionStorage.removeItem('pfSignedIn'); } catch (e) {}
+  try { window.localStorage.removeItem('pfLastActive'); } catch (e) {} // left by the 1-hour idle lock, removed 24 Dec 2026 (Gunkhaz)
 
   // ---------- helpers ----------
   function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
@@ -7849,20 +7753,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   function soon(c) { if (!C.user || cdb(c).phase !== 'ready') return; C.dirty = true; clearTimeout(C.timer); C.timer = setTimeout(function () { save(c); }, SAVE_MS); }
 
   // ---------- sign-in ----------
-  // Idle lock (addons/idle-lock.js): what the lock screen needs from here. C.gate holds the sign-in that waits for the unlock after a reload.
-  function idleHooks(c) {
-    return {
-      dark: function () { var g = (c.state.d && c.state.d.dbt && c.state.d.dbt.general) || [], t = (g.filter(function (r) { return r[0] === 'Theme'; })[0] || [])[1]; return t ? t === 'Dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); },
-      open: function () { return !!(c.state.form || c.state.formKeep || c.state.ed); },
-      reauth: function () { return C.F.reauth ? C.F.reauth() : Promise.reject(new Error('reload the page')); },
-      signOut: function (tell) { signOut(c, tell); },
-      done: function () { var u = C.gate; C.gate = null; if (u) authChanged(c, u); else resync(c); }
-    };
-  }
   function authChanged(c, u) {
     C.user = u;
     if (!u) {
-      C.gate = null; window.__pfIdle.stop();
       clearTimeout(C.timer); C.timer = null; clearTimeout(C.ptimer); C.dirty = false; C.fails = 0; C.leave = 0; hint(false);
       var p = { lg: { on: true, step: 'idle', note: C.outNote, kind: C.outNote ? 'info' : '' }, cdb: Object.assign({}, cdb(c), { phase: 'signedout', err: '', nosave: false, conflict: false }) };
       C.outNote = '';
@@ -7870,7 +7763,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       c.setState(p); return;
     }
     C.ended = false;
-    if (!window.__pfIdle.start(idleHooks(c), C.fresh)) { C.gate = u; return; } // idle for an hour: load nothing until unlocked
     var was = hinted(); hint(true);
     if (!was || (c.state.lg && c.state.lg.on)) lgSet(c, { on: true, step: 'check', note: '' });
     var pr = null, fresh = C.fresh;
@@ -7902,14 +7794,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
   // Security (4 Dec 2026): Sign out leaves no price-sheet link, access code or saved prices and rates in this browser.
   function clearLocal() { ['pfMkt', 'pfFx'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }); }
   // Sign out waits for the last change to be saved. When it cannot be, you stay signed in; pressing Sign out again within 15 seconds leaves without it.
-  function signOut(c, tell) {
+  function signOut(c) {
     var go = function () { if (C.unwatch) { try { C.unwatch(); } catch (e) {} C.unwatch = null; } sidSet(null); clearLocal(); C.outNote = 'You have signed out. ' + (C.dirty ? 'Your last change was not saved. ' : C.lost ? 'Your last change was replaced by newer data from another device. ' : '') + 'Sign in again to continue.'; C.F.signOut(); };
     if (C.dirty && Date.now() - (C.leave || 0) < 15000) { go(); return; }
     C.lost = false;
     Promise.race([save(c), wait(8000)]).then(function () {
       if (!C.dirty) { go(); return; }
-      C.leave = Date.now(); var m = 'Not saved yet, so you are still signed in. Press Sign out again to leave without saving.';
-      if (tell) tell(m); else c.setState({ msg: m });
+      C.leave = Date.now(); c.setState({ msg: 'Not saved yet, so you are still signed in. Press Sign out again to leave without saving.' });
     });
   }
 

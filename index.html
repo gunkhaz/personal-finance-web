@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-459iMfd7n6prjvZ9qzNjHbndqZnE4khEhZNCqzd8CcI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-FrKOp5R+6V7a84xVJ/1DUrFlCP/JjZCalDn2DHja8n0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -5567,7 +5567,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         if (name === 'Log') { var tt = rv[2] || '';
           if (col === 3) return tt === 'Transfer' ? ['From', 'To'] : accTypes;
           if (col === 4) return tt !== 'Transfer' && rv[3] ? acctsOf([rv[3]]) : pickAccts;
-          if (col === 5) return tt === 'Transfer' ? ['From', 'To'] : tt === 'Income' ? incList : tt === 'Expense' ? expList : expList.concat(incList);
+          if (col === 5) return tt === 'Transfer' ? ['From', 'To'] : tt === 'Income' ? incList : tt === 'Expense' ? expList : [];
           if (col === 6) return tt === 'Transfer' ? pickAccts : dbt.sub.filter(function (r) { return r[0] === tt && r[1] === rv[5]; }).map(function (r) { return r[2]; }); }
         if ((name === 'Trading' || name === 'Investing') && col === 2) return brokerInst(name, rv[1]);
         if ((name === 'Trading' || name === 'Investing') && col === 9) return MIDXALL;
@@ -5610,9 +5610,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         }
         return calcRow(name, row);
       }
+      // Parent and child dropdowns (25 Dec 2026, Gunkhaz): a child stays greyed until its parent is picked, offers only that parent's options, and clears when the parent changes.
+      var KIDS = name === 'Log' ? { 2: [3, 4, 5, 6], 3: [4], 5: [6] } : name === 'Trading' || name === 'Investing' ? { 1: [2] } : {};
+      function parentOf(ci, v) { var hit = ''; Object.keys(KIDS).forEach(function (k) { if (!hit && KIDS[k].indexOf(ci) >= 0 && (v[k] == null || v[k] === '')) hit = inCols.filter(function (c) { return String(c[1]) === k; })[0][0]; }); return hit; }
+      function clearKids(v, ci) { (KIDS[ci] || []).forEach(function (d) { v[d] = ''; }); }
       function cellEd(c, val, rv, onCh, isAll, bad) { var e0 = cellEd0(c, val, rv, onCh, isAll, bad);
         // Forex Type and Forex Rate open only when the instrument is the Forex one from Settings (Gunkhaz, 5 Dec 2026)
         if ((name === 'Trading' || name === 'Investing') && (c[1] === 17 || c[1] === 18) && !isAll && rv[2] !== refV('Forex', 'Forex')) { e0.dis = true; e0.ph = 'Forex only'; if (e0.options) e0.options = [opt('', 'Forex only')]; e0.v = ''; }
+        var pf = val === '' || val == null ? parentOf(c[1], rv) : ''; // a saved value is never hidden
+        if (pf && e0.isSel) { e0.dis = true; e0.v = ''; e0.options = [opt('', pf.replace('Account List', 'List') + ' first')]; e0.cls = e0.cls.replace(' bad', ''); }
         if (cfg.lockCell && !isAll) { var lk = cfg.lockCell(c, rv); if (lk) { e0.dis = true; e0.ph = lk; e0.v = ''; if (e0.options) e0.options = [opt('', lk)]; } } // a field stays shut until another is set (Budget)
         return e0; }
       function cellEd0(c, val, rv, onCh, isAll, bad) {
@@ -5700,17 +5706,19 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           // unless they are set there too, like editing one row (Log: Type clears Account list, Account, Category, Sub category; Category clears Sub category)
           function withAll(v, all) { var e = Object.assign({}, v), set = function (k) { return all[k] !== '' && all[k] != null; };
             Object.keys(all).forEach(function (k) { if (set(k)) e[k] = all[k]; });
-            if (name === 'Log') { var dep = { 2: [3, 4, 5, 6], 3: [4], 5: [6] }; Object.keys(dep).forEach(function (k) { if (set(k) && String(all[k]) !== String(v[k])) dep[k].forEach(function (d) { if (!set(d)) e[d] = ''; }); }); }
+            Object.keys(KIDS).forEach(function (k) { if (set(k) && String(all[k]) !== String(v[k])) KIDS[k].forEach(function (d) { if (!set(d)) e[d] = ''; }); });
             return e; }
           var gRows = [];
-          if (isEd && P.rows.length > 1) gRows.push({ cls: 'dball', cells: inCols.map(function (c) { var av = P.all[c[1]] == null ? '' : P.all[c[1]]; return cellEd(c, av, P.all, function (v) { setPop(function (p) { p.all[c[1]] = v; return p; }); }, true, false); }) });
+          // the yellow line: a parent left on Keep counts as picked when every row has the same value; when the rows differ, its child stays greyed
+          var allV = Object.assign({}, P.all); if (isEd && P.rows.length > 1) Object.keys(KIDS).forEach(function (k) { if (allV[k] !== '' && allV[k] != null) return; var e0 = withAll(P.rows[0].v, P.all)[k]; allV[k] = P.rows.every(function (R) { return withAll(R.v, P.all)[k] === e0; }) ? e0 : ''; });
+          if (isEd && P.rows.length > 1) gRows.push({ cls: 'dball', cells: inCols.map(function (c) { var av = P.all[c[1]] == null ? '' : P.all[c[1]]; return cellEd(c, av, allV, function (v) { setPop(function (p) { p.all[c[1]] = v; clearKids(p.all, c[1]); return p; }); }, true, false); }) });
           // many rows (a whole filtered view): draw only the first 30 so the pop-up stays quick on a phone; the yellow line still changes every row (Gunkhaz, 21 Dec 2026)
           var EDMAX = 30;
           P.rows.forEach(function (R, j) {
             if (isEd && j >= EDMAX) return;
             var eff = isEd ? withAll(R.v, P.all) : Object.assign({}, R.v);
             var miss = badF(eff);
-            gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { return cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; if (name === 'Log' && (c[1] === 2 || c[1] === 3)) { p.rows[j].v[4] = ''; if (c[1] === 2) { p.rows[j].v[3] = ''; p.rows[j].v[5] = ''; p.rows[j].v[6] = ''; } } if (name === 'Log' && c[1] === 5) p.rows[j].v[6] = ''; if (cfg.onDraft) cfg.onDraft(p.rows[j].v); var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0); })
+            gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { return cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; clearKids(p.rows[j].v, c[1]); if (cfg.onDraft) cfg.onDraft(p.rows[j].v); var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0); })
               .concat(isEd ? [] : [{ isSel: false, isInp: false, isDel: P.rows.length > 1, cls: 'dbxc', al: 'Remove this line', del: function () { setPop(function (p) { p.rows.splice(j, 1); return p; }); } }]) });
           });
           DB.dbGRows = gRows;

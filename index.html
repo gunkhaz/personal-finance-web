@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-YAWyukMIgIrEuWyPUc7zjH1OToUnmNhMgmqzMHLaWaA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-3Uoi1PlHcyXrQg6Ha9AEot8riuTwMZ0fGS3Sq4fk1y0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3073,13 +3073,12 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       function grpSum(list) { var t = 0; list.forEach(function (x) { t += x.v; }); return t; }
       function section(title, groups) { groups.forEach(function (gp) { var items = gp.items.filter(function (x) { return Math.abs(x.v) > 0.004; }); if (!items.length) return; L('sub', gp.label, grpSum(items)); items.forEach(function (x) { L('wh', x.label, x.v); }); }); }
       // Holdings at cost per broker (positions bought by the date and not yet sold then)
-      var INL = { 'Stock': 'Stocks (Indonesia)', 'Stock (US)': 'Stocks (US)', 'Bond': 'Bonds', 'Mutual Fund': 'Mutual funds', 'Metal/Gold': 'Gold and metals', 'Metal': 'Gold and metals', 'Cryptocurrency': 'Crypto', 'Forex': 'Forex', 'Lending': 'P2P lending' };
       var hold = {}, heldBy = {}, unreal = 0;
       d.investing.concat(d.trading).forEach(function (r) {
         if (!r[1] || !r[0] || typeof r[0] !== 'string' || r[0].slice(0, 10) > asD) return;
         if (r[7] === 'SOLD' && !(r[8] && String(r[8]).slice(0, 10) > asD)) return;
         if (D.g !== 'All' && grpOf(r[1]) !== D.g) return;
-        var cost = +r[11] || 0, lab = r[2] === FXREF ? 'Forex' : INL[insKey(r[2])] || 'Other investments';
+        var cost = +r[11] || 0, lab = r[2] === FXREF ? 'Forex' : String(r[2] || '').trim() || 'Other investments'; // one line per instrument, by its own Settings name (24 Dec 2026): a fixed list sent renamed or added instruments to Other
         hold[lab] = hold[lab] || {}; hold[lab][r[1]] = (hold[lab][r[1]] || 0) + cost; heldBy[r[1]] = (heldBy[r[1]] || 0) + cost;
         if (r[7] === 'SOLD') return;
         // the Watchlist's Unrealized P/L: capital gain at the market price, no coupon (Gunkhaz, 24 Dec 2026)

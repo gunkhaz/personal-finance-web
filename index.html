@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-/Dvd7Vt9RsInFgNkdpx6bMtMRD4Ma+2YF8hFPgumujE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-1jbR6XVKKMSgnBMxyuu7CC17bZJwWjO2giM/z0ACPNE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2334,8 +2334,6 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     // Account groups (24 Dec 2026, Gunkhaz): typed in Settings > Accounts > Account groups. Personal is the default for every
     // account; other groups exist while a row there uses them (order of first use).
     (dbt.grouping || []).forEach(function (r) { var g = String((r && r[2]) || '').trim(); if (g && !GROUPS.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) GROUPS.push(g); });
-    // safety net: a group still named by Planning rows stays listed, so those rows never drop out of view
-    [['budget', 1], ['incomes', 1], ['annual', 4], ['earning', 0]].forEach(function (q) { (d[q[0]] || []).forEach(function (r) { var g = Array.isArray(r) ? String(r[q[1]] || '').trim() : ''; if (g && g.toLowerCase() !== 'all' && !GROUPS.some(function (x) { return x.toLowerCase() === g.toLowerCase(); })) GROUPS.push(g); }); });
     function gset(k, def) { var v = def; (dbt.general || []).forEach(function (r) { if (r[0] === k && r[1]) v = r[1]; }); return v; }
     window.__pfGmt = gset('Time zone', 'GMT+7'); // read by addons/app-time.js
     var RATES = {};
@@ -6087,7 +6085,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           items: accIt, emptyText: 'No ' + curTy + ' accounts yet.', addPh: 'Add ' + curTy.toLowerCase() + ' account', addVal: addv('acc'), addChange: addvCh('acc'), add: accAdd }));
         // Account groups (24 Dec 2026, Gunkhaz): the Group is typed. A new name makes a new group everywhere; a group goes
         // away when no row uses it. Saved on Enter or on leaving the box. Planning rows keep a group name, so a change that
-        // would leave Planning rows under a group with no accounts is refused (Gunkhaz chose Block).
+        // is allowed even when Planning rows still use the group (Gunkhaz chose Allow); those rows come back with the name.
         function grpNorm(v) { var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); var hit = GROUPS.filter(function (g) { return g.toLowerCase() === t.toLowerCase(); })[0]; return hit || t; }
         function planUse(g) { var D = self.state.d, n = 0; (D.budget || []).forEach(function (r) { if (Array.isArray(r) && r[1] === g) n++; }); (D.incomes || []).forEach(function (r) { if (Array.isArray(r) && r[1] === g) n++; }); (D.annual || []).forEach(function (r) { if (Array.isArray(r) && r[4] === g) n++; }); (D.earning || []).forEach(function (r) { if (Array.isArray(r) && r[0] === g) n++; }); return n; }
         // the group pickers on other pages remember a position in the list, so keep them on the same group by name
@@ -6097,7 +6095,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           var bp = self.state.bpGrp; if (typeof bp === 'number') { var at2 = newL.indexOf(oldL.filter(function (g) { return g !== 'All'; })[bp]); px.bpGrp = at2 > 0 ? at2 - 1 : 0; }
           putDbt('grouping', rows2, Object.assign(px, extra || {}));
         }
-        function leaves(rows2, g) { if (!g || g === 'Personal' || rows2.some(function (r) { return r && String(r[2] || '').trim().toLowerCase() === g.toLowerCase(); })) return 0; return planUse(g); }
+        // Gunkhaz chose Allow (24 Dec 2026): removing or retyping a group is not refused; Planning rows of a group with no accounts stay saved but hidden until that group name is used again.
+        function leaves() { return 0; }
         var GD = st.grpDraft || null;
         B.push(grid('grouping', 'Account groups', 'Accounts that belong to a group other than Personal, such as Business.', [{ label: 'Account type', ty: 't', opts: accTypes }, { label: 'Account', ty: 't', optsFn: function (r) { return r[0] && accTypes.indexOf(r[0]) >= 0 ? acctsOf([r[0]]) : allAccts; } },
           { label: 'Group', ty: 't', typed: function (r, i) {

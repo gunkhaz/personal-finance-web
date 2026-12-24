@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-nwy7sOFbaYZhtfRMzL3gVjUK6faKKbGptalWCGiN7x4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-KWsLRAsaLuANiLCzTrb1rlR8TQnbJNlRzOVadebQETU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1023,7 +1023,7 @@ table.lotc td.lsl input{color:#C0392B}table.lotc td.ltp input{color:#3F7D2C}
 .app.dark table.lotc td.lsl input{color:#F08A7A}.app.dark table.lotc td.ltp input{color:#6FCF7F}
 table.lotc{table-layout:fixed;width:100%}
 table.lotc th,table.lotc td{width:25%}
-table.lotc td.lcap{white-space:nowrap}table.lotc td.lcap .cin{width:64px;min-width:0;margin-left:8px;padding:4px 4px 4px 6px}
+table.lotc td.lcap{white-space:nowrap}table.lotc td.lcap .cin{width:64px;min-width:0;margin-left:8px;padding:4px 4px 4px 6px}table.lotc td.lpr .cin{width:90px}
 table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 @media (max-width:560px){
   table.lotc thead{display:none}table.lotc tbody{display:grid;grid-template-columns:1fr 1fr}table.lotc tr{display:contents}
@@ -4919,8 +4919,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         [ro('Stop loss', 'bl'), li(L.sl, 'sl', 'Stop loss', 'lsl', md)],
         [ro('Take profit', 'bl'), li(L.tp, 'tp', 'Take profit', 'ltp', md)]];
       var LOUT = (inst === 'Forex' ? [
-        [ro('Pair', 'bl lres'), cs(lpair, LPAIRS, function (e) { var o = Object.assign({}, self.state.lot); o.pair = e.target.value; o.prate = ''; self.setState({ lot: o }); }, 'Currency pair')],
-        [ro('Rate ' + lpair, 'bl lres'), li(L.prate ? L.prate : String(+lrAuto.toFixed(7)), 'prate', 'Rate ' + lpair, '', md)]] : []).concat([
+        // the pair sits beside the word Rate, like the currency beside Capital (Gunkhaz, 24 Dec 2026)
+        [Object.assign(ro('Rate', 'bl lres lcap lpr'), { hasSel2: true, s2: cs(lpair, LPAIRS, function (e) { var o = Object.assign({}, self.state.lot); o.pair = e.target.value; o.prate = ''; self.setState({ lot: o }); }, 'Currency pair') }), li(L.prate ? L.prate : String(+lrAuto.toFixed(7)), 'prate', 'Rate ' + lpair, '', md)]] : []).concat([
         [ro('Risk amount' + (inst === 'Forex' ? ' (' + LCUR + ')' : ''), 'bl lres'), ro(f2(riskAmt), 'n b lrv')],
         [ro('Position size (units)', 'bl lres'), ro(f2(units), 'n b lrv')],
         [ro('Position size (lots)', 'bl lres'), ro(inst === 'Stock' ? f0(Math.floor(lots)) : f2(lots), 'n b lrv')],

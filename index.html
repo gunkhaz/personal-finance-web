@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-snUx2xaNSoLhqxqzlOL2GhL5+xVDud93csLqf9mZ8uw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-Nah7q37osMhNb+JsrTztX2kMUuDA0MAMLZe2MEkH3Mg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1017,6 +1017,8 @@ section.fxcard .xt th:last-child,section.fxcard .xt td:last-child{display:none}
 .cmpt td .nrowdel{margin-left:6px;vertical-align:middle}
 @media (max-width:640px){.ttools{gap:6px}.ttools .xb{min-height:32px;padding:4px 12px;font-size:12px}}
 .tgrid>.tcard.pfsum{align-self:stretch;display:flex;flex-direction:column}
+/* Performance opens from the summary's Expand, it has no section of its own (Gunkhaz, 24 Dec 2026) */
+.tcard.pfd:not(.wide){display:none}
 table.lotc td.lsl input{color:#C0392B}table.lotc td.ltp input{color:#3F7D2C}
 .app.dark table.lotc td.lsl input{color:#F08A7A}.app.dark table.lotc td.ltp input{color:#6FCF7F}
 table.lotc{table-layout:fixed;width:100%}
@@ -1187,6 +1189,9 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
 }
 /* both page controls on the same line at the bottom of the two cards */
 .wlpair>.pager{margin-top:auto}
+/* expanded Performance on narrower pages, such as desktop view on a phone: every column fits; money colours readable in dark mode (Gunkhaz, 24 Dec 2026) */
+@media (min-width:701px) and (max-width:1200px){.pfl .wlr{grid-template-columns:minmax(110px,1fr) 90px minmax(0,2.4fr) 90px 72px 84px;column-gap:16px;min-width:0}.pfl .wlr .ptr small{white-space:normal}}
+.app.dark .pfl .wlr .g,.app.dark .wlcol em.g{color:#6FCF7F}.app.dark .pfl .wlr .r,.app.dark .wlcol em.r{color:#F08A7A}.app.dark .wlzero{background:#4A5B64}
 /* Phone layout (design thread, 30 Nov 2026). Everything here applies only at phone width (640px and below);
    the desktop layout is unchanged. Listed last in [head] so these rules win. */
 @media (max-width:640px){
@@ -4896,7 +4901,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       var PX = {}; PSM.forEach(function (x) { PX[x[0]] = x[1]; });
       var psK = Math.min(2, Math.max(0, st.psAc | 0)), psA = [plTot, GT, GI][psK], psP = [['Capital gain', psA[12] || 0], ['Dividends', psA.dv || 0], ['Interest', psA.it || 0]];
       var psM = Math.max.apply(null, psP.map(function (x) { return Math.abs(x[1]); })), psW = psA.n ? (psA.w || 0) / psA.n : 0, psV = function (k) { var v = PX[k](psA); return { v: v[0], c: v[1] }; };
-      var psTab = { wrap: 'flex: 0 0 calc(40% - 8px)', tcCls: 'tcard pfsum', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Results for trading, investing and both.',
+      var psTab = { wrap: 'flex: 0 0 calc(40% - 8px)', tcCls: 'tcard pfsum', hasTitle: true, title: 'Performance summary', hasSub: true, sub: 'Trading, investing and both.',
         isPs: true, psSw: ['Total', 'Trading', 'Investing'].map(function (l, i) { return { label: l, cls: i === psK ? 'on' : '', on: i === psK ? 'true' : 'false', click: function () { self.setState({ psAc: i }); } }; }),
         psRet: psV('Total Return'), psInv: 'on ' + psV('Value Invested').v + ' invested',
         psBars: psP.map(function (x) { return { l: x[0], v: fm(x[1], SC), c: sgn(x[1]), w: 'width:' + (psM > 0.0049 ? (Math.abs(x[1]) / psM * 100).toFixed(1) : 0) + '%' }; }),
@@ -5080,7 +5085,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var XP = out.tables.filter(function (t) { return t.title === 'Performance'; })[0];
         if (XP) { var PM = ['All', 'Investing', 'Trading'], pm = 'All'; // always both Trading and Investing (Gunkhaz, 20 Dec 2026)
           // methods on the left as chips, Chart/Table switch on the right (Gunkhaz, 20 Dec 2026)
-          XP.tcCls = 'tcard'; wlHead(XP, 'P'); // bars only (Gunkhaz, 20 Dec 2026)
+          XP.tcCls = 'tcard pfd'; wlHead(XP, 'P'); // bars only (Gunkhaz, 20 Dec 2026)
+          // no section of its own on the page: Expand on Performance summary opens it, Export gives its report (Gunkhaz, 24 Dec 2026); .pfd hides it until then, reports keep it
+          var XS = out.tables.filter(function (t) { return t.title === 'Performance summary'; })[0];
+          if (XS) Object.assign(XS, { hasExp: true, exp: XP.exp, expLabel: XP.expLabel, wideOn: XP.wideOn, wideLabel: 'Expand', wideD: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', wideClick: XP.wideClick, tcCls: XS.tcCls + ' rsec wlv' });
           XP.hasVrow = false; XP.vrowCls = 'wlvrow'; XP.hasVsw = false; XP.vsw = [];
           XP.hasVchips = true; XP.vChips = PM.map(function (x, i) { var on = x === pm; return { label: x, on: on ? 'true' : 'false', cls: 'wlchip' + (on ? ' on' : ''), click: function () { self.setState({ wlPm: i }); } }; });
           { XP.hasWl = true; XP.tcCls = (XP.tcCls || 'tcard') + ' wlmode'; var arr = pm === 'All' ? plTot : (plM[pm] || { a: [0,0,0,0,0,0,0,0,0,0,0,0,0] }).a, mxv = 0, MV = function (i) { return (arr[i] || 0) + ((arr.im || [])[i] || 0); }; for (var mi = 0; mi < 12; mi++) mxv = Math.max(mxv, Math.abs(MV(mi))); // bars = capital gain + dividends + interest per month (Gunkhaz, 20 Dec 2026)

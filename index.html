@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-iBgsTmaHQq87XUyGdU0C3K7NmaNfUwlrbFAAfK8zSXY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-aN4mA5wbfwFWLUtckxS0HhdW0cfrvsavhXqoYyJTG3c=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3364,7 +3364,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         }
         var fmc = function (v) { return fm(v, mc); }, fpc = function (v) { return pct(v); };
         var ytdI = 0, ytdN = 0; W.forEach(function (k, i) { if (k.slice(0, 4) === String(ry)) { ytdN += net[i]; ytdI++; } });
-        var left = 11 - rm, pace = ytdN + avg3(net) * left, cum = [], run = 0; W.forEach(function (k, i) { if (k.slice(0, 4) === String(ry)) run += net[i]; else run = 0; cum.push(k.slice(0, 4) === String(ry) ? run : 0); });
+        var cum = [], run = 0; W.forEach(function (k, i) { if (k.slice(0, 4) === String(ry)) run += net[i]; else run = 0; cum.push(k.slice(0, 4) === String(ry) ? run : 0); });
         // Statement checks (Gunkhaz, 12 Dec 2026): net worth and cash & bank at each month end, from the same account balances as the Statement page
         var nwA = [], liqA = [];
         W.forEach(function (k) { var nw = 0, lq = 0; balances(k + '-31', 0, D.g).forEach(function (x) { nw += x.idr; if ((x.type === 'Cash' || x.type === 'Bank') && x.idr > 0) lq += x.idr; }); nwA.push(nw); liqA.push(lq); });
@@ -3378,7 +3378,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           tile('Net cash flow', net, net[11], fmc, true, 'Income minus expense and investment in ' + lab(ref)),
           tile('Savings rate (after investment)', srA, srA[11], fpc, true, 'Share of income kept in ' + lab(ref), true),
           tile('Budget used', buA, buA[11], fpc, false, bud[11] > 0 ? 'Expense in budgeted categories ' + fm(expB[11], mc) + ' of budget ' + fm(bud[11], mc) : 'No budget set for ' + lab(ref), true),
-          tile(CFP, cum, ytdN, fmc, true, 'Income minus expense and investment, added up this year' + (left > 0 ? '. On pace for ' + fm(pace, mc) + ' by December' : ''), false),
+          tile(CFP, cum, ytdN, fmc, true, 'Income minus expense and investment, added up this year', false),
           tile('Net worth', nwA, nwA[11], fmc, true, 'All accounts at the end of ' + lab(ref) + ' (assets minus debts)'),
           tile('Cash and bank', liqA, liqA[11], fmc, true, 'Money ready to use at the end of ' + lab(ref) + ': ' + (avg3(exp) > 0 ? fN(liqA[11] / avg3(exp), 1) + ' months of spending' : 'no spending yet'))
         ];
@@ -3448,9 +3448,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         else tip(spU > 1 ? 'bad' : spU > 0.8 ? 'warn' : 'good', 'Spend up to ' + fm(limT, mc) + ' in ' + R0, ['Spent ' + fm(spE, mc) + ' (' + pct(spU) + ')', 'Left to spend ' + fm(limT - spE, mc),
           'Limit: ' + (bud[11] > 0 ? 'your budget' : '3-month average spending'), 'Expected income ' + fm(i3, mc), svT > 0.0049 ? 'Aim to save ' + fm(svT, mc) : 'Income may not cover it: spend less'], fm(limT - spE, mc), sg(limT - spE).trim());
         A = CFP;
-        var cfpWhat = ['What it is: income minus expense and investment, added up this year', 'Rising: you are adding money. Falling: that month cost more than you earned'];
-        if (left === 0) tip(ytdN >= 0 ? 'good' : 'bad', ytdN >= 0 ? 'Money left this year' : 'Spent more than earned this year', ['Left this year: ' + fm(ytdN, mc)].concat(cfpWhat), fm(ytdN, mc), sg(ytdN).trim());
-        else tip(pace >= 0 ? 'good' : 'bad', 'On pace for ' + fm(pace, mc), ['So far this year: ' + fm(ytdN, mc), 'Year-end estimate from your last 3 months'].concat(cfpWhat, [pace < 0 ? 'Spend less or earn more to end the year positive' : '']), fm(pace, mc), sg(pace).trim());
+        // no year-end estimate (Gunkhaz, 25 Dec 2026): total so far + one plain sentence
+        tip(ytdN >= 0 ? 'good' : 'bad', ytdN >= 0 ? 'Positive so far' : 'Negative so far', ['Money left after expenses and investments this year: rising is good, falling means you used more than you earned'], fm(ytdN, mc), sg(ytdN).trim());
         // Statement checks in the Advisor (Gunkhaz, 12 Dec 2026): asset mix, return on open positions, reliance on one income
         A = 'Asset mix';
         var amT = {}, amS = 0; D.balAll.forEach(function (x) { if (x.idr > 0.0049) { amT[x.type] = (amT[x.type] || 0) + x.idr; amS += x.idr; } });

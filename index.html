@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-GVV+QFejymiVFp1FLVbsZiWYaMQhAMu0I1b05XqW5Xk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-1I9m+kUhlTmdi3PFON0Q1aEivun1JNZuq8DBjkXKvSM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2431,7 +2431,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       isRecord: false, net: [], netCur: '', hasTables: false, tables: [], isGuides: false, guides: [],
       showTabs: !st.full, full: st.full, exitFull: function () { self.setState({ full: false }); },
       tabs: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'tab on' : 'tab', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s }); } }; }),
-      footYear: String(window.__pfNow().getFullYear()), footVer: '2.100',
+      footYear: String(window.__pfNow().getFullYear()), footVer: '2.200',
       qnavOpen: !!st.qnav, qnavToggle: function () { self.setState({ qnav: !self.state.qnav }); },
       toTop: function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } self.setState({ qnav: false }); },
       qnavItems: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'qni on' : 'qni', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s, qnav: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } }; }),
@@ -5003,9 +5003,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           if (subT && !rep) { lxAct(subT, 'Add a subscription'); lxPg(subT);
             // '+ Add a subscription' at the end of the list, like the Budget's add buttons (Gunkhaz, v1.800)
             var sAd = (subT.lxBtns || []).filter(function (b) { return /lxrb/.test(b.cls); })[0]; if (sAd) { subT.lxBtns = subT.lxBtns.filter(function (b) { return b !== sAd; }); subT.subHasAdd = true; subT.subAdd = sAd.click; subT.subAddT = 'Add a subscription'; if (!(subT.ibSums || []).length && !(subT.lxSteps || []).length && !subT.lxBtns.length) subT.lxAct = false; } }
-          // the picked income is the selected row of Regular income, so its Edit and Delete act on it
+          // every ticked income is a selected row of Regular income, so Edit and Delete act on all of them
           var L0 = self.state.led || {}, rs = (L0.BudReg || {}).sel || [];
-          if (incs.length && (rs.length !== 1 || rs[0] !== pick)) { var L1 = Object.assign({}, L0); L1.BudReg = Object.assign({}, L0.BudReg, { sel: [pick], anchor: pick }); self.state.led = L1; st.led = L1; }
+          var selW = PI ? SEL.slice().sort(function (a, b) { return a - b; }) : []; if (incs.length && (rs.length !== selW.length || selW.some(function (k, i) { return rs.slice().sort(function (a, b) { return a - b; })[i] !== k; }))) { var L1 = Object.assign({}, L0); L1.BudReg = Object.assign({}, L0.BudReg, { sel: selW, anchor: pick }); self.state.led = L1; st.led = L1; }
           dbRun('BudReg'); var regT = out.tables.pop();
           if (rep) { out.tables.push(regT); out.tables.push(dsCard); dbRun('BudBank'); dbRun('BudMod'); if (SPL.P) splRep(dbRun); }
           else {
@@ -5959,7 +5959,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           DB.dbGHead = cols.map(function (c) { return { label: c[0], cls: isNumT(c[2]) ? 'n' : '' }; });
           DB.dbGRows = ids.map(function (i) { return { cls: 'dbgr', cells: cols.map(function (c) { var v = cellVal(data[i], c), nm = isNumT(c[2]); return { isSel: false, isInp: false, isDel: false, isTxt: true, t: cellTxt(v, c[2]), cls: (nm ? 'n' : '') + toneOf(data[i], c, v) }; }) }; });
           Object.assign(DB, { dbHead: 'Delete ' + ids.length + ' row' + (ids.length > 1 ? 's' : '') + ' · ' + title, dbIsDel: true, dbIsGrid: true, dbWide: 'modal dbmodal wide', dbHasWarn: true,
-            dbWarn: 'These ' + ids.length + ' row' + (ids.length > 1 ? 's' : '') + ' will be deleted. After you confirm, you have 5 seconds to undo.' + (name === 'Log' ? ' Linked credit, payment or investment records are not changed.' : '') + (cfg.delWarn ? cfg.delWarn(ids.map(function (i) { return data[i]; })) : ''),
+            dbWarn: (ids.length > 1 ? 'These ' + ids.length + ' rows' : 'This row') + ' will be deleted. After you confirm, you have 5 seconds to undo.' + (name === 'Log' ? ' Linked credit, payment or investment records are not changed.' : '') + (cfg.delWarn ? cfg.delWarn(ids.map(function (i) { return data[i]; })) : ''),
             dbBtns: [{ label: '', cls: 'dbsp', click: function () {} }, { label: 'Cancel', cls: 'xb', click: closeP }, { label: 'Delete ' + ids.length + ' row' + (ids.length > 1 ? 's' : ''), cls: 'xb red', click: guard(function () {
               var rm = ids.slice(), rows0 = rm.map(function (i) { return (self.state.d[key] || [])[i]; });
               setL({ pop: null });

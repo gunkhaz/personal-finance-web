@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-1tslfIa192dCAhEEbf70P4yHQdEvFR77OKnMFRXzvtI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-GVV+QFejymiVFp1FLVbsZiWYaMQhAMu0I1b05XqW5Xk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -783,6 +783,7 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .dbgrid{border-collapse:separate;border-spacing:0;width:100%}.dbgrid th{position:sticky;top:0;z-index:1}.dbgrid td{padding:4px;vertical-align:middle;white-space:nowrap}
 .dbgrid select,.dbgrid input{min-width:110px;width:auto;field-sizing:content}.dbgrid td{min-width:0}.dbgrid td.n input,.dbgrid td.n select,.dbgrid input.n{text-align:right;font-variant-numeric:tabular-nums}
 .dbgrid th.req::after{content:" *";color:#C0392B}
+.dbgrid tr.tmir td{background:#EAF4EC;color:#3F5A48;font-size:13px;padding:8px 14px}.app.dark .dbgrid tr.tmir td{background:#24382D;color:#CFE3D5}
 .dbgrid tr.dball td{background:#FFF6D6}.dbgrid tr.dball td:first-child{border-radius:10px 0 0 10px}.dbgrid tr.dball td:last-child{border-radius:0 10px 10px 0}
 .dbgrid td.dbin.bad select,.dbgrid td.dbin.bad input,.dbgrid .bad select,.dbgrid .bad input{border-color:#C0392B;box-shadow:0 0 0 1px #C0392B}
 .dbgs{max-height:58vh;overflow:auto;border:1px solid #E6E1D6;border-radius:12px}
@@ -1269,6 +1270,7 @@ table.lotc .lres{border-left:1px solid var(--line,#e6e1d8);padding-left:20px}
   .dbgrid td:has(.dbx){grid-column:1/-1;align-items:flex-end}
   .dbgrid td:has(.dbx)::before,.dbgrid td:not(:has(select,input,button))::before{content:none}
   .dbgrid td:not(:has(select,input,button)):empty{display:none}
+  .dbgrid tr.tmir{background:#EAF4EC;border-radius:12px;padding:12px}.app.dark .dbgrid tr.tmir{background:#24382D}.dbgrid tr.tmir td{padding:0;background:none;text-align:left}.dbgrid tr.tmir td[data-l]:not([data-l=""]):not(:empty)::before{content:attr(data-l)}
   .dbgrid select,.dbgrid input{min-width:0;width:100%;field-sizing:fixed}
 }
 /* v1.30 rule: card footers ("tooltips" under charts and cards) on phone. Two parts: the legend/date on the left and the
@@ -2590,9 +2592,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         return { a: a, cur: r[1], nat: s, idr: toIDR(s, r[1]), grp: grpOf(a), type: typeOf[a] || 'Other' };
       }).filter(function (x) { return g === 'All' || x.grp === g; }).sort(function (p, q) { return accOrd(p.a) - accOrd(q.a); });
     }
-    function setFor(sel, yy, mi, g) {
+    // The category of a sub-category budget row (Gunkhaz, 25 Dec 2026): saved in r[17], so two categories may each have a sub-category with the same name.
+    // Older rows have none yet: the last category with that name that has a budget itself, where Planning showed them before.
+    function budPar(r) { if (r[17]) return r[17]; var n = String(r[0] || '').replace(/^\s*-\s*/, ''), all = d.budget || [], same = function (q) { return Array.isArray(q) && q !== r && +q[2] === +r[2] && q[1] === r[1]; };
+      var cats = dbt.sub.filter(function (x) { return x[0] === 'Expense' && x[2] === n; }).map(function (x) { return x[1]; });
+      var free = cats.filter(function (c) { return !all.some(function (q) { return same(q) && q[17] === c && q[0] === r[0]; }); });
+      return free.filter(function (c) { return all.some(function (q) { return same(q) && q[0] === c; }); }).pop() || free.pop() || null; }
+    function setFor(sel, yy, mi, g, par) { // par = the category of a sub-category row
       var s = 0;
-      d.budget.forEach(function (r) { if (r[0] === sel && +r[2] === +yy && (g === 'All' || r[1] === g)) s += toIDR(+r[4 + mi] || 0, (Array.isArray(r[16]) && r[16][mi]) || r[3]); }); // r[16]: currency per month (Budget page, 3 Dec 2026)
+      d.budget.forEach(function (r) { if (r[0] === sel && +r[2] === +yy && (g === 'All' || r[1] === g) && (!par || budPar(r) === par)) s += toIDR(+r[4 + mi] || 0, (Array.isArray(r[16]) && r[16][mi]) || r[3]); }); // r[16]: currency per month (Budget page, 3 Dec 2026)
       return s;
     }
     function divBars(items, fmt) {
@@ -3904,10 +3912,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // Budget set and Investment P/L moved here from the Dashboard (Gunkhaz, 12 Dec 2026), in the same table style
       function plain(rw) { rw.cells.forEach(function (c, ci) { if (ci && c.cls) c.cls = c.cls.replace(/\s*\bpos\b/g, ''); }); return rw; }
       // Sub category view: each category, then only the sub categories that have a budget on the Planning page (Gunkhaz, 12 Dec 2026)
-      var subBud = {}; (d.budget || []).forEach(function (r) { var nm = String(r[0] || ''); if (!/^\s*-\s/.test(nm) || +r[2] !== +ry || (rg !== 'All' && r[1] !== rg)) return; var sn = nm.replace(/^\s*-\s*/, ''), pc = null; dbt.sub.forEach(function (x) { if (x[0] === 'Expense' && x[2] === sn) pc = x[1]; }); if (!pc) return; (subBud[pc] = subBud[pc] || []).indexOf(nm) < 0 && subBud[pc].push(nm); });
-      var setRows = (subMode ? [].concat.apply([], budCats.map(function (c) { return [plain(line(c, setCat[c], 'lb catr', 'bl'))].concat((subBud[c] || []).map(function (nm) { var a = z12(); for (var q = 0; q < 12; q++) a[q] = setFor(nm, ry, q, rg); return plain(line(nm.replace(/^\s*-\s*/, ''), a, 'gold', 'sl')); })); }))
+      var subBud = {}; (d.budget || []).forEach(function (r) { var nm = String(r[0] || ''); if (!/^\s*-\s/.test(nm) || +r[2] !== +ry || (rg !== 'All' && r[1] !== rg)) return; var pc = budPar(r); if (!pc || !dbt.sub.some(function (x) { return x[0] === 'Expense' && x[1] === pc && x[2] === nm.replace(/^\s*-\s*/, ''); })) return; (subBud[pc] = subBud[pc] || []).indexOf(nm) < 0 && subBud[pc].push(nm); });
+      var setRows = (subMode ? [].concat.apply([], budCats.map(function (c) { return [plain(line(c, setCat[c], 'lb catr', 'bl'))].concat((subBud[c] || []).map(function (nm) { var a = z12(); for (var q = 0; q < 12; q++) a[q] = setFor(nm, ry, q, rg, c); return plain(line(nm.replace(/^\s*-\s*/, ''), a, 'gold', 'sl')); })); }))
         : budCats.map(function (c) { return plain(line(c, setCat[c], 'gold')); })).concat([plain(line('Total budget set', setMain, 'tot', 'bl'))]);
-      out.tables.splice(1, 0, { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw stbl', hasTitle: true, title: 'Budget set by category', hasSub: true, sub: 'Budget set per category for each month.', head: head('Budget set'), rows: setRows, ck: 'set', cIt: budCats.map(function (c) { return { l: c, arr: setCat[c] }; }), sIt: [].concat.apply([], budCats.map(function (c) { return (subBud[c] || []).map(function (nm) { var a = z12(); for (var q = 0; q < 12; q++) a[q] = setFor(nm, ry, q, rg); return { l: nm.replace(/^\s*-\s*/, ''), p: c, arr: a }; }); })),
+      out.tables.splice(1, 0, { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw stbl', hasTitle: true, title: 'Budget set by category', hasSub: true, sub: 'Budget set per category for each month.', head: head('Budget set'), rows: setRows, ck: 'set', cIt: budCats.map(function (c) { return { l: c, arr: setCat[c] }; }), sIt: [].concat.apply([], budCats.map(function (c) { return (subBud[c] || []).map(function (nm) { var a = z12(); for (var q = 0; q < 12; q++) a[q] = setFor(nm, ry, q, rg, c); return { l: nm.replace(/^\s*-\s*/, ''), p: c, arr: a }; }); })),
         hasNote: true, hasCal: true, calDate: 'Year ' + st.rYear, note: 'Budget set on the Planning page' + (subMode ? '; sub categories with their own budget' : '') + '.', hasL2: false });
       // Investment P/L by account left the Record page and report; it lives on Watchlist (Gunkhaz, 15 Dec 2026)
       // every Record section gets Export (just that section) and Expand, plus a chart type picker (Gunkhaz, 13 Dec 2026):
@@ -4311,14 +4319,18 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       if (!mList.length) mList = [11];
       if (mList.indexOf(BP.m) < 0) BP.m = mList[0];
       var bRows = []; allBud.forEach(function (r, i) { if (Array.isArray(r) && r[1] === bpG && +r[2] === BP.y) bRows.push({ r: r, i: i }); });
-      function findRow(sel) { for (var k = 0; k < bRows.length; k++) if (bRows[k].r[0] === sel) return bRows[k]; return null; }
+      // each sub-category row carries its category in r[17] (Gunkhaz, 25 Dec 2026); older rows get it here once
+      (function () { var ch = false, nB = allBud.map(function (r) { if (!Array.isArray(r) || !isSub(r[0])) return r; var pc = budPar(r); if (!pc || r[17] === pc) return r; var c = r.slice(); while (c.length < 17) c.push(c.length < 16 ? 0 : null); c[17] = pc; ch = true; return c; });
+        if (ch) { st.d.budget = d.budget = allBud = nB; setTimeout(function () { patchD('budget', nB); }, 0); } })();
+      bRows = []; allBud.forEach(function (r, i) { if (Array.isArray(r) && r[1] === bpG && +r[2] === BP.y) bRows.push({ r: r, i: i }); });
+      function findRow(sel, par) { for (var k = 0; k < bRows.length; k++) if (bRows[k].r[0] === sel && (!par || bRows[k].r[17] === par)) return bRows[k]; return null; }
       // currency per month (Gunkhaz, 3 Dec 2026): row[16] holds 12 month currencies; empty = the row's ($).
       // Round 4: the currency is set on All (Main) only and every category and sub-category of that month follows it.
       function curOf(x, m) { if (!x) return null; var r = x.r || x; return (Array.isArray(r[16]) && r[16][m]) || r[3] || MAINC; }
       var mainR = findRow(MAIN), mainCur = curOf(mainR, BP.m) || MAINC;
       function mCur(m) { return curOf(mainR, m) || MAINC; }
       function vIDR(x, m) { return x ? toIDR(+x.r[4 + m] || 0, x.r[0] === MAIN ? curOf(x, m) : mCur(m)) : 0; }
-      function setMCur(row, m, cur) { while (row.length < 16) row.push(0); var mc0 = Array.isArray(row[16]) ? row[16].slice() : [null, null, null, null, null, null, null, null, null, null, null, null]; mc0[m] = cur === row[3] ? null : cur; row[16] = mc0.some(Boolean) ? mc0 : null; if (!row[16]) row.length = 16; return row; }
+      function setMCur(row, m, cur) { while (row.length < 16) row.push(0); var mc0 = Array.isArray(row[16]) ? row[16].slice() : [null, null, null, null, null, null, null, null, null, null, null, null]; mc0[m] = cur === row[3] ? null : cur; row[16] = mc0.some(Boolean) ? mc0 : null; if (!row[16] && !row[17]) row.length = 16; return row; }
       // a month with amounts asks first: convert them, or keep the numbers (Gunkhaz, 25 Dec 2026)
       function askCur(m, cur) { var c0 = mCur(m); if (cur === c0) return; if (!bRows.some(function (x) { return Math.abs(+x.r[4 + m] || 0) >= 0.005; })) { putCur(m, cur); return; }
         pendDel({ hold: true, t: MONTHS[m] + ' budget from ' + c0 + ' to ' + cur + '?', b: 'Cancel', undo: function () {}, alt: { t: 'Keep numbers', run: function () { putCur(m, cur); } }, go: 'Convert', run: function () { putCur(m, cur, c0); } }); }
@@ -4334,10 +4346,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         patchD('budget', b);
       }
       function curSel(m) { var c = mCur(m); return { cur: c, curOpts: curList.indexOf(c) < 0 ? [c].concat(curList) : curList, curCh: guard(function (e) { askCur(m, e.target.value); }), curAl: 'Currency for ' + MONTHS[m] + ' (all categories follow it)' }; }
-      function putCell(sel, m, raw) {
-        var b = self.state.d.budget.slice(), x = null; b.forEach(function (r, i) { if (Array.isArray(r) && r[0] === sel && r[1] === bpG && +r[2] === BP.y) x = i; });
+      function putCell(sel, m, raw, par) {
+        var b = self.state.d.budget.slice(), x = null; b.forEach(function (r, i) { if (Array.isArray(r) && r[0] === sel && r[1] === bpG && +r[2] === BP.y && (!par || r[17] === par)) x = i; });
         var v = raw === '' || raw === '-' ? 0 : +raw; if (!isFinite(v)) return;
-        if (x == null) { var nr = [sel, bpG, BP.y, mainR ? mainR.r[3] || mainCur : mainCur, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; if (mainR && Array.isArray(mainR.r[16])) nr[16] = mainR.r[16].slice(); nr[4 + m] = v; b.push(nr); }
+        if (x == null) { var nr = [sel, bpG, BP.y, mainR ? mainR.r[3] || mainCur : mainCur, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; if (mainR && Array.isArray(mainR.r[16])) nr[16] = mainR.r[16].slice(); if (par) { if (nr.length < 17) nr[16] = null; nr[17] = par; } nr[4 + m] = v; b.push(nr); }
         else { var row = b[x].slice(); row[4 + m] = v; b[x] = row; }
         patchD('budget', b);
       }
@@ -4361,8 +4373,8 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       function bufV(key, n) { var b = self._numBuf; if (b && b.k === key && (b.b === '' || b.b === '-' || (isFinite(+b.b) && +b.b === +n))) return numLive(b.b); return n == null || n === '' ? '' : numLive(numDone(String(n))); }
       function bufCh(key, e) { var raw = numTyped(e.target.value); self._numBuf = { k: key, b: raw }; return raw; }
       function bufBl(key, e) { var r = numIn0(e.target.value).raw; e.target.value = numLive(numDone(r === '' ? '0' : r)); if (self._numBuf && self._numBuf.k === key) { self._numBuf = { k: null, b: '' }; self.setState({ numBlur: Date.now() }); } }
-      function inBox(x, sel, m) { var raw = x ? x.r[4 + m] : '', key = 'bp|' + sel + '|' + m; return { v: bufV(key, raw), ch: guard(function (e) { putCell(sel, m, bufCh(key, e)); }), bl: function (e) { bufBl(key, e); } }; }
-      function rmRow(sel, label) { return guard(function () { var x = findRow(sel); if (!x) return; var row0 = x.r; pendDel({ t: 'Removing ' + label + ' from the ' + BP.y + ' ' + bpG + ' budget.', b: 'Undo', run: function () { patchD('budget', self.state.d.budget.filter(function (r) { return r !== row0; })); } }); }); }
+      function inBox(x, sel, m, par) { var raw = x ? x.r[4 + m] : '', key = 'bp|' + sel + '|' + m + (par ? '|' + par : ''); return { v: bufV(key, raw), ch: guard(function (e) { putCell(sel, m, bufCh(key, e), par); }), bl: function (e) { bufBl(key, e); } }; }
+      function rmRow(sel, label, par) { return guard(function () { var x = findRow(sel, par); if (!x) return; var row0 = x.r; pendDel({ t: 'Removing ' + label + ' from the ' + BP.y + ' ' + bpG + ' budget.', b: 'Undo', run: function () { patchD('budget', self.state.d.budget.filter(function (r) { return r !== row0; })); } }); }); }
       var unal = mainV - catSum, mainInfo = unal < -0.005 ? { t: 'Over by ' + fmx(-unal, mainCur), c: 'neg' } : { t: 'Unallocated ' + fmx(unal, mainCur), c: Math.abs(unal) < 0.005 ? '' : 'pos' };
       if (unal < -0.005) bpWarn.push('Categories are ' + fmx(-unal, mainCur) + ' ' + mainCur + ' above All (Main) in ' + MONTHS[m0] + '. Lower a category or raise All (Main).');
       var mIn = inBox(mainR, MAIN, m0), mcs = curSel(m0);
@@ -4372,14 +4384,15 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         hasMatch: Math.abs(unal) >= 0.005 && catSum > 0, match: guard(function () { putCell(MAIN, m0, String(Math.round(conv(catSum, mainCur) * 100) / 100)); note('All (Main) for ' + MONTHS[m0] + ' set to the categories total.'); }) };
       Object.assign(bpMain, subVis(subAll, mainV, 100, 'main'));
       var subCats = 0, subOverN = 0; /* subscriptions vs budget (S3, Gunkhaz 25 Dec 2026) */
+      function subsIn0(c) { return dbt.sub.filter(function (r) { return r[0] === 'Expense' && r[1] === c && r[2]; }).map(function (r) { return ' - ' + r[2]; }); }
       var bpCats = catsIn.map(function (c) {
-        var x = findRow(c), cur = mainCur, v = vIDR(x, m0), subsAll = budOrder.filter(function (s) { return isSub(s) && subOf[subName(s)] === c; });
-        var subsIn = subsAll.filter(function (s) { return findRow(s); }), sSum = 0; subsIn.forEach(function (s) { sSum += vIDR(findRow(s), m0); });
+        var x = findRow(c), cur = mainCur, v = vIDR(x, m0), subsAll = subsIn0(c);
+        var subsIn = subsAll.filter(function (s) { return findRow(s, c); }), sSum = 0; subsIn.forEach(function (s) { sSum += vIDR(findRow(s, c), m0); });
         var free = v - sSum, open = !!BP.open[c], ib = inBox(x, c, m0);
         if (free < -0.005 && subsIn.length) bpWarn.push('Sub-categories of ' + c + ' are ' + fmx(-free, cur) + ' ' + cur + ' above it in ' + MONTHS[m0] + '.');
         var info = { t: mainV > 0 ? fN(v / mainV * 100, 1) + '%' : '–', c: 'muted' };
         var subNote = !subsIn.length ? null : free < -0.005 ? { t: 'Sub-categories over by ' + fmx(-free, cur), c: 'neg' } : { t: subsIn.length + ' sub-categor' + (subsIn.length > 1 ? 'ies' : 'y') + ' · free ' + fmx(free, cur), c: Math.abs(free) < 0.005 ? '' : 'pos' };
-        var addOpts = subsAll.filter(function (s) { return !findRow(s); }).map(function (s) { return subName(s); });
+        var addOpts = subsAll.filter(function (s) { return !findRow(s, c); }).map(function (s) { return subName(s); });
         var so0 = subsFor([c].concat(Object.keys(subOf).filter(function (k) { return subOf[k] === c; }))), sv0 = subVis(so0, v, pctW(v, mainV), c), sOver = so0.v > v + 0.005;
         if (so0.v >= 0.005) { subCats++; if (sOver) subOverN++; }
         return { hasTag: so0.v >= 0.005, tag: 'Subs ' + (v > 0 ? fN(so0.v / v * 100, 1) + '%' : fmx(so0.v, mainCur)) + (sOver ? ' · over' : ''), tagCls: 'bptag ' + (sOver ? 'neg' : 'o'), tagTip: sv0.subTip, leftTxt: 'Left after subscriptions ' + fmx(v - so0.v, mainCur), leftCls: 'bpnote' + (sOver ? ' neg' : ''), hasSubV: sv0.hasSubV, subTxt: sv0.subTxt.replace(/ \/ month.*$/, ' / mo'), subTip: sv0.subTip, subBar: sv0.subBar, name: c, cur: cur, v: ib.v, ch: ib.ch, bl: ib.bl, al: c + ' budget for ' + MONTHS[m0],
@@ -4387,9 +4400,9 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           hasSubs: subsAll.length > 0, nSub: subsIn.length ? String(subsIn.length) : '', open: open, tgCls: 'bptg' + (open ? ' on' : ''), tgLbl: (open ? 'Hide' : 'Show') + ' sub-categories of ' + c,
           toggle: function () { var o = Object.assign({}, self.state.bpOpen || {}); o[c] = !o[c]; bpSet({ bpOpen: o }); },
           rm: rmRow(c, c), rmLbl: 'Remove ' + c,
-          subs: subsIn.map(function (s) { var y = findRow(s), sv = vIDR(y, m0), sb = inBox(y, s, m0), sc = mainCur, sv1 = subVis(subsFor([subName(s)]), sv, pctW(sv, v), subName(s)); return { hasSubV: sv1.hasSubV, subTxt: sv1.subTxt.replace(/ \/ month.*$/, ' / mo'), subTip: sv1.subTip, subBar: sv1.subBar, name: subName(s), cur: sc, v: sb.v, ch: sb.ch, bl: sb.bl, al: subName(s) + ' budget for ' + MONTHS[m0],
-            bar: 'width:' + pctW(sv, v).toFixed(1) + '%', barCls: 'bpfill sub' + (free < -0.005 ? ' over' : ''), info: v > 0 ? fN(sv / v * 100, 1) + '%' : '–', of: v > 0 ? ' of ' + c : '', infoCls: 'bpinfo muted', year: 'Year ' + fmx(yearTot(y), sc), rm: rmRow(s, subName(s)), rmLbl: 'Remove ' + subName(s) }; }),
-          canAddSub: addOpts.length > 0, addSubOpts: ['Add sub-category…'].concat(addOpts), addSub: guard(function (e) { var nm = e.target.value; if (addOpts.indexOf(nm) < 0) return; putCell(' - ' + nm, m0, '0'); var o = Object.assign({}, self.state.bpOpen || {}); o[c] = true; bpSet({ bpOpen: o }); note(nm + ' added under ' + c + '.'); }) };
+          subs: subsIn.map(function (s) { var y = findRow(s, c), sv = vIDR(y, m0), sb = inBox(y, s, m0, c), sc = mainCur, sv1 = subVis(subsFor([subName(s)]), sv, pctW(sv, v), subName(s)); return { hasSubV: sv1.hasSubV, subTxt: sv1.subTxt.replace(/ \/ month.*$/, ' / mo'), subTip: sv1.subTip, subBar: sv1.subBar, name: subName(s), cur: sc, v: sb.v, ch: sb.ch, bl: sb.bl, al: subName(s) + ' budget for ' + MONTHS[m0],
+            bar: 'width:' + pctW(sv, v).toFixed(1) + '%', barCls: 'bpfill sub' + (free < -0.005 ? ' over' : ''), info: v > 0 ? fN(sv / v * 100, 1) + '%' : '–', of: v > 0 ? ' of ' + c : '', infoCls: 'bpinfo muted', year: 'Year ' + fmx(yearTot(y), sc), rm: rmRow(s, subName(s), c), rmLbl: 'Remove ' + subName(s) }; }),
+          canAddSub: addOpts.length > 0, addSubOpts: ['Add sub-category…'].concat(addOpts), addSub: guard(function (e) { var nm = e.target.value; if (addOpts.indexOf(nm) < 0) return; putCell(' - ' + nm, m0, '0', c); var o = Object.assign({}, self.state.bpOpen || {}); o[c] = true; bpSet({ bpOpen: o }); note(nm + ' added under ' + c + '.'); }) };
       });
       // subscriptions in 'All' or in a category without a budget: in the totals above, on no category row (Gunkhaz, 25 Dec 2026)
       var subOut = subsFor(Object.keys(SUBM).filter(function (k) { return catsIn.indexOf(k) < 0 && !(subOf[k] && catsIn.indexOf(subOf[k]) >= 0); }));
@@ -4414,7 +4427,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       // export rows for the planner: every row of the group and year, in hierarchy order, all twelve months
       function bpRep() {
         var rows = [];
-        budOrder.forEach(function (s) { var x = findRow(s); if (!x) return; var cur = (mainR && mainR.r[3]) || MAINC, tot = conv(yearTot(x), cur);
+        var pc = ''; budOrder.forEach(function (s) { if (!isSub(s)) pc = s; var x = findRow(s, isSub(s) ? pc : ''); if (!x) return; var cur = (mainR && mainR.r[3]) || MAINC, tot = conv(yearTot(x), cur);
           rows.push({ cls: s === MAIN ? 'tot' : '', cells: [ro(s === MAIN ? 'All (Main)' : isSub(s) ? subName(s) : s, s === MAIN ? 'bl' : isSub(s) ? 'in1' : 'bl'), ro(cur)].concat(MS.map(function (q, k) { var v = +x.r[4 + k] || 0, ck = mCur(k); return ro(f2(v) + (ck !== cur ? ' ' + ck : ''), 'n' + tone(v)); })).concat([ro(f2(tot), 'n b' + tone(tot))]) }); });
         return rows;
       }
@@ -4627,6 +4640,10 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           card: { wrap: 'flex: 1 1 100%', hasTitle: true, title: 'Regular income', hasSub: true, sub: 'Income you get regularly, such as salary, side jobs or commission. Pick one in Disbursement value.' },
           cols: [['Name', 0], ['Group', 1, 'grp'], ['Income type', 2, 'inc'], ['($)', 3, 'cur'], ['Amount', 4, 'n']], extra: [],
           req: [0, 1, 2, 3, 4],
+          // two incomes with one name cannot be told apart in the banks list (Gunkhaz, 25 Dec 2026); a name saved earlier may stay as it is
+          check: function (rows, isEd) { var nm = function (s) { return String(s == null ? '' : s).trim().toLowerCase(); }, L = self.state.d.incomes || [], used = {}, mine = {};
+            if (isEd) rows.forEach(function (R) { mine[R.i] = 1; }); L.forEach(function (r, i) { if (Array.isArray(r) && !mine[i]) used[nm(r[0])] = 1; });
+            for (var q = 0; q < rows.length; q++) { var n = nm(rows[q].v[0]); if (!n) continue; if (used[n] && !(isEd && nm((L[rows[q].i] || [])[0]) === n)) return 'There is already an income called "' + String(rows[q].v[0]).trim() + '". Use another name.'; used[n] = 1; } return ''; },
           lists: function (ty) { if (ty === 'grp') return PGRP; if (ty === 'inc') return incList; return null; },
           addDef: function (v) { v[0] = ''; v[1] = PGRP[0]; v[2] = incList[0] || ''; v[3] = MAINC; },
           sums: function (vis, sm) { return [sm('Total · ' + MAINC, mc(sumBy(vis, function (r) { return toIDR(+r[4] || 0, r[3]); })))]; } },
@@ -5783,7 +5800,33 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       }
       function missing(v) { return DBREQ[name].filter(function (ci) { return v[ci] == null || v[ci] === ''; }); }
       // fields that stop Save (Gunkhaz, 2 Dec 2026): a required field left empty or a number that cannot be read; shown red at once
-      function badF(v) { var b = missing(v); inCols.forEach(function (c) { var x = v[c[1]]; if (isNumT(c[2]) && x != null && String(x).trim() !== '') { var r = numIn0(String(x)).raw; if (r === '' || r === '-') b.push(c[1]); } }); return b; }
+      // i = the saved row being edited: the checks below look only at values this edit changes, so an older row can still have its notes changed
+      function chg(v, i, ks) { if (i == null || !data[i]) return true; var o = toDraft(data[i]); return ks.some(function (k) { return String(v[k] == null ? '' : v[k]) !== String(o[k] == null ? '' : o[k]); }); }
+      var isInv = name === 'Trading' || name === 'Investing';
+      function badF(v, i) { var b = missing(v);
+        if (isInv && v[7] === 'SOLD' && chg(v, i, [7, 8, 10])) [8, 10].forEach(function (k) { if (v[k] == null || v[k] === '') b.push(k); }); // SOLD needs its date and Exit (Gunkhaz, 25 Dec 2026)
+        if (name === 'Log' && i == null && v[2] === 'Transfer' && !v[6]) b.push(6); // the other account of a new transfer
+        inCols.forEach(function (c) { var x = v[c[1]]; if (isNumT(c[2]) && x != null && String(x).trim() !== '') { var r = numIn0(String(x)).raw; if (r === '' || r === '-') b.push(c[1]); } }); return b; }
+      // Values that cannot be right (Gunkhaz, 25 Dec 2026); a term of 0 or 1 is one payment, not an instalment. Log amounts may be negative.
+      function badVal(v, i) { var neg = function (k) { return +v[k] < 0 && chg(v, i, [k]); };
+        if (name === 'Credit' || name === 'Receivable') { var R1 = name === 'Receivable', kI = R1 ? 9 : 8, kT = R1 ? 10 : 9, kP = R1 ? 11 : 10, T = +v[kT] || 0, pd = +v[kP] || 0;
+          if (neg(6) || neg(R1 ? 7 : 15)) return 'the principal cannot be negative.';
+          if (neg(kI)) return 'the interest cannot be negative.';
+          if (chg(v, i, [kT]) && (T < 0 || T % 1)) return 'the term must be a whole number, 0 or more.';
+          if (chg(v, i, [kT, kP])) { if (pd < 0 || pd % 1) return 'Paid must be a whole number, 0 or more.'; if (pd > Math.max(1, T)) return 'Paid (' + pd + ') cannot be more than the term (' + Math.max(1, T) + ').'; } }
+        if (isInv) { if (v[6] !== '' && +v[6] <= 0 && chg(v, i, [6])) return 'the quantity must be more than 0.'; if (neg(5) || neg(10)) return 'the price cannot be negative.'; }
+        if (name === 'Assets') { if (neg(3)) return 'the asset value cannot be negative.'; if (neg(12)) return 'the sale price cannot be negative.';
+          if (v[11] && v[0] && String(v[11]).slice(0, 10) < String(v[0]).slice(0, 10) && chg(v, i, [0, 11])) return 'the Sold Date is before the Purchase Date.'; }
+        return ''; }
+      // One new transfer line makes both rows, like the entry form (Gunkhaz, 25 Dec 2026): money leaves From, the same money enters To.
+      var FT2 = { From: 'To', To: 'From' };
+      function isTrf(v) { return name === 'Log' && v[2] === 'Transfer' && !!FT2[v[3]]; }
+      function trfAmt(v) { var s = String(v[11] == null ? '' : v[11]).replace(/^-/, ''); return s && v[3] === 'From' && +s ? '-' + s : s; }
+      function trfPair(v) { var a = Math.abs(+v[11] || 0), s = v[3] === 'From' ? -1 : 1, me = Object.assign({}, v, { 5: FT2[v[3]], 11: String(s * a) });
+        return [me, Object.assign({}, me, { 3: FT2[v[3]], 4: v[6], 5: v[3], 6: v[4], 11: String(-s * a) })]; }
+      function trfBad(rows, q) { var v = rows[q].v; if (!isTrf(v)) return ''; if (v[4] && v[4] === v[6]) return 'a transfer needs two different accounts.';
+        for (var k = 0; k < q; k++) { var w = rows[k].v; if (isTrf(w) && v[4] && w[4] === v[6] && w[6] === v[4] && w[3] !== v[3] && w[0] === v[0]) return 'this is the other side of line ' + (k + 1) + ', which already makes both rows. Remove it.'; }
+        return ''; }
       var P = ls.pop, DB = { hasDbPop: false };
       if (P) {
         var closeP = function () { setL({ pop: null }); };
@@ -5865,34 +5908,41 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           P.rows.forEach(function (R, j) {
             if (isEd && j >= EDMAX) return;
             var eff = isEd ? withAll(R.v, P.all) : Object.assign({}, R.v);
-            var miss = badF(eff);
-            gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { return cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; clearKids(p.rows[j].v, c[1]); if (cfg.onDraft) cfg.onDraft(p.rows[j].v); var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0); })
+            var miss = badF(eff, isEd ? R.i : null);
+            gRows.push({ cls: 'dbgr', cells: inCols.map(function (c) { var ce = cellEd(c, R.v[c[1]], eff, function (v) { setPop(function (p) { p.rows[j].v[c[1]] = v; clearKids(p.rows[j].v, c[1]); if (cfg.onDraft) cfg.onDraft(p.rows[j].v); if (!isEd && c[1] === 3 && isTrf(p.rows[j].v)) { p.rows[j].v[5] = FT2[v]; p.rows[j].v[11] = trfAmt(p.rows[j].v); } var cc2 = DBCUR[name]; if (cc2 && c[1] === cc2[0] && curOf[v]) p.rows[j].v[cc2[1]] = curOf[v]; return p; }); }, false, miss.indexOf(c[1]) >= 0);
+              if (!isEd && c[1] === 11 && isTrf(eff)) ce.bl = function (e) { var r = numIn0(e.target.value).raw; if (r !== '' && r !== '-') setPop(function (p) { var w = p.rows[j].v; w[11] = numDone(r); w[11] = trfAmt(w); return p; }); }; // leaving the box puts the minus on From
+              return ce; })
               .concat(isEd ? [] : [{ isSel: false, isInp: false, isDel: P.rows.length > 1, cls: 'dbxc', al: 'Remove this line', del: function () { setPop(function (p) { p.rows.splice(j, 1); return p; }); } }]) });
+            // the row on the other account, shown as it will be saved
+            if (!isEd && isTrf(eff) && !miss.length && eff[4] !== eff[6]) { var oth = fromDraft(null, trfPair(eff)[1]);
+              gRows.push({ cls: 'dbgr tmir', cells: inCols.map(function (c) { return { isSel: false, isInp: false, isDel: false, isTxt: true, t: cellTxt(cellVal(oth, c), c[2]), cls: isNumT(c[2]) ? 'n' : '', al: c[0] }; }).concat([{ isSel: false, isInp: false, isDel: false, isTxt: true, t: '', cls: '', al: '' }]) }); }
           });
           DB.dbGRows = gRows;
-          var gBad = P.rows.some(function (R) { var eff = isEd ? withAll(R.v, P.all) : Object.assign({}, R.v); return badF(eff).length > 0; });
+          var gBad = P.rows.some(function (R) { var eff = isEd ? withAll(R.v, P.all) : Object.assign({}, R.v); return badF(eff, isEd ? R.i : null).length > 0; });
           // cfg.check(rows, isEd): a page rule over the lines being saved (Budget: percents may not add up past 100%); returns a message or ''
           var effRows = function (p) { return p.rows.map(function (R) { var eff = isEd ? withAll(R.v, p.all) : Object.assign({}, R.v); return { i: R.i, v: eff }; }); };
           // ledger rules (Gunkhaz, 24 Dec 2026): a sale or maturity cannot be before the buy date; an asset loses at most 100% a year
           var rule = function (rows) { for (var q = 0; q < rows.length; q++) { var v = rows[q].v, at = rows.length > 1 ? 'Line ' + (q + 1) + ': ' : '';
             if ((name === 'Trading' || name === 'Investing') && v[8] && v[0] && String(v[8]).slice(0, 10) < String(v[0]).slice(0, 10)) return at + 'the Sell / Maturity Date is before the Buy Date.';
-            if (name === 'Assets' && +v[7] > 100) return at + 'depreciation can be at most 100% a year.'; } return ''; };
-          var check = function (rows) { return rule(rows) || (cfg.check ? cfg.check(rows, isEd) || '' : ''); };
+            if (name === 'Assets' && +v[7] > 100) return at + 'depreciation can be at most 100% a year.';
+            var bv = badVal(v, isEd ? rows[q].i : null) || (isEd ? '' : trfBad(rows, q)); if (bv) return at + bv; } return ''; };
+          var check = function (rows) { var rm = rule(rows); return (rm && rm.charAt(0).toUpperCase() + rm.slice(1)) || (cfg.check ? cfg.check(rows, isEd) || '' : ''); };
           var ckMsg = check(effRows(P));
+          var nAdd = function (rows) { return rows.length + rows.filter(function (R) { return isTrf(R.v); }).length; }, nA = nAdd(P.rows);
           var save = guard(function () {
             var p = getL().pop, rows = effRows(p);
-            var bad = rows.filter(function (R) { return badF(R.v).length; });
+            var bad = rows.filter(function (R) { return badF(R.v, isEd ? R.i : null).length; });
             if (bad.length) { setPop(function (q) { q.tried = true; return q; }); note('Fill the required fields marked red on ' + bad.length + ' line' + (bad.length > 1 ? 's' : '') + ' first.'); return; }
             var ck = check(rows); if (ck) { note(ck); return; }
             var a = (self.state.d[key] || []).slice();
             adjFix = {}; var joined = [], old0 = isEd ? rows.map(function (R) { return a[R.i]; }) : [];
             if (isEd) rows.forEach(function (R) { a[R.i] = fromDraft(a[R.i], R.v); });
-            else rows.forEach(function (R) { var nr = fromDraft(null, R.v), jr = name === 'Trading' || name === 'Investing' ? addBuy(name, a, nr) : (a.push(nr), null); if (jr) joined.push(jr[3]); });
+            else rows.forEach(function (R) { if (isTrf(R.v)) { trfPair(R.v).forEach(function (w) { a.push(fromDraft(null, w)); }); return; } var nr = fromDraft(null, R.v), jr = name === 'Trading' || name === 'Investing' ? addBuy(name, a, nr) : (a.push(nr), null); if (jr) joined.push(jr[3]); });
             if (Object.keys(adjFix).length) { var nd = Object.assign({}, self.state.d), adj = Object.assign({}, nd.adj || {}); Object.keys(adjFix).forEach(function (k) { adj[k] = (adj[k] || 0) + adjFix[k]; }); nd[key] = a; nd.adj = adj; self.setState({ d: nd }); }
             else { // cfg.follow(old rows, new rows): other lists that store the changed name, saved together (Split people)
               var more = isEd && cfg.follow ? cfg.follow(old0, rows.map(function (R) { return a[R.i]; })) : null, up = {}; up[key] = a;
               self.setState({ d: Object.assign({}, self.state.d, more || {}, up) }); }
-            var n = rows.length;
+            var n = isEd ? rows.length : nAdd(rows);
             setL({ pop: null, sel: isEd ? getL().sel : [] });
             if (cfg.afterSave) cfg.afterSave(isEd); // e.g. Watchlists fetch the new row's price and dividends at once
             note(isEd ? n + ' row' + (n > 1 ? 's' : '') + ' updated in ' + title + '.' : n + ' row' + (n > 1 ? 's' : '') + ' added to ' + title + '.' + (joined.length ? ' ' + joined.filter(function (x, i) { return joined.indexOf(x) === i; }).join(', ') + ': joined with your open position, price averaged.' : ''));
@@ -5902,7 +5952,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             dbHasHint: true, dbHint: isEd && P.rows.length === 1 ? 'Change any field, then press Save changes. Formula columns update by themselves.' : isEd ? 'Yellow line: whatever you set there replaces that field on all ' + P.rows.length + ' rows when you save. Leave it as "Keep" to keep each row as it is. Formula columns update by themselves.' + (P.rows.length > EDMAX ? ' Showing the first ' + EDMAX + ' rows; the other ' + (P.rows.length - EDMAX) + ' change the same way.' : '') : 'Fields marked * are required; Save turns on once every red field is filled in. Formula columns are worked out when you save.',
             dbHasWarn: !!ckMsg || (name === 'Log' && !isEd), dbWarn: ckMsg ? ckMsg : 'Rows added here are plain log lines. To also create the linked credit, receivable, payment or investment records, use New entry instead.',
             dbBtns: (name === 'Log' && !isEd ? [{ label: 'Use New entry instead', cls: 'xb dbl', click: function () { setL({ pop: null }); self.setState({ form: { fn: 0, tt: 0, im: 0, it: 0, v: {}, preview: [], tip: '' } }); } }] : [{ label: '', cls: 'dbsp', click: function () {} }])
-              .concat([{ label: 'Cancel', cls: 'xb', click: closeP }, { label: isEd ? 'Save changes' : 'Save ' + P.rows.length + ' row' + (P.rows.length > 1 ? 's' : ''), cls: 'xb green', click: save, dis: gBad || !!ckMsg }]) });
+              .concat([{ label: 'Cancel', cls: 'xb', click: closeP }, { label: isEd ? 'Save changes' : (P.rows.length === 1 && nA === 2 ? 'Save transfer (2 rows)' : 'Save ' + nA + ' row' + (nA > 1 ? 's' : '')), cls: 'xb green', click: save, dis: gBad || !!ckMsg }]) });
         }
         if (P.kind === 'del') {
           var ids = P.ids.filter(function (i) { return data[i]; });
@@ -6086,14 +6136,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           trows('refs', col(1, function (r) { return r[0] === (inc ? 'Investment Income' : 'Expense'); }));
           rows('tx', col(5, function (r) { return r[2] === ty; }));
           if (inc) { rows('incomes', col(2)); rows('earning', col(1)); }
-          else { trows('exclusion', col(0)); rows('budget', col(0)); rows('annual', col(1)); }
+          else { trows('exclusion', col(0)); rows('budget', function (r, set) { if (r[0] === o) set(0, n); if (r[17] === o) set(17, n); }); rows('annual', col(1)); }
         } else if (kind === 'sub') {
           var sTy = x.ty, sCat = x.cat, sInc = sTy === 'Income';
           trows('sub', col(2, function (r) { return r[0] === sTy && r[1] === sCat; }));
           rows('tx', col(6, function (r) { return r[2] === sTy && r[5] === sCat; }));
           if (refOf(sInc ? 'Investment Income' : 'Expense') === sCat) trows('refs', col(1, function (r) { return r[0] === (sInc ? 'Gain Sub' : 'Fee Sub'); }));
-          // budget rows keep sub categories as "- name"; only when no other expense category has a sub of that name
-          if (!sInc && !(T.sub || []).some(function (r) { return r[0] === 'Expense' && r[1] !== sCat && r[2] === o; })) rows('budget', function (r, set) { if (typeof r[0] === 'string' && /^\s*-\s*/.test(r[0]) && r[0].replace(/^\s*-\s*/, '') === o) set(0, r[0].replace(/^(\s*-\s*)[\s\S]*$/, '$1') + n); });
+          // budget rows keep sub categories as "- name" with their category in r[17]
+          if (!sInc) rows('budget', function (r, set) { if (typeof r[0] === 'string' && budPar(r) === sCat && /^\s*-\s*/.test(r[0]) && r[0].replace(/^\s*-\s*/, '') === o) set(0, r[0].replace(/^(\s*-\s*)[\s\S]*$/, '$1') + n); });
         } else if (kind === 'acc') {
           T.accounts = (T.accounts || []).map(function (r) { return r.indexOf(o) >= 0 ? r.map(function (v) { return v === o ? n : v; }) : r; });
           trows('balance', col(0)); trows('grouping', col(1)); trows('broker', col(0)); trows('payment', col(0));

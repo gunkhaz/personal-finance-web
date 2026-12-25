@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (automatic backups: Daily / Weekly / Monthly choice)
+- Backups: Automatic row gets Daily / Weekly / Monthly beside Open on GitHub
 - Auto backup: keep Google provider id 'finance-backups' (matches the setup Gunkhaz was given)
 - Backups: automatic backup repo is gunkhaz/personal-finance-backup
 - Docs: change log of every version (CHANGELOG.md), linked from the README

@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Auto backup: keep Google provider id 'finance-backups' (matches the setup Gunkhaz was given)
+- Backups: automatic backup repo is gunkhaz/personal-finance-backup
+- Docs: change log of every version (CHANGELOG.md), linked from the README
 - Tests: same result in Firefox, tests named in the guide
 - Automated tests: one set for the whole app, run on every push (Chrome and Firefox); income button label for several incomes
 - Backups: scheduled to GitHub only, Back up now to device or Drive

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-EU/ER7+k562rvCyxWar95WXtTxRn4eP9LmN6MbTvVgg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-YJOOQqBAIQPlec8Tydux+ANPuiRCW7LFyw1FaPT7Izk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2108,9 +2108,23 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     if (o.nodeName === 'INPUT' && /checkbox|radio/.test(o.type)) { var c = n.hasAttribute('checked'); if (o.checked !== c) o.checked = c; }
     if (n.__v !== undefined) { o.__v = n.__v; if (o.value !== n.__v) { var act = o === document.activeElement, cs = null; try { if (act) cs = [o.selectionStart, o.value.length]; } catch (e) { } o.value = n.__v; if (act && cs && cs[0] != null && o.setSelectionRange) { try { var q = Math.max(0, cs[0] + (o.value.length - cs[1])); o.setSelectionRange(q, q); } catch (e) { } } } }
   }
+  // A part that appears or goes before a pop-up (a notice) must not rebuild the pop-up: its boxes lost the cursor and what was
+  // typed in the passphrase box (25 Dec 2026). So the old and new children are lined up by tag and first class, not only by position.
+  function sig(n) { return n.nodeType === 1 ? n.nodeName + '.' + String(n.getAttribute('class') || '').split(' ')[0] : '#'; }
+  function later(list, k, s) { for (var e = Math.min(list.length, k + 40); k < e; k++) if (sig(list[k]) === s) return true; return false; }
   function kids(op, np) {
-    var nk = Array.prototype.slice.call(np.childNodes), i, oc;
-    for (i = 0; i < nk.length; i++) { oc = op.childNodes[i]; if (!oc) op.appendChild(nk[i]); else if (same(oc, nk[i])) upd(oc, nk[i]); else op.replaceChild(nk[i], oc); }
+    var nk = Array.prototype.slice.call(np.childNodes), i, oc, el, s;
+    for (i = 0; i < nk.length; i++) {
+      oc = op.childNodes[i]; s = sig(nk[i]);
+      if (oc && sig(oc) !== s) {
+        el = oc.nodeType === 1 ? oc : oc.nextElementSibling;
+        if (el && sig(el) !== s && later(nk, i + 1, sig(el))) { op.insertBefore(nk[i], oc); continue; } // nk[i] is new
+        if (el === oc) el = oc.nextElementSibling;
+        if (el && nk[i].nodeType === 1 && sig(el) === s) while (op.childNodes[i] !== el) op.removeChild(op.childNodes[i]); // what stood before it is gone
+        oc = op.childNodes[i];
+      }
+      if (!oc) op.appendChild(nk[i]); else if (same(oc, nk[i])) upd(oc, nk[i]); else op.replaceChild(nk[i], oc);
+    }
     while (op.childNodes.length > nk.length) op.removeChild(op.lastChild);
   }
   window.__dcMorph = kids;
@@ -5022,7 +5036,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
             dbRun('BudBank'); var bankT = out.tables[out.tables.length - 1];
             ['isDsv', 'dsHasInc', 'dsIncs', 'dsHas', 'dsTitle', 'dsStat', 'dsAccs', 'dsHasTot', 'dsTot', 'dsHasErr', 'dsErrs', 'dsNoRows', 'dsHasExp', 'dsExp', 'dsHasMulti', 'dsMultiT', 'dsCombBad', 'dsHasCombBad', 'dsCurBox'].forEach(function (k) { bankT[k] = dsCard[k]; });
             bankT.hasHx = false; noSE(bankT); // its own card again: the Modifiers card it joined is gone (9 Dec 2026)
-            bankT.dsTools = (regT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'income').replace(/ selected income/, ' this income').replace(/^Add income$/, 'Add an income') }); });
+            bankT.dsTools = (regT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'income').replace(/ (\d+ )?selected income/, function (m, n) { return n && +n > 1 ? ' ' + n + 'incomes' : ' this income'; }).replace(/^Add income$/, 'Add an income') }); });
             bankT.dsModT = MULTI ? 'Income banks · ' + SELI.length + ' incomes' : PI ? 'Income banks · ' + (PI[0] || 'Income') : 'Income banks';
             var Lm = self.state.led || {}; if (Lm.BudMod && ((Lm.BudMod.sort || []).length || (Lm.BudMod.filters || []).length)) { var Lm2 = Object.assign({}, Lm); Lm2.BudMod = Object.assign({}, Lm.BudMod, { sort: [], filters: [], page: 0 }); self.state.led = Lm2; st.led = Lm2; } // modifiers follow their bank; no sort or filter of their own
             var modT0 = out.tables.length; dbRun('BudMod'); var modT = out.tables[modT0]; if (modT) out.tables.splice(modT0, 1);

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-taJT7V4F2DCtqfu/ZgtCWs52H8jcULnKNaZuEIAjbRw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-x4OdGYWjAHoO8HTsm6VQtu+qIg/tHaIBs9y6pzL7Rlo=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2048,13 +2048,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     super(props);
     this.state = {
       sheet: 'Dashboard', d: null, failed: false, msg: '', locked: false, full: false, rate: 18295,
-      cur: 0, grp: 1, month: 12, year: 2026, view: 0, start: '', end: '', cal: null, pv: {}, wide: {}, help: {}, setTab: 0, addv: {},
+      cur: 0, grp: 1, month: 12, year: new Date().getFullYear(), view: 0, start: '', end: '', cal: null, pv: {}, wide: {}, help: {}, setTab: 0, addv: {},
       budIdx: 0, budSort: false, bfMode: 0, ieCat: 0, bsBy: 0, bsCnt: 0, ieType: 1, ieTop: 0, ieSort: true, accIdx: 0, accSort: true, invM: 0, balAt: 0, balDate: '', invK: 0, invSort: true, bsIdx: 0,
-      rGrp: 1, rCur: 0, rYear: 2026, rView: 0, rCat: 0, rChart: 0, rCalM: null, rCalD: null,
+      rGrp: 1, rCur: 0, rYear: new Date().getFullYear(), rView: 0, rCat: 0, rChart: 0, rCalM: null, rCalD: null,
       bCur: 0, bGrp: 0, refs: 0, refEdit: {}, notes: {}, accept: {}, nOpen: null, bsCntB: 1, fsM: 12, fsV: 0, fsBal: 1, fsDet: 0, yOpen: null, balFocus: null, ctOpen: null, cfm: null, pend: null, nDraft: { d: '', t: '', a: '' },
       pGrp: 0, pInc: 0, pCur: 0, budSel: -1, annSel: -1, earnSel: -1,
       led: {}, dbSel: {},
-      sTk: 0, sYear: 2026, sCur: 0, wlZone: '', wlKind: '', wlIz: '', wlPm: 0, psAc: 0, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
+      sTk: 0, sYear: new Date().getFullYear(), sCur: 0, wlZone: '', wlKind: '', wlIz: '', wlPm: 0, psAc: 0, sQ: 4, frRep: 3, frTf: 0, frPx: 1, frImp: {}, cmpT: null, cmpTy: null, lot: { inst: 0, capital: '2000000', risk: '2', entry: '1970', sl: '1700', tp: '2200' }, senti: {},
       sc: null, form: null, ed: null, report: null, umenu: false
     };
   }
@@ -2418,7 +2418,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     }
     function selYear(label, key, after) {
       function put(y) { var o = { yOpen: null }; o[key] = y; if (after) Object.assign(o, after); self.setState(o); }
-      function go(n) { return function () { var y = (+self.state[key] || window.__pfNow().getFullYear()) + n; if (y < 1900) { note('Years start at 1900.'); return; } put(y); }; }
+      function go(n) { return function () { var y = (+self.state[key] || +st[key] || window.__pfNow().getFullYear()) + n; /* step from the year on screen, also when the page shows a default not yet in state (25 Dec 2026) */ if (y < 1900) { note('Years start at 1900.'); return; } put(y); }; }
       var open = st.yOpen === key, cur = +st[key];
       return { isDrop: true, isYear: true, boxCls: 'sbox', tip: '', label: label, value: String(st[key]), options: YEARS.map(String), prev: go(-1), next: go(1), prevLabel: 'Previous year', nextLabel: 'Next year',
         yOpen: open, yExp: open ? 'true' : 'false', yToggle: function () { self.setState({ yOpen: self.state.yOpen === key ? null : key }); },
@@ -3476,7 +3476,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     if (st.sheet === 'Statement' && out.isStmtPage) (function () {
       var S0 = self.state, mc = CURS[S0.bCur], g = GROUPS[S0.bGrp || 0], tx = (S0.d && S0.d.tx) || d.tx;
       var fv = 1, di = 0; // always by transaction date (Gunkhaz, 9 Dec 2026: no Count by picker)
-      var fy = +S0.fsY || +S0.year; st.fsY = fy; // any year from 1900 (typed or picked), like the top-bar year
+      if (!(+S0.fsY)) { S0.fsY = window.__pfNow().getFullYear(); } var fy = +S0.fsY; st.fsY = fy; // opens on this year (app time zone), then keeps the year picked (Gunkhaz, 25 Dec 2026); not the Dashboard's year // any year from 1900 (typed or picked), like the top-bar year
       var ML = MONTHS.concat(['Full year']), fm0 = S0.fsM == null ? 12 : S0.fsM % 13, fp = fm0 === 12 ? 0 : fm0 + 1; // same Month list as the Dashboard
       var from = fy + '-' + (fp ? pad(fp) : '01') + '-01', to = fy + '-' + (fp ? pad(fp) : '12') + '-31';
       var per = (fp ? MONTHS[fp - 1] : 'Full year') + ' ' + fy;

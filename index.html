@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-+8P7Z1KuywOUNbi+FJ5k7oA0Auoogc5cMbg19rzSCM4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-IOgrKoSX/yDceDPGTgXNFs613tCNAVU8OBQhXoQTqxk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -913,7 +913,7 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .xt.stbl>tbody>tr.unrec>td{background:#FBE4E1}.xt.stbl>tbody>tr.unrec:hover>td{background:#F7D3CE}.xt.stbl>tbody>tr.unrec>td:first-child{box-shadow:inset 4px 0 0 #C0392B}
 .app.dark .xt.stbl>tbody>tr.unrec>td{background:#432A2B}.app.dark .xt.stbl>tbody>tr.unrec:hover>td{background:#523234}.app.dark .xt.stbl>tbody>tr.unrec>td:first-child{box-shadow:inset 4px 0 0 #F08A7A}
 .modal .xt tr.unrec td{background:#FBE4E1}.modal .xt tr.unrec td:first-child{box-shadow:inset 4px 0 0 #C0392B}.app.dark .modal .xt tr.unrec td{background:#432A2B}
-/* Balance Credit / Receivable cards: stripe per account (class stz), opened Principal and Interest rows keep their account's stripe (Gunkhaz, 25 Dec 2026) */
+/* Balance Credit / Receivable cards: stripe per account (class stz), opened Principal and Interest rows have no stripe (Gunkhaz, 25 Dec 2026) */
 .xt.stbz>tbody>tr.stz:not(.tot)>td{background:#FAF7F0}.xt.stbz>tbody>tr:not(.tot):hover>td{background:#E3EDF2}
 .app.dark .xt.stbz>tbody>tr.stz:not(.tot)>td{background:#212D34}.app.dark .xt.stbz>tbody>tr:not(.tot):hover>td{background:#2B3F4A}
 /* Dashboard: Trends and Advisor cards (30 Nov 2026) */
@@ -4143,13 +4143,13 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
         var pc = sign > 0 ? 'pos' : ''; // money owed to you is green, debt turns red by its sign
         ord.sort(function (a, b) { return by[b].rem - by[a].rem; });
         var rws = [];
-        ord.forEach(function (k, ki) { var x = by[k], id = kind + ':' + k, on = !!OPN[id], zz = ki % 2 ? ' stz' : ''; /* stripe per account, opened Principal/Interest rows share it (Gunkhaz, 25 Dec 2026) */
+        ord.forEach(function (k, ki) { var x = by[k], id = kind + ':' + k, on = !!OPN[id], zz = ki % 2 ? ' stz' : ''; /* stripe per account; opened Principal/Interest rows have no stripe (Gunkhaz, 25 Dec 2026) */
           rws.push({ cls: 'gold ddrow' + (on ? ' open' : '') + zz, click: function () { var o = Object.assign({}, self.state.dOpen || {}); if (o[id]) delete o[id]; else o[id] = 1; self.setState({ dOpen: o }); },
             cells: [ro(k, 'bl'), ro(String(x.n), 'n'), numCell(sign * x.nx, bc, pc), numCell(sign * x.rem, bc, pc)] });
           if (!on) return;
           // Due next month and Still owe split into principal and interest (Gunkhaz, 17 Dec 2026) (Ledger Current Interest, r[14]); the two add up to the line's total
-          rws.push({ cls: 'ddet' + zz, cells: [ro('Principal', 'ddl'), ro(''), numCell(sign * (x.nx - x.ni), bc, pc), numCell(sign * (x.rem - x.it), bc, pc)] });
-          rws.push({ cls: 'ddet' + zz, cells: [ro('Interest', 'ddl'), ro(''), numCell(sign * x.ni, bc, pc), numCell(sign * x.it, bc, pc)] }); });
+          rws.push({ cls: 'ddet', cells: [ro('Principal', 'ddl'), ro(''), numCell(sign * (x.nx - x.ni), bc, pc), numCell(sign * (x.rem - x.it), bc, pc)] });
+          rws.push({ cls: 'ddet', cells: [ro('Interest', 'ddl'), ro(''), numCell(sign * x.ni, bc, pc), numCell(sign * x.it, bc, pc)] }); });
         if (ord.length) rws.push({ cls: 'tot', cells: [ro('Total', 'bl'), ro(String(n), 'n'), numCell(sign * tN, bc, 'b ' + pc), numCell(sign * tR, bc, 'b ' + pc)] });
         return { wrap: 'flex: 1 1 380px; align-self: stretch', tcls: 'xt stbz', tcCls: 'tcard baldebt', hasTitle: true, title: title, hasSub: true, sub: sub, head: [H(who), H('Items'), H('Due next month'), H(stillL)], rows: rws, hasNote: !ord.length, note: empty };
       }

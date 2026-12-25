@@ -14,3 +14,6 @@ Files (1 Dec 2026):
 - vendor/firebase: Firebase SDK 10.12.2 (Apache-2.0), self-hosted
 - vendor/jspdf: jsPDF 2.5.1 and jsPDF-AutoTable 3.8.2 (MIT), for PDF reports
 - check.html: the first sign-in check page
+
+## What changed
+See **[CHANGELOG.md](CHANGELOG.md)**: each version of the live site and what it changed, newest first, with the commit to roll back to.

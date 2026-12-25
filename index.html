@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-OO8aZZ80HyZshwwpIl4wAutG7BeJSWm6KDiuTI59THM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-DUoRAz+mppA2+OfEHauJ2/Ee86EfEqnMhP4d3NPtWpg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -7612,15 +7612,19 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 // GitHub (10 Dec 2026, Gunkhaz chose Both): a fine-grained token limited to ONE private repo (Contents read/write).
 // The token is stored only encrypted with the backup passphrase (AES-GCM, PBKDF2), so it unlocks when you type the
 // passphrase. Before every upload the app asks GitHub whether the repo is private and refuses if it is not.
-// 'Save to': This device, Google Drive, GitHub or Both. If every upload fails, the file downloads here instead.
+// 25 Dec 2026 (Gunkhaz): split by kind. Back up now (manual) saves to This device or Google Drive. Scheduled backups
+// (Daily, Weekly, Monthly) go to GitHub only; if that upload fails the file downloads here so a copy exists. 'Both' is gone.
+// The schedule counts from the last scheduled backup ('sLast'), so a manual backup doesn't push the next one back.
+// 25 Dec 2026 (Gunkhaz, after hearing the risks): passphrase removed. New files are plain JSON (v 2); older encrypted
+// files still restore with their passphrase. The GitHub token is now locked to this browser (see GitHub below).
 (function () {
   var ITER = 600000, KEY = 'pfBackup', EVERY = { Off: 0, Daily: 864e5, Weekly: 7 * 864e5, Monthly: 30 * 864e5 };
-  var DEST = { Device: 'This device', Google: 'Google Drive', GitHub: 'GitHub', Both: 'Both' }, GKEY = 'pfBackupGh', GH = 'https://api.github.com', FOLDER = 'Gunkhaz Finance backups', DRV = 'https://www.googleapis.com';
+  var DEST = { Device: 'This device', Google: 'Google Drive' }, GKEY = 'pfBackupGh', GH = 'https://api.github.com', FOLDER = 'Gunkhaz Finance backups', DRV = 'https://www.googleapis.com';
   var LEDGERS = ['tx', 'credit', 'receivable', 'trading', 'investing', 'assets', 'earning', 'budget', 'annual', 'watch', 'watchInv', 'incomes', 'splits', 'splitPeople', 'splitItems', 'splitPays', 'splitRules'];
-  var B = { pass: '', draft: '', comp: null, busy: false, timer: null, tok: '', tokExp: 0, gh: '', ghLock: false };
+  var B = { comp: null, busy: false, timer: null, ready: false, tok: '', tokExp: 0, gh: '', ghLock: false };
   var enc = new TextEncoder(), dec = new TextDecoder();
-  function load() { var o = { every: 'Off', last: 0, dest: '' }; try { var j = JSON.parse(window.localStorage.getItem(KEY) || 'null'); if (j && EVERY[j.every] != null) o.every = j.every; if (j && +j.last > 0) o.last = +j.last; if (j && DEST[j.dest]) o.dest = j.dest; } catch (e) {} return o; }
-  function store(o) { try { window.localStorage.setItem(KEY, JSON.stringify({ every: o.every, last: o.last, dest: o.dest || '' })); } catch (e) {} }
+  function load() { var o = { every: 'Off', last: 0, sLast: 0, dest: '' }; try { var j = JSON.parse(window.localStorage.getItem(KEY) || 'null'); if (j && EVERY[j.every] != null) o.every = j.every; if (j && +j.last > 0) o.last = +j.last; o.sLast = j && j.sLast != null ? +j.sLast || 0 : o.last; if (j && (j.dest === 'Google' || j.dest === 'Both')) o.dest = 'Google'; } catch (e) {} return o; }
+  function store(o) { try { window.localStorage.setItem(KEY, JSON.stringify({ every: o.every, last: o.last, sLast: o.sLast || 0, dest: o.dest || '' })); } catch (e) {} }
   function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
   function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
@@ -7658,19 +7662,37 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       return drv('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: body });
     });
   }
-  function wantG(o) { return (o.dest === 'Google' || o.dest === 'Both') && web(); }
-  function wantH(o) { return (o.dest === 'GitHub' || o.dest === 'Both') && web(); }
-  // ---- GitHub: token kept encrypted with the passphrase; repo must be private ----
+  function wantG(o) { return o.dest === 'Google' && web(); } // Back up now only
+  // ---- GitHub (25 Dec 2026): token locked to this browser; repo must be private ----
+  // Gunkhaz removed the backup passphrase, so the token is encrypted with an AES-GCM key that the browser makes once and keeps in
+  // IndexedDB as non-extractable: script on this site can use it, but the key itself can never be read out or copied to
+  // another device. Clearing site data (or a token saved the old way, with the passphrase) means setting the token again.
   function ghLoad() { try { var j = JSON.parse(window.localStorage.getItem(GKEY) || 'null'); if (j && /^[\w.-]+\/[\w.-]+$/.test(j.repo || '')) return j; } catch (e) {} return null; }
-  function ghSave(repo, tok, pass) {
-    var salt = rnd(16), iv = rnd(12);
-    return derive(pass, salt).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(tok)); }).then(function (ct) {
-      try { window.localStorage.setItem(GKEY, JSON.stringify({ repo: repo, salt: b64(salt), iv: b64(iv), ct: b64(ct) })); } catch (e) {}
+  function idb(fn) {
+    return new Promise(function (ok, no) {
+      if (!window.indexedDB) { no(new Error('no-idb')); return; }
+      var r = indexedDB.open('pfBackupKeys', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('k'); };
+      r.onerror = function () { no(r.error); };
+      r.onsuccess = function () { var db = r.result, t = db.transaction('k', 'readwrite'), q = fn(t.objectStore('k')); t.oncomplete = function () { db.close(); ok(q && q.result); }; t.onerror = function () { db.close(); no(t.error); }; };
     });
   }
-  function ghUnlock(pass) { // after the passphrase is typed; wrong passphrase leaves GitHub locked
+  function devKey(make) {
+    return idb(function (st) { return st.get('gh'); }).then(function (k) {
+      if (k || !make) return k || null;
+      return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']).then(function (nk) { return idb(function (st) { st.put(nk, 'gh'); }).then(function () { return nk; }); });
+    });
+  }
+  function ghSave(repo, tok) {
+    var iv = rnd(12);
+    return devKey(true).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(tok)); }).then(function (ct) {
+      window.localStorage.setItem(GKEY, JSON.stringify({ repo: repo, dev: 1, iv: b64(iv), ct: b64(ct) }));
+    });
+  }
+  function ghUnlock() { // runs once when the app opens; leaves B.ghLock set when the token can't be read here
     var g = ghLoad(); B.gh = ''; B.ghLock = false; if (!g || !g.ct) return Promise.resolve(false);
-    return derive(pass, unb64(g.salt)).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(g.iv) }, k, unb64(g.ct).buffer); })
+    if (!g.dev) { B.ghLock = true; return Promise.resolve(false); }
+    return devKey(false).then(function (k) { if (!k) throw new Error('no-key'); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(g.iv) }, k, unb64(g.ct).buffer); })
       .then(function (pt) { B.gh = dec.decode(pt); return true; }, function () { B.ghLock = true; return false; });
   }
   function gh(path, opt) {
@@ -7681,7 +7703,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var g = ghLoad(); if (!g || !B.gh) return Promise.reject(new Error('no-token'));
     return gh('/repos/' + g.repo).then(function (r) {
       if (r.private !== true) throw new Error('public'); // never upload to a public repo
-      return gh('/repos/' + g.repo + '/contents/backups/' + encodeURIComponent(name), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Backup ' + name, content: btoa(text) }) });
+      return gh('/repos/' + g.repo + '/contents/backups/' + encodeURIComponent(name), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Backup ' + name, content: b64(enc.encode(text)) }) });
     });
   }
   function download(name, t) {
@@ -7695,79 +7717,74 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 
   function backup(c, auto) {
     var s = c.state; if (!s.d || B.busy) return;
-    if (!window.crypto || !crypto.subtle) { note(c, 'This browser cannot encrypt a backup here.'); return; }
-    if (B.pass.length < 10) { if (!auto) note(c, 'Set a backup passphrase first (at least 10 characters).'); return; }
-    var o0 = load(), toDrive = wantG(o0);
-    if (toDrive && !hasTok() && !auto) { // ask Google first, while the click still counts
+    var o0 = load(), toDrive = !auto && wantG(o0), toGh = !!auto && web();
+    if (toDrive && !hasTok()) { // ask Google first, while the click still counts
       B.busy = true; refresh(c);
       getTok().then(function () { B.busy = false; backup(c, false); }, function () { B.busy = false; note(c, 'Google Drive was not connected. Nothing was saved.'); });
       return;
     }
-    if (wantH(o0) && !B.gh && ghLoad() && B.ghFor !== B.pass) { // unlock the stored GitHub token with this passphrase, once
-      B.ghFor = B.pass; B.busy = true; refresh(c);
-      ghUnlock(B.pass).then(function () { B.busy = false; backup(c, auto); });
-      return;
-    }
-    var toGh = wantH(o0) && !!B.gh;
-    if (wantH(o0) && !toGh && !auto) note(c, B.ghLock ? 'GitHub token was saved with another passphrase. Set it again.' : 'Set the GitHub token first.');
-    if (wantH(o0) && !toGh && !toDrive) return;
+    if (toGh && !B.gh) return; // the overdue warning tells Gunkhaz what to do
     toDrive = toDrive && hasTok();
     B.busy = true; refresh(c);
-    var sn = { v: 1, savedAt: Date.now(), d: s.d, sc: s.sc, notes: s.notes, accept: s.accept, refEdit: s.refEdit }, salt = rnd(16), iv = rnd(12);
-    derive(B.pass, salt).then(function (key) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(JSON.stringify(sn))); }).then(function (ct) {
-      var t = JSON.stringify({ app: 'Gunkhaz Finance', kind: 'pf-backup', v: 1, saved: new Date(sn.savedAt).toISOString(), kdf: 'PBKDF2-SHA-256', iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct), rows: rows(sn.d) });
-      var n = window.__pfAt(sn.savedAt), day = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), name = 'finance-backup-' + day + '.pfbackup';
-      var o = load(), pre = auto ? 'Scheduled backup ' : 'Backup ', up = 'finance-backup-' + day + '-' + p2(n.getHours()) + p2(n.getMinutes()) + p2(n.getSeconds()) + '.pfbackup';
-      function done(m) { o.last = sn.savedAt; store(o); B.busy = false; note(c, m); }
-      var jobs = [];
-      if (toDrive) jobs.push(upload(up, t).then(function () { return 'Google Drive'; }, function () { return null; }));
-      if (toGh) jobs.push(ghUpload(up, t).then(function () { return 'GitHub'; }, function (e) { return e && e.message === 'public' ? 'PUBLIC' : null; }));
-      if (jobs.length) return Promise.all(jobs).then(function (r) {
-        var ok = r.filter(function (x) { return x && x !== 'PUBLIC'; }), pub = r.indexOf('PUBLIC') >= 0, miss = jobs.length - ok.length;
-        if (!ok.length) download(name, t);
-        done((ok.length ? pre + 'saved to ' + ok.join(' and ') + ': ' + up : 'Upload failed, so the backup downloaded here: ' + name) + '.' + (pub ? ' GitHub refused: that repo is public.' : ok.length && miss ? ' One upload failed.' : ''));
-      });
-      download(name, t);
-      done(pre + 'downloaded: ' + name + (o.dest && o.dest !== 'Device' && !web() ? '. Uploads work on the live site only.' : '.'));
-    }).catch(function () { B.busy = false; note(c, 'The backup could not be made. Nothing was saved.'); });
+    var sn = { v: 1, savedAt: Date.now(), d: s.d, sc: s.sc, notes: s.notes, accept: s.accept, refEdit: s.refEdit };
+    // 25 Dec 2026: no passphrase, so the file is plain JSON (v 2). Older encrypted files (v 1) still restore with their passphrase.
+    var t = JSON.stringify({ app: 'Gunkhaz Finance', kind: 'pf-backup', v: 2, saved: new Date(sn.savedAt).toISOString(), rows: rows(sn.d), data: sn });
+    var n = window.__pfAt(sn.savedAt), day = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), name = 'finance-backup-' + day + '.pfbackup';
+    var o = load(), pre = auto ? 'Scheduled backup ' : 'Backup ', up = 'finance-backup-' + day + '-' + p2(n.getHours()) + p2(n.getMinutes()) + p2(n.getSeconds()) + '.pfbackup';
+    function done(m) { o.last = sn.savedAt; if (auto) o.sLast = sn.savedAt; store(o); B.busy = false; note(c, m); }
+    var job = toDrive ? upload(up, t).then(function () { return 'Google Drive'; }) : toGh ? ghUpload(up, t).then(function () { return 'GitHub'; }) : null;
+    if (job) return job.then(function (where) { done(pre + 'saved to ' + where + ': ' + up + '.'); }, function (e) {
+      download(name, t); done((e && e.message === 'public' ? 'GitHub refused: that repo is public.' : 'Upload failed.') + ' The backup downloaded here: ' + name + '.');
+    });
+    download(name, t);
+    done(pre + 'downloaded: ' + name + (!web() && (auto || o.dest) ? '. Uploads work on the live site only.' : '.'));
   }
 
-  function restore(c, file, pass) {
-    if (!file || !pass) return;
+  function snap(c, sn, saved) { // 23 Dec 2026 (security review v1.810, finding 2): nothing is replaced until Gunkhaz confirms. Cancel changes nothing.
+    if (!sn || !sn.d || !sn.d.dbt) throw new Error('data');
+    var p = { d: sn.d }; if (sn.sc) p.sc = sn.sc; if (sn.notes) p.notes = sn.notes; if (sn.accept) p.accept = sn.accept; if (sn.refEdit) p.refEdit = sn.refEdit;
+    B.busy = false; ask(c, { mode: 'restoreOk', p: p, saved: Date.parse(saved), n: rows(sn.d), cur: rows(c.state.d) });
+  }
+  function restore(c, file, pass) { // pass is only for older encrypted files
+    if (!file) return;
     B.busy = true; refresh(c);
     var rd = new FileReader();
     rd.onload = function () {
-      var f; try { f = JSON.parse(String(rd.result)); if (!f || (f.kind !== 'pf-backup' && f.kind !== 'pf-db') || !f.salt || !f.ct) throw new Error('kind'); } catch (e) { B.busy = false; note(c, 'That is not a Gunkhaz Finance backup file.'); return; }
+      var f; try { f = JSON.parse(String(rd.result)); if (!f || (f.kind !== 'pf-backup' && f.kind !== 'pf-db') || !(f.data || (f.salt && f.ct))) throw new Error('kind'); } catch (e) { B.busy = false; note(c, 'That is not a Gunkhaz Finance backup file.'); return; }
+      if (f.data) { try { snap(c, f.data, f.saved); } catch (e) { B.busy = false; note(c, 'That backup file is damaged. Nothing changed.'); } return; }
+      if (!pass) { B.busy = false; ask(c, { mode: 'restore', file: file }); return; } // older encrypted file: ask its passphrase
       derive(pass, unb64(f.salt)).then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv) }, key, unb64(f.ct).buffer); }).then(function (pt) {
-        var sn = JSON.parse(dec.decode(pt)); if (!sn || !sn.d || !sn.d.dbt) throw new Error('data');
-        var p = { d: sn.d }; if (sn.sc) p.sc = sn.sc; if (sn.notes) p.notes = sn.notes; if (sn.accept) p.accept = sn.accept; if (sn.refEdit) p.refEdit = sn.refEdit;
-        // 23 Dec 2026 (security review v1.810, finding 2): nothing is replaced until Gunkhaz confirms. Cancel changes nothing.
-        B.busy = false; ask(c, { mode: 'restoreOk', p: p, saved: Date.parse(f.saved), n: rows(sn.d), cur: rows(c.state.d) });
+        snap(c, JSON.parse(dec.decode(pt)), f.saved);
       }).catch(function () { B.busy = false; note(c, 'Wrong passphrase, or the file is damaged. Nothing changed.'); });
     };
     rd.onerror = function () { B.busy = false; note(c, 'Could not read that file.'); };
     rd.readAsText(file);
   }
 
-  // Runs a scheduled backup when one is due and the passphrase was given in this session. Checked every minute.
-  function needTap() { return wantG(load()) && !hasTok(); }
-  // 23 Dec 2026 (Gunkhaz): warn whenever a scheduled backup is due but can't run on its own (passphrase not typed
-  // since the reload, or the Google Drive key ran out). Shown on opening the app and again every 6 hours while it stays overdue.
-  function overdue(o) { var per = EVERY[o.every]; return per && Date.now() - (o.last || 0) >= per ? (o.last || 0) + per : 0; }
+  // Runs a scheduled backup (to GitHub) when one is due. Checked every minute while the app is open, and keeps
+  // running after a reload: nothing needs typing once the GitHub token is set.
+  function paused() { return web() && !B.gh; }
+  // 23 Dec 2026 (Gunkhaz): warn whenever a scheduled backup is due but can't run on its own. Shown on opening the app
+  // and again every 6 hours while it stays overdue.
+  function overdue(o) { var per = EVERY[o.every]; return per && Date.now() - (o.sLast || 0) >= per ? (o.sLast || 0) + per : 0; }
+  function fix() { return B.ghLock ? 'Set the GitHub token again.' : 'Set the GitHub token.'; }
   function warn(c, o) {
     if (!overdue(o) || (B.warnAt && Date.now() - B.warnAt < 6 * 36e5)) return;
     B.warnAt = Date.now();
-    note(c, 'Backup overdue' + (o.last ? ' since ' + when(overdue(o)) : '') + '. Settings > Data > Backups: tap Back up now.');
+    note(c, 'Scheduled backup overdue' + (o.sLast ? ' since ' + when(overdue(o)) : '') + '. ' + fix() + ' (Settings > Data > Backups)');
   }
   function tick() {
-    var c = B.comp; if (!c || !c.state.d || B.busy) return; var o = load();
-    if (B.pass.length < 10 || needTap()) { warn(c, o); return; }
+    var c = B.comp; if (!c || !c.state.d || B.busy || !B.ready) return; var o = load();
+    if (paused()) { warn(c, o); return; }
     if (overdue(o)) { B.warnAt = 0; backup(c, true); }
   }
-  if (!B.timer) { B.timer = setInterval(tick, 60000); setTimeout(tick, 8000); }
+  if (!B.timer) {
+    B.timer = setInterval(tick, 60000);
+    ghUnlock().then(function () { B.ready = true; if (B.comp) refresh(B.comp); setTimeout(tick, 8000); }, function () { B.ready = true; });
+  }
 
-  // Passphrase pop-up (2 Dec 2026, Gunkhaz). Asked on Back up now (when not given yet), when a schedule is
-  // turned on from Off, and for Restore. Switching between Daily, Weekly and Monthly does not ask; Off forgets it.
+  // Pop-up (2 Dec 2026, reworked 25 Dec 2026): GitHub repo + token, the passphrase of an older encrypted backup, and
+  // the restore confirmation.
   function ask(c, a) { B.ask = a; refresh(c); setTimeout(function () { var el = document.getElementById('bkPass'), re = document.getElementById('bkRepo'); if (el) el.value = ''; if (re) { re.value = (ghLoad() || {}).repo || ''; re.focus(); } else if (el) el.focus(); }, 30); }
   function closeAsk(c) { B.ask = null; refresh(c); }
   function confirmAsk(c) {
@@ -7779,19 +7796,14 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       B.ask = null; B.gh = v; B.ghLock = false; B.busy = true; refresh(c);
       gh('/repos/' + repo).then(function (r) {
         if (r.private !== true) throw new Error('public');
-        return ghSave(repo, v, B.pass).then(function () { B.ghFor = B.pass; });
-      }).then(function () { B.busy = false; note(c, 'GitHub connected: ' + repo + ' (private).'); refresh(c); }, function (e) {
-        B.gh = ''; B.busy = false; note(c, e && e.message === 'public' ? 'That repo is public. Use a private repo.' : 'GitHub refused that token or repo. Nothing saved.'); refresh(c);
+        return ghSave(repo, v);
+      }).then(function () { B.busy = false; note(c, 'GitHub connected: ' + repo + ' (private).'); refresh(c); setTimeout(tick, 0); }, function (e) {
+        B.gh = ''; B.busy = false; note(c, e && e.message === 'public' ? 'That repo is public. Use a private repo.' : 'GitHub refused that token or repo, or this browser could not lock it. Nothing saved.'); refresh(c);
       });
       return;
     }
     if (a.mode === 'restoreOk') { B.ask = null; c.setState(a.p); note(c, 'Restored the backup from ' + when(a.saved) + ' (' + num(a.n) + ' rows).'); return; }
     if (a.mode === 'restore') { if (!v) { note(c, 'Type the passphrase of that backup.'); return; } B.ask = null; restore(c, a.file, v); return; }
-    if (v.length < 10) { note(c, 'Use at least 10 characters. A short sentence you remember works well.'); return; }
-    B.pass = v; B.ask = null; if (B.ghFor !== v) { B.gh = ''; B.ghLock = false; B.ghFor = null; }
-    if (a.then) { refresh(c); ask(c, a.then); return; }
-    if (a.mode === 'schedule') { var n = load(); n.every = a.every; store(n); note(c, a.every + ' backups are on.'); refresh(c); var go = function () { refresh(c); setTimeout(tick, 0); }; if (needTap()) getTok().then(go, go); else go(); return; }
-    refresh(c); backup(c, false);
   }
   if (!window.__pfBkKeys) { window.__pfBkKeys = true; document.addEventListener('keydown', function (e) {
     if (!B.ask || !B.comp) return;
@@ -7806,33 +7818,34 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
     var onData = st.sheet === 'Database' && (out.setNav || []).some(function (n) { return n.label === 'Data' && /\bon\b/.test(n.cls); });
     out.hasBkAsk = false; out.bkIn = true; out.bkGh = false; out.bkPh = 'Passphrase';
     if (!onData || !Array.isArray(out.setBlocks)) { B.ask = null; return out; }
-    var o = load(), per = EVERY[o.every], has = B.pass.length >= 10;
-    var next = per ? (o.last ? o.last + per : Date.now()) : 0;
+    var o = load(), per = EVERY[o.every];
+    var next = per ? (o.sLast ? o.sLast + per : Date.now()) : 0;
     function seg(list, cur, fn, lbl) { return list.map(function (x) { return { label: lbl ? lbl[x] : x, cls: x === cur ? 'segb on' : 'segb', pressed: x === cur ? 'true' : 'false', click: function () { fn(x); } }; }); }
     var last = when(o.last), nx = next <= Date.now() ? 'now' : when(next);
     var rowsB = [
-      { label: 'Back up now', help: 'Last: ' + last + '.', isBtn: true, btnLabel: B.busy ? 'Working…' : 'Back up now', click: function () { if (B.busy) return; if (B.pass.length >= 10) backup(self, false); else ask(self, { mode: 'now' }); } },
-      { label: 'Frequency', help: !per ? 'Off.' : (!has || needTap()) && overdue(o) ? 'Overdue' + (o.last ? ' since ' + when(overdue(o)) : '') + '. Tap Back up now.' : !has ? 'Paused until you back up now once after a reload.' : needTap() ? 'Paused: tap Back up now to reconnect Google Drive.' : 'Next: ' + nx + '.',
+      { label: 'Back up now', help: 'Last: ' + last + '.', isBtn: true, btnLabel: B.busy ? 'Working…' : 'Back up now', click: function () { if (!B.busy) backup(self, false); } },
+      { label: 'Save to', help: 'For Back up now. ' + (!o.dest ? 'Downloads here.' : !web() ? 'Live site only. Downloads here.' : hasTok() ? 'Folder: ' + FOLDER + '.' : 'Asks Google on the next tap.'),
+        isSeg: true, opts: seg(['Device', 'Google'], o.dest || 'Device', function (x) { var n = load(); n.dest = x === 'Device' ? '' : x; store(n); if (!wantG(n)) { B.tok = ''; B.tokExp = 0; } refresh(self);
+          if (wantG(n) && !hasTok()) getTok().then(function () { note(self, 'Google Drive connected.'); refresh(self); }, function () { note(self, 'Google Drive was not connected.'); refresh(self); }); }, DEST) },
+      { label: 'Frequency', help: !per ? 'Off. Goes to GitHub only.' : paused() && overdue(o) ? 'Overdue' + (o.sLast ? ' since ' + when(overdue(o)) : '') + '. ' + fix() : paused() ? 'Paused. ' + fix() : 'To GitHub. Next: ' + nx + '.',
         isSeg: true, opts: seg(['Off', 'Daily', 'Weekly', 'Monthly'], o.every, function (x) {
           var n = load();
-          if (x === 'Off') { n.every = 'Off'; store(n); B.pass = ''; B.gh = ''; B.ghFor = null; refresh(self); return; }
-          if (n.every === 'Off' || B.pass.length < 10) { ask(self, { mode: 'schedule', every: x }); return; }
-          n.every = x; store(n); refresh(self); setTimeout(tick, 0);
+          if (n.every === 'Off' && x !== 'Off') n.sLast = 0; // the first scheduled backup runs right away
+          n.every = x; store(n); refresh(self);
+          if (x !== 'Off' && web() && !B.gh) { ask(self, { mode: 'gh' }); return; }
+          setTimeout(tick, 0);
         }) },
-      { label: 'Save to', help: !o.dest ? 'Downloads to this device.' : !web() ? 'Live site only. Downloads here.' : !wantG(o) ? 'Uploads to your private repo.' : hasTok() ? 'Drive folder: ' + FOLDER + '.' : 'Asks Google on the next Back up now.',
-        isSeg: true, opts: seg(['Device', 'Google', 'GitHub', 'Both'], o.dest || 'Device', function (x) { var n = load(); n.dest = x === 'Device' ? '' : x; store(n); if (!wantG(n)) { B.tok = ''; B.tokExp = 0; } refresh(self);
-          if (wantG(n) && !hasTok()) getTok().then(function () { note(self, 'Google Drive connected.'); refresh(self); }, function () { note(self, 'Google Drive was not connected.'); refresh(self); }); }, DEST) },
-      wantH(o) ? { label: 'GitHub', help: B.gh ? 'Ready: ' + (ghLoad() || {}).repo + '.' : B.ghLock ? 'Token saved with another passphrase. Set it again.' : ghLoad() ? 'Unlocks with your passphrase.' : 'Not set. One private repo only.',
-        isBtn: true, btnLabel: ghLoad() ? 'Change token' : 'Set token', click: function () { if (B.busy) return; if (B.pass.length >= 10) ask(self, { mode: 'gh' }); else ask(self, { mode: 'now0', then: { mode: 'gh' } }); } } : null,
-      { label: 'Restore', help: 'Replaces all data, after you confirm.', isFile: true, fileLabel: 'Choose backup file', accept: '.pfbackup,.pfdb', change: function (e) { var fl = e.target.files && e.target.files[0]; e.target.value = ''; if (fl) ask(self, { mode: 'restore', file: fl }); } }
+      web() && per ? { label: 'GitHub', help: B.gh ? 'Ready: ' + (ghLoad() || {}).repo + '.' : B.ghLock ? 'Token can\'t be read here. Set it again.' : 'Not set. One private repo only.',
+        isBtn: true, btnLabel: ghLoad() ? 'Change token' : 'Set token', click: function () { if (!B.busy) ask(self, { mode: 'gh' }); } } : null,
+      { label: 'Restore', help: 'Replaces all data, after you confirm.', isFile: true, fileLabel: 'Choose backup file', accept: '.pfbackup,.pfdb', change: function (e) { var fl = e.target.files && e.target.files[0]; e.target.value = ''; if (fl) restore(self, fl, ''); } }
     ];
     rowsB = rowsB.filter(Boolean);
-    out.setBlocks = [{ cls: 'setcard', hasPoints: true, points: ['All your data in one encrypted file.', 'Runs on your schedule while the app is open.', 'Passphrase stays in memory. Keys never saved unlocked.'], isForm: true, isChips: false, isGrid: false, isList: false, isWipe: false, actCls: 'chip nowrap', actPressed: 'false', hasAdd: false, hasAct: false, actLabel: '', act: null, hasAddPick: false, chips: [], head: [], items: [], pickOpts: [], pickerOpts: [], addOpts: [],
+    out.setBlocks = [{ cls: 'setcard', hasPoints: true, points: ['All your data in one file, without a passphrase.', 'Back up now: this device or Google Drive.', 'Scheduled: GitHub, while the app is open.', 'GitHub token is locked to this browser.'], isForm: true, isChips: false, isGrid: false, isList: false, isWipe: false, actCls: 'chip nowrap', actPressed: 'false', hasAdd: false, hasAct: false, actLabel: '', act: null, hasAddPick: false, chips: [], head: [], items: [], pickOpts: [], pickerOpts: [], addOpts: [],
       title: 'Backups', desc: '', rows: rowsB }].concat(out.setBlocks);
     var a = B.ask;
     if (a) {
-      var T = { now: ['Backup passphrase', 'Locks the backup. Min. 10 characters.', 'Back up'], now0: ['Backup passphrase', 'Needed first: it also locks the GitHub token. Min. 10 characters.', 'Next'],
-        gh: ['GitHub token', 'Private repo (owner/name) and a fine-grained token for that repo only. Stored locked with your passphrase.', 'Connect'], schedule: ['Backup passphrase', 'Needed for ' + (a.every || '').toLowerCase() + ' backups. Min. 10 characters.', 'Turn on'], restore: ['Restore backup', 'Type the passphrase of ' + (a.file ? a.file.name : 'that backup') + '. You confirm before anything changes.', 'Next'],
+      var T = { gh: ['GitHub token', 'Private repo (owner/name) and a fine-grained token for that repo only. Locked to this browser.', 'Connect'],
+        restore: ['Older backup', (a.file ? a.file.name : 'This backup') + ' has a passphrase. Type it to open. You confirm before anything changes.', 'Next'],
         restoreOk: ['Replace all data?', 'Backup from ' + when(a.saved) + ' (' + num(a.n) + ' rows) replaces ALL current data (' + num(a.cur) + ' rows). Newer entries are lost. Cancel changes nothing.', 'Replace data'] }[a.mode];
       Object.assign(out, { hasBkAsk: true, bkIn: a.mode !== 'restoreOk', bkGh: a.mode === 'gh', bkPh: a.mode === 'gh' ? 'github_pat_…' : 'Passphrase', bkT: T[0], bkX: T[1], bkYesL: T[2], bkNo: function () { closeAsk(self); }, bkYes: function () { confirmAsk(self); }, bkBg: function (e) { if (e && e.target === e.currentTarget) closeAsk(self); } });
     }

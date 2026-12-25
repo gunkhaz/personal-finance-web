@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-IOgrKoSX/yDceDPGTgXNFs613tCNAVU8OBQhXoQTqxk=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-lULfa281ITEqwkwV75SMSYxYlIBVSZHUxm1d+8ZQMWs=' 'sha256-YOjpCKMXk46ZEgFA78+Pw2wCDIJwGgNTM7YJhZVOTuM=' 'sha256-mzeHW8H8WE5+tluBbAfslT+J/kNoyd8yc2GHCRR7BpI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -916,6 +916,10 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 /* Balance Credit / Receivable cards: stripe per account (class stz), opened Principal and Interest rows have no stripe (Gunkhaz, 25 Dec 2026) */
 .xt.stbz>tbody>tr.stz:not(.tot)>td{background:#FAF7F0}.xt.stbz>tbody>tr:not(.tot):hover>td{background:#E3EDF2}
 .app.dark .xt.stbz>tbody>tr.stz:not(.tot)>td{background:#212D34}.app.dark .xt.stbz>tbody>tr:not(.tot):hover>td{background:#2B3F4A}
+/* Balance Accounts: the clicked (focused) row uses the same yellow as selected rows everywhere, no green (Gunkhaz, 25 Dec 2026) */
+.xt.stbl>tbody>tr.focus>td{background:#FFEDB0!important}.xt.stbl>tbody>tr.focus>td:first-child{box-shadow:inset 4px 0 0 #D9A93B}
+.app.dark .xt.stbl>tbody>tr.focus>td{background:#4A4020!important}.app.dark .xt.stbl>tbody>tr.focus>td:first-child{box-shadow:inset 4px 0 0 #E0B85A}
+.xt.stbl>tbody>tr.focus.unrec>td:first-child{box-shadow:inset 4px 0 0 #C0392B}.app.dark .xt.stbl>tbody>tr.focus.unrec>td:first-child{box-shadow:inset 4px 0 0 #F08A7A}
 /* Dashboard: Trends and Advisor cards (30 Nov 2026) */
 .trrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:16px;align-items:stretch;margin:16px 0}
 .trrow>section.card{margin:0}
@@ -4079,7 +4083,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
           ro(ok ? 'OK' : (acc ? 'ACCEPTED' : 'CHECK'), ok ? 'ok' : (acc ? 'acc' : 'chk'))]);
         var nl = Array.isArray(st.notes[x.a]) ? st.notes[x.a] : [], ns = nl.reduce(function (s, q) { return s + q.a; }, 0), nm = nl.length > 0 && !ok && Math.abs(ns - diff) < 0.005;
         cells.push({ hasDel: nl.length > 0, delAl: 'Delete all notes for ' + x.a, del: function (e) { if (e) e.stopPropagation(); pendDel({ t: 'Deleting ' + nl.length + ' note' + (nl.length > 1 ? 's' : '') + ' for ' + x.a + '.', acc: x.a, all: true, run: function () { var o = Object.assign({}, self.state.notes); delete o[x.a]; self.setState({ notes: o }); } }); }, lnk: true, v: nl.length ? f2(ns) : 'Add', rv: f2(ns), cnt: nl.length ? String(nl.length) : '', hasCnt: nl.length > 0, lcls: 'nbtn' + (nl.length ? '' : ' empty') + (nm ? ' match' : '') + (st.pend && st.pend.all && (st.pend.acc === '*' || st.pend.acc === x.a) ? ' pend' : '') + (nl.length ? (ns < -0.0049 ? ' vneg' : (ns > 0.0049 ? ' vpos' : '')) : ''), cls: 'n', al: (nl.length ? nl.length + ' note(s) for ' : 'Add notes for ') + x.a + (nm ? ', notes match the difference' : ''), ch: function () { self.setState({ nOpen: x.a, nDraft: { d: '', t: '', a: '' } }); } });
-        return { cls: 'gold' + (!ok && !acc ? ' unrec' : '') + (st.balFocus === x.a ? ' focus' : ''), cells: cells, click: function () { if (self.state.balFocus !== x.a) self.setState({ balFocus: x.a }); } };
+        return { cls: 'gold' + (!ok && !acc ? ' unrec' : '') + (st.balFocus === x.a ? ' focus' : ''), cells: cells, click: function (e) { var tg = e && e.target; if (tg && tg.closest && tg.closest('input,button,select,textarea,label,a,.cbx')) return; /* controls inside the row don't toggle it */ self.setState({ balFocus: self.state.balFocus === x.a ? null : x.a }); } }; /* clicking the highlighted row clears it (Gunkhaz, 25 Dec 2026) */
       });
       (function () {
         var NM = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -5878,7 +5882,7 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
       });
       var PER = 50, pages = Math.max(1, Math.ceil(src.length / PER)), page = Math.min(ls.page, pages - 1);
       var rowsL = src.slice(page * PER, page * PER + PER).map(function (x) {
-        return { cls: x.i === ls.sel ? 'rsel' : 'gold', click: function () { setL({ sel: x.i }); },
+        return { cls: x.i === ls.sel ? 'rsel' : 'gold', click: function () { setL({ sel: ls.sel === x.i ? -1 : x.i }); },
           cells: cols.map(function (c) { var v = cellVal(x.r, c), t = cellTxt(v, c[2]); return ro(t, (c[2] === 'n' || c[2] === 'p' || c[2] === 'i') ? ('n' + (isNum(+v) && +v < 0 ? ' neg' : '')) : (c[2] === 'pos' ? 'c' : '')); }) };
       });
       var totalStat = null;

@@ -4,8 +4,14 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (new Guide page, new landing and sign-out page)
+- Tests: the landing page's twelve month labels stand side by side, in order, on rising steps in both browsers
+- Tests: the landing page text is read without the drawing's month labels (Firefox joins them)
 - Docs: change log updated (Settings: one Delete data card with pop-ups)
+- Guide: new page with a list on the left, set-up guides for every service and a guide with a picture for every page
 - Tests: planning-renames-currency step 7 opens Records through the Delete data pop-up
+- Landing page: place for the Set-up guide link (shown once the Guide page work is merged)
+- Landing and sign-out page: new design with the hills, the Dashboard on a PC and a phone, light and dark (L4)
 - Settings > Data: Records and Settings lists merged into one Delete data section; each row opens its table with Delete all in a pop-up (Undo notice unchanged)
 - Docs: change log updated (Backups card text; Settings guides for moving the database and backups, Google account row)
 - Tests: the backups test signs out with the app's own Sign out, so the old session is no longer watched

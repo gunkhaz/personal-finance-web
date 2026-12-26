@@ -7,6 +7,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## v2.300, 26 Dec 2026
 
+Site commit: d73c8a4
+
 - Dashboard redesign: six figures that pick their own 12-month chart, health ring, Advisor tips, Where your money went, Trends table
 - Record redesign: one year table, month chart with amounts and budget line, compact calendar
 - Planning D5/E3 side panel and chips (Income / Remaining, Transfer total, split shares per expense, payments in blue)

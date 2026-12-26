@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (footer text)
+- Footer: remove "Personal use only" (and its dot); tests' expected footer updated
 - Docs: change log updated (Split expenses: people added and renamed in the row)
 - Tests: Split people rename through the inline People row (no pop-up); expected note 'Budi renamed to Bud.'
 - Planning: Split people are added and renamed right in the row (Enter saves, Esc cancels, rename follows into expenses/payments); delete keeps its pop-up

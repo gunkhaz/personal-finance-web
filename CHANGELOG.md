@@ -4,7 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard report charts; Where your money went)
+- Dashboard: 'Where your money went' replaces Biggest changes (top 8 spending categories, share, change vs the 3 months before), with its own report; Executive Summary follows the page order (Advisor, Where your money went, Trends)
 - Docs: change log updated (Record page redesign B)
+- Reports follow the Dashboard design: Executive Summary gets 'Income and expense by month' (Overview chart + table); Financial health chart = score ring + ratio cells; Trends chart = page-style rows with 12-month mini bars
 - Record page redesign (design B): one year table
 - Docs: change log updated (Dashboard redesign B)
 - Tests: approved outputs for the Dashboard design B layout (same figures, new order; Advisor export button now before Trends)

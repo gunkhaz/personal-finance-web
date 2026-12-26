@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Delete data confirmation text)
+- Delete data: confirmation text shortened (Gunkhaz)
 - Docs: change log updated (Delete data asks first, no timer)
 - Delete data: confirm inside the pop-up, delete only on its Delete button (no 5-second timer); test that nothing is deleted without the button
 - Docs: change log updated (Settings status row merged; Planning Income/Remaining, payments in blue)

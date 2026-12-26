@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Record: chart boxes and Left out of budget row removed)
+- Record: chart boxes and the "Left out of budget" table row removed
 - Docs: change log updated (Statement redesign A)
 - Statement lists: long labels wrap on phone instead of running under the amount
 - Statement design A: share bar drawn by CSS inside the label cell (rows read 'label  amount' as before); tests read the Overview net worth; expected lines for the Overview report title and layout

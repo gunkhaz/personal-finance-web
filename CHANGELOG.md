@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (month chart labels and hover)
+- Month chart hover: opens below the month on phones
+- Month chart (Record and Dashboard): amounts never cover each other, hover as points
 - Docs: change log updated (Dashboard chart amounts and budget line)
 - Docs: change log updated (Record chart amounts, budget line, one view button, centred calendar)
 - Dashboard: Overview chart uses the shared month chart (amounts on every bar and dot, budget set line, non-budget part), same as Record; Executive Summary chart and table follow (Budget set column)

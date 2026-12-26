@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Split expenses: people added and renamed in the row)
+- Tests: Split people rename through the inline People row (no pop-up); expected note 'Budi renamed to Bud.'
+- Planning: Split people are added and renamed right in the row (Enter saves, Esc cancels, rename follows into expenses/payments); delete keeps its pop-up
 - Docs: change log updated (last automatic backup shown in Settings)
 - Backups: late warning at exactly 12px, like the line above it
 - Backups: the late warning uses the same text size as the line above it

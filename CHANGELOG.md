@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Income & disbursement heading removed)
+- Planning: no 'Income banks' heading or description in Income & disbursement
 - Docs: change log updated (Guide: Needed now says Mandatory)
 - Guide: the "Needed" label on the set-up guides now says "Mandatory"
 - Docs: change log updated (landing page text trimmed)

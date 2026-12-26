@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (repeated notices keep their full 3 seconds)
+- A quick notice raised again gets its full 3 seconds, not the rest of the first one's (moves test failed on it in Firefox)
 - Docs: change log updated (shorter texts across the app; Advisor bullets; PDF section titles keep with content)
 - PDF reports: a section title moves to the next page with its chart or table instead of standing alone at a page end
 - Reports: Advisor Detail as bullets, one point per line (report window, print and PDF)

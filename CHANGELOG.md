@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Record: Left out of budget row, month chart shows every figure)
+- Record: Budget used merged into Expense, month chart shows every figure
 
 ## v2.300, 26 Dec 2026
 

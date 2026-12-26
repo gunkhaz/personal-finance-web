@@ -4,8 +4,11 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard Expenses and Income cards)
+- Dashboard layout: Income card (top income categories, same comparison as Expenses) beside Expenses; Advisor beside Trends. Income report added; Executive Summary follows the page order (Expenses, Income, Advisor, Trends)
 - Docs: change log updated (Statement category and sub-category levels)
 - Statement: categories and sub-categories look different (tinted bold category rows, indented muted sub-category rows with a guide line), same in the report window and PDF
+- Dashboard: Where your money went renamed Expenses; with Full year chosen it shows the year's spending by category vs last year (a running year vs the same months of last year); card report and Executive Summary follow
 - Docs: change log updated (Split Expense Bill export: one expenses table with shares)
 - Split Expense Bill export: Expenses and Share per expense are one table
 - Docs: change log updated (Dashboard Overview: Where your money is)

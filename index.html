@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-roExh6+lXy0GfPPC7T5sMKxhqsoA8XNTXMADaJ9frc0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-ngDg0eZc/ZH1Az4SstjW1bumOTs8UmwttusEPYKBNaE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -1052,7 +1052,7 @@ td.wr{white-space:pre-line!important;min-width:260px;line-height:1.45}
 .app.dark .hlparts div{background:rgba(255,255,255,.06)}
 .advl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .advr{border-bottom:1px solid rgba(127,127,127,.15)}
-.advh{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:74px 130px minmax(0,1fr) auto 14px;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:13px}
+.advh{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:74px 172px minmax(0,1fr) auto 14px;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:13px}
 .advh:hover{background:rgba(127,127,127,.06)}.advh:focus-visible{outline:2px solid #2F4550;outline-offset:-2px;border-radius:8px}
 .advpill{border-radius:999px;padding:3px 0;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:#fff;text-transform:uppercase;background:#586F7C}
 .advr.bad .advpill{background:#C0392B}.advr.warn .advpill{background:#E59A2F}.advr.good .advpill{background:#3F7D2C}
@@ -2707,7 +2707,7 @@ class Component extends DCLogic {
       isRecord: false, net: [], netCur: '', hasTables: false, tables: [], isGuides: false,
       showTabs: !st.full, full: st.full, exitFull: function () { self.setState({ full: false }); },
       tabs: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'tab on' : 'tab', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s }); } }; }),
-      footYear: String(window.__pfNow().getFullYear()), footVer: '2.200',
+      footYear: String(window.__pfNow().getFullYear()), footVer: '2.300',
       qnavOpen: !!st.qnav, qnavToggle: function () { self.setState({ qnav: !self.state.qnav }); },
       toTop: function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } self.setState({ qnav: false }); },
       qnavItems: SHEETS.filter(function (s) { return s !== 'Database' && s !== 'Guides'; }).map(function (s) { return { label: TABLABEL[s] || s, cls: s === st.sheet ? 'qni on' : 'qni', cur: s === st.sheet ? 'page' : 'false', click: function () { self.setState({ sheet: s, qnav: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } }; }),

@@ -4,97 +4,17 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- Docs: change log updated (Dashboard Overview: six figures pick the chart)
-- Docs: change log updated (Dashboard Overview: pick a measure)
-- Tests: Dashboard chart checks follow the measure chart (amounts apart, Advisor row search, page text)
-- Docs: change log updated (month chart labels and hover)
-- Dashboard: Overview chart picks any Trends measure (buttons above the chart), amount on each bar and the dashed 3-month average; Executive Summary shows the picked measure by month
-- Month chart hover: opens below the month on phones
-- Month chart (Record and Dashboard): amounts never cover each other, hover as points
-- Docs: change log updated (Dashboard chart amounts and budget line)
-- Docs: change log updated (Record chart amounts, budget line, one view button, centred calendar)
-- Dashboard: Overview chart uses the shared month chart (amounts on every bar and dot, budget set line, non-budget part), same as Record; Executive Summary chart and table follow (Budget set column)
-- Record: amounts on the month chart, clear budget line, centred calendar
-- Docs: change log updated (Dashboard report charts; Where your money went)
-- Dashboard: 'Where your money went' replaces Biggest changes (top 8 spending categories, share, change vs the 3 months before), with its own report; Executive Summary follows the page order (Advisor, Where your money went, Trends)
-- Docs: change log updated (Record page redesign B)
-- Reports follow the Dashboard design: Executive Summary gets 'Income and expense by month' (Overview chart + table); Financial health chart = score ring + ratio cells; Trends chart = page-style rows with 12-month mini bars
-- Record page redesign (design B): one year table
-- Docs: change log updated (Dashboard redesign B)
-- Tests: approved outputs for the Dashboard design B layout (same figures, new order; Advisor export button now before Trends)
-- Dashboard design B: Overview totals strip + 12-month income/expense chart with net cash flow line; Financial health score ring, parts and ratio cells; Advisor one line per tip (click to open); Biggest changes as bars in its own card; Trends as a table
-- Docs: change log updated (repeated notices keep their full 3 seconds)
-- A quick notice raised again gets its full 3 seconds, not the rest of the first one's (moves test failed on it in Firefox)
-- Docs: change log updated (shorter texts across the app; Advisor bullets; PDF section titles keep with content)
-- PDF reports: a section title moves to the next page with its chart or table instead of standing alone at a page end
-- Reports: Advisor Detail as bullets, one point per line (report window, print and PDF)
-- Shorter texts on every page, setting, pop-up, note and report
-- Docs: change log updated (Split export shares per expense; Transfer total)
-- Docs: change log updated (restore automatic backups from a list)
-- Planning: share per expense in the Split export, Transfer total, chips fitted before they show
-- Tests: the backup list is read by itself, because Firefox leaves a list's entries out of a window's text
-- Docs: change log updated (Delete data confirmation text)
-- Delete data: confirmation text shortened (Gunkhaz)
-- Docs: change log updated (Delete data asks first, no timer)
-- Delete data: confirm inside the pop-up, delete only on its Delete button (no 5-second timer); test that nothing is deleted without the button
-- Docs: change log updated (Settings status row merged; Planning Income/Remaining, payments in blue)
-- Planning: chips are fitted again when the space changes without a window resize, such as when a scroll bar appears
-- Settings: Status row merged into Google account; the Not saved badge says why a save was refused
-- Planning: Income / Remaining instead of Allocated / Unallocated, and payments in blue
-- Docs: change log updated (Change account switched on; Split share per expense)
-- Settings: Change account switched on for the live site
-- Planning: Split expenses shows each person's share as one chip per expense
-- Docs: change log updated (Planning E3 chips on one line)
-- Planning: Split expenses lists each item paid and each payment as a chip; every line of chips stays on one line with '+ more'
-- Settings: the email link of an account change is pasted and confirmed in the app
-- Docs: change log updated (Planning: Unallocated only with amounts, equal bank rows)
-- Planning: Unallocated lists only incomes with an amount; all bank rows have the same height and fill the panel
-- Docs: change log updated (Planning side panel design D5)
-- Planning: Income & disbursement and Split expenses results get a side panel and one row per bank or person with chips
-- Docs: change log updated (Income & disbursement heading removed)
-- Planning: no 'Income banks' heading or description in Income & disbursement
-- Docs: change log updated (Guide: Needed now says Mandatory)
-- Guide: the "Needed" label on the set-up guides now says "Mandatory"
-- Docs: change log updated (landing page text trimmed)
-- Landing page: "Sample data" and "Opens only with the owner's Google account" removed
-- Sale copy: accountChange can be switched on for a test copy
-- Docs: change log updated (new Guide page, new landing and sign-out page)
-- Tests: the landing page's twelve month labels stand side by side, in order, on rising steps in both browsers
-- Tests: the landing page text is read without the drawing's month labels (Firefox joins them)
-- Docs: change log updated (Settings: one Delete data card with pop-ups)
-- Guide: new page with a list on the left, set-up guides for every service and a guide with a picture for every page
-- Tests: planning-renames-currency step 7 opens Records through the Delete data pop-up
-- Landing page: place for the Set-up guide link (shown once the Guide page work is merged)
-- Landing and sign-out page: new design with the hills, the Dashboard on a PC and a phone, light and dark (L4)
-- Settings > Data: Records and Settings lists merged into one Delete data section; each row opens its table with Delete all in a pop-up (Undo notice unchanged)
-- Docs: change log updated (Backups card text; Settings guides for moving the database and backups, Google account row)
-- Tests: the backups test signs out with the app's own Sign out, so the old session is no longer watched
-- Settings: Change account stays off until it is tried on a spare real database; tests updated
-- Docs: change log updated (footer text)
-- Footer: remove "Personal use only" (and its dot); tests' expected footer updated
-- Settings: change the Google account, guides for moving the database and backups; clean sale copy
-- Backups card: rows are now Manual Backup and Automatic Backup, each showing only the last time (and Drive or Local for a manual one)
-- Docs: change log updated (Split expenses: people added and renamed in the row)
-- Tests: Split people rename through the inline People row (no pop-up); expected note 'Budi renamed to Bud.'
-- Planning: Split people are added and renamed right in the row (Enter saves, Esc cancels, rename follows into expenses/payments); delete keeps its pop-up
-- Docs: change log updated (last automatic backup shown in Settings)
-- Backups: late warning at exactly 12px, like the line above it
-- Backups: the late warning uses the same text size as the line above it
-- Backups: the app shows the last automatic backup, in red when it is late; the GitHub backup job is frozen to one exact version
-- Tests: the backup test gives the same result in Chrome and Firefox
-- Docs: change log updated (automatic backups: Daily / Weekly / Monthly choice)
-- Backups: Automatic row gets Daily / Weekly / Monthly beside Open on GitHub
-- Auto backup: keep Google provider id 'finance-backups' (matches the setup Gunkhaz was given)
-- Backups: automatic backup repo is gunkhaz/personal-finance-backup
-- Docs: change log of every version (CHANGELOG.md), linked from the README
-- Tests: same result in Firefox, tests named in the guide
-- Automated tests: one set for the whole app, run on every push (Chrome and Firefox); income button label for several incomes
-- Backups: scheduled to GitHub only, Back up now to device or Drive
-- Planning: All (Main) Unallocated / Over by centred under the month box
-- Planning: Split person delete pop-up as points (no 'This row will be deleted' line); All (Main) Unallocated / Over by right-aligned with the month box
-- Planning: All (Main) % = categories ÷ month budget; Unallocated / Over by under the amount, hidden when all is allocated
-- Planning: All (Main) shows Unallocated / Over by with its share of the month's budget
-- Planning: month currency notice = Keep numbers / Convert with the 5-second timer; converts when the timer ends
+
+## v2.300, 26 Dec 2026
+
+- Dashboard redesign: six figures that pick their own 12-month chart, health ring, Advisor tips, Where your money went, Trends table
+- Record redesign: one year table, month chart with amounts and budget line, compact calendar
+- Planning D5/E3 side panel and chips (Income / Remaining, Transfer total, split shares per expense, payments in blue)
+- Guide page and set-up guides
+- new landing and sign-out page
+- Settings: one Delete data card that asks first, Change account, guides to move data
+- shorter texts everywhere
+- footer without Personal use only
 
 ## v2.200, 25 Dec 2026
 

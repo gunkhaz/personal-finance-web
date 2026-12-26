@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (landing page text trimmed)
+- Landing page: "Sample data" and "Opens only with the owner's Google account" removed
 - Docs: change log updated (new Guide page, new landing and sign-out page)
 - Tests: the landing page's twelve month labels stand side by side, in order, on rising steps in both browsers
 - Tests: the landing page text is read without the drawing's month labels (Firefox joins them)

@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Record chart amounts, budget line, one view button, centred calendar)
+- Record: amounts on the month chart, clear budget line, centred calendar
 - Docs: change log updated (Dashboard report charts; Where your money went)
 - Dashboard: 'Where your money went' replaces Biggest changes (top 8 spending categories, share, change vs the 3 months before), with its own report; Executive Summary follows the page order (Advisor, Where your money went, Trends)
 - Docs: change log updated (Record page redesign B)

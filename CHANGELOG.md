@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard redesign B)
+- Tests: approved outputs for the Dashboard design B layout (same figures, new order; Advisor export button now before Trends)
+- Dashboard design B: Overview totals strip + 12-month income/expense chart with net cash flow line; Financial health score ring, parts and ratio cells; Advisor one line per tip (click to open); Biggest changes as bars in its own card; Trends as a table
 - Docs: change log updated (repeated notices keep their full 3 seconds)
 - A quick notice raised again gets its full 3 seconds, not the rest of the first one's (moves test failed on it in Firefox)
 - Docs: change log updated (shorter texts across the app; Advisor bullets; PDF section titles keep with content)

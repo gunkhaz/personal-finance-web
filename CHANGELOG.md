@@ -4,6 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Statement redesign A)
+- Statement lists: long labels wrap on phone instead of running under the amount
+- Statement design A: share bar drawn by CSS inside the label cell (rows read 'label  amount' as before); tests read the Overview net worth; expected lines for the Overview report title and layout
+- Statement redesign A: Overview (six figures + six ratios), balance sheet left, income and cash flow right; lists with share bars and folding groups; reports get a Share column and an Overview section
 - Docs: change log updated (Record: Left out of budget row, month chart shows every figure)
 - Record: Budget used merged into Expense, month chart shows every figure
 

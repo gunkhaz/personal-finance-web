@@ -4,8 +4,13 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Backups card text; Settings guides for moving the database and backups, Google account row)
+- Tests: the backups test signs out with the app's own Sign out, so the old session is no longer watched
+- Settings: Change account stays off until it is tried on a spare real database; tests updated
 - Docs: change log updated (footer text)
 - Footer: remove "Personal use only" (and its dot); tests' expected footer updated
+- Settings: change the Google account, guides for moving the database and backups; clean sale copy
+- Backups card: rows are now Manual Backup and Automatic Backup, each showing only the last time (and Drive or Local for a manual one)
 - Docs: change log updated (Split expenses: people added and renamed in the row)
 - Tests: Split people rename through the inline People row (no pop-up); expected note 'Budi renamed to Bud.'
 - Planning: Split people are added and renamed right in the row (Enter saves, Esc cancels, rename follows into expenses/payments); delete keeps its pop-up

@@ -4,6 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (last automatic backup shown in Settings)
+- Backups: late warning at exactly 12px, like the line above it
+- Backups: the late warning uses the same text size as the line above it
+- Backups: the app shows the last automatic backup, in red when it is late; the GitHub backup job is frozen to one exact version
 - Tests: the backup test gives the same result in Chrome and Firefox
 - Docs: change log updated (automatic backups: Daily / Weekly / Monthly choice)
 - Backups: Automatic row gets Daily / Weekly / Monthly beside Open on GitHub

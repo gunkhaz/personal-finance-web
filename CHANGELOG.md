@@ -4,6 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (shorter texts across the app; Advisor bullets; PDF section titles keep with content)
+- PDF reports: a section title moves to the next page with its chart or table instead of standing alone at a page end
+- Reports: Advisor Detail as bullets, one point per line (report window, print and PDF)
+- Shorter texts on every page, setting, pop-up, note and report
 - Docs: change log updated (Split export shares per expense; Transfer total)
 - Docs: change log updated (restore automatic backups from a list)
 - Planning: share per expense in the Split export, Transfer total, chips fitted before they show

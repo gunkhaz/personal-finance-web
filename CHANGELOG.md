@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (restore automatic backups from a list)
+- Tests: the backup list is read by itself, because Firefox leaves a list's entries out of a window's text
 - Docs: change log updated (Delete data confirmation text)
 - Delete data: confirmation text shortened (Gunkhaz)
 - Docs: change log updated (Delete data asks first, no timer)

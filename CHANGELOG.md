@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Split Expense Bill export: one expenses table with shares)
+- Split Expense Bill export: Expenses and Share per expense are one table
 - Docs: change log updated (Dashboard Overview: Where your money is)
 - Docs: change log updated (Record: chart boxes and Left out of budget row removed)
 - Record: chart boxes and the "Left out of budget" table row removed

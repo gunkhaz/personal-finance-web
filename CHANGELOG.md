@@ -4,6 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Settings status row merged; Planning Income/Remaining, payments in blue)
+- Planning: chips are fitted again when the space changes without a window resize, such as when a scroll bar appears
+- Settings: Status row merged into Google account; the Not saved badge says why a save was refused
+- Planning: Income / Remaining instead of Allocated / Unallocated, and payments in blue
 - Docs: change log updated (Change account switched on; Split share per expense)
 - Settings: Change account switched on for the live site
 - Planning: Split expenses shows each person's share as one chip per expense

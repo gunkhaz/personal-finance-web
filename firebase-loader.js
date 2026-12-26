@@ -3,7 +3,7 @@
 // The Firebase SDK is self-hosted in vendor/firebase/ (same version for all three files).
 // Analytics is not loaded: nothing about use of the app is sent anywhere.
 import { initializeApp } from './vendor/firebase/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, linkWithPopup, unlink, verifyBeforeUpdateEmail, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from './vendor/firebase/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, linkWithPopup, unlink, verifyBeforeUpdateEmail, applyActionCode, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from './vendor/firebase/firebase-auth.js';
 import { getFirestore, doc, getDoc, writeBatch, onSnapshot } from './vendor/firebase/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -31,6 +31,9 @@ window.__pfFbResolve({
   acctCheck: () => ready.then(() => { const p = new GoogleAuthProvider(); p.setCustomParameters({ login_hint: mailOf(auth.currentUser) }); return reauthenticateWithPopup(auth.currentUser, p); }),
   acctLink: () => ready.then(async () => { const u = auth.currentUser; if (google(u)) await unlink(u, 'google.com'); await linkWithPopup(u, provider); }),
   acctMail: () => ready.then(() => verifyBeforeUpdateEmail(auth.currentUser, mailOf(auth.currentUser))),
+  // Firebase's own page for that link always says "expired" while password sign-in is off (PASSWORD_LOGIN_DISABLED, seen 26 Dec 2026),
+  // so the app takes the code out of the link and confirms it here.
+  acctConfirm: (code) => ready.then(() => applyActionCode(auth, code)),
   // Backups to Google Drive (10 Dec 2026): asks Google for a short-lived (about 1 hour) key limited to the
   // drive.file scope, so the app can only see files it made itself. Same account only (Firebase refuses another
   // account). The key is returned to the app and kept in memory, never saved.

@@ -4,8 +4,12 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Change account switched on; Split share per expense)
+- Settings: Change account switched on for the live site
+- Planning: Split expenses shows each person's share as one chip per expense
 - Docs: change log updated (Planning E3 chips on one line)
 - Planning: Split expenses lists each item paid and each payment as a chip; every line of chips stays on one line with '+ more'
+- Settings: the email link of an account change is pasted and confirmed in the app
 - Docs: change log updated (Planning: Unallocated only with amounts, equal bank rows)
 - Planning: Unallocated lists only incomes with an amount; all bank rows have the same height and fill the panel
 - Docs: change log updated (Planning side panel design D5)
@@ -16,6 +20,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 - Guide: the "Needed" label on the set-up guides now says "Mandatory"
 - Docs: change log updated (landing page text trimmed)
 - Landing page: "Sample data" and "Opens only with the owner's Google account" removed
+- Sale copy: accountChange can be switched on for a test copy
 - Docs: change log updated (new Guide page, new landing and sign-out page)
 - Tests: the landing page's twelve month labels stand side by side, in order, on rising steps in both browsers
 - Tests: the landing page text is read without the drawing's month labels (Firefox joins them)

@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Statement category and sub-category levels)
+- Statement: categories and sub-categories look different (tinted bold category rows, indented muted sub-category rows with a guide line), same in the report window and PDF
 - Docs: change log updated (Split Expense Bill export: one expenses table with shares)
 - Split Expense Bill export: Expenses and Share per expense are one table
 - Docs: change log updated (Dashboard Overview: Where your money is)

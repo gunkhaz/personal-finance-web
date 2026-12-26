@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Planning: Unallocated only with amounts, equal bank rows)
+- Planning: Unallocated lists only incomes with an amount; all bank rows have the same height and fill the panel
 - Docs: change log updated (Planning side panel design D5)
 - Planning: Income & disbursement and Split expenses results get a side panel and one row per bank or person with chips
 - Docs: change log updated (Income & disbursement heading removed)

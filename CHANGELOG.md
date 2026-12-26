@@ -4,7 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard Overview: pick a measure)
+- Tests: Dashboard chart checks follow the measure chart (amounts apart, Advisor row search, page text)
 - Docs: change log updated (month chart labels and hover)
+- Dashboard: Overview chart picks any Trends measure (buttons above the chart), amount on each bar and the dashed 3-month average; Executive Summary shows the picked measure by month
 - Month chart hover: opens below the month on phones
 - Month chart (Record and Dashboard): amounts never cover each other, hover as points
 - Docs: change log updated (Dashboard chart amounts and budget line)

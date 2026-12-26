@@ -4,6 +4,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard Overview: six figures pick the chart)
 - Docs: change log updated (Dashboard Overview: pick a measure)
 - Tests: Dashboard chart checks follow the measure chart (amounts apart, Advisor row search, page text)
 - Docs: change log updated (month chart labels and hover)

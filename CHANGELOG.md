@@ -4,7 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Split export shares per expense; Transfer total)
 - Docs: change log updated (restore automatic backups from a list)
+- Planning: share per expense in the Split export, Transfer total, chips fitted before they show
 - Tests: the backup list is read by itself, because Firefox leaves a list's entries out of a window's text
 - Docs: change log updated (Delete data confirmation text)
 - Delete data: confirmation text shortened (Gunkhaz)

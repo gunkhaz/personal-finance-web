@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-jAUzS7QiqYNfHcBTTqBkyRKo5c/Ao1AUsYYiVr/CEt0=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-WCbuDALm9sxFVYlgswBuBAfGjYFUzTP7poAW4kU2hyQ=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-jAUzS7QiqYNfHcBTTqBkyRKo5c/Ao1AUsYYiVr/CEt0=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-dRsZyqYZzHnPrbuuNl88d6N3vs5uFJEfLTDPhSMNlOA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -8781,7 +8781,7 @@ class Component extends DCLogic {
       gHasWorks: !!(g && g[6]), gWorks: g ? g[6] : '', gHasPrev: at > 0, gPrev: at > 0 ? pick(seq[at - 1]) : null, gPrevL: at > 0 ? name(seq[at - 1]) : '', gHasNext: at < seq.length - 1, gNext: at < seq.length - 1 ? pick(seq[at + 1]) : null, gNextL: at < seq.length - 1 ? name(seq[at + 1]) : ''
     });
     if (g) {
-      out.gTags = [{ t: g[3] === 1 ? 'Needed' : g[3] === 2 ? 'Built in' : 'Optional', cls: 'gtag' }, { t: 'Free', cls: 'gtag' }];
+      out.gTags = [{ t: g[3] === 1 ? 'Mandatory' : g[3] === 2 ? 'Built in' : 'Optional', cls: 'gtag' }, { t: 'Free', cls: 'gtag' }];
       if (inApp && web && g[3] !== 2) out.gTags.push(ready(g[0], st.d) ? { t: 'Ready', cls: 'gtag ok' } : g[0] === 'lock' ? { t: X.lock === 'open' ? 'Not locked' : 'Checking…', cls: X.lock === 'open' ? 'gtag bad' : 'gtag' } : { t: 'Not set up', cls: 'gtag' });
       if (inApp && g[0] === 'lock' && X.lock === 'open') { out.gHasWarn = true; out.gWarn = seg('The rules are too open: another account could read data. Do step 3 now.'); }
       if (g[3] === 2) out.gPts = g[5].map(function (s) { return { x: seg(s[0]) }; });

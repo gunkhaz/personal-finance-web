@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Guide: Needed now says Mandatory)
+- Guide: the "Needed" label on the set-up guides now says "Mandatory"
 - Docs: change log updated (landing page text trimmed)
 - Landing page: "Sample data" and "Opens only with the owner's Google account" removed
 - Docs: change log updated (new Guide page, new landing and sign-out page)

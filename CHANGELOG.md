@@ -7,6 +7,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## v2.300 (re-cut), 29 Dec 2026
 
+Site commit: 40a33d5
+
 - Everything since the first 2.300 cut: Dashboard Overview = Spending pace (spending so far vs budget and last period), Expenses and Income cards with expand, Full year Trends and Advisor compare years
 - Record: one row order everywhere (Income, Expense, Budget set, Budget remaining, Investment, Net cash flow, Margin), only Margin highlighted, month chart shows income, expense and investment, colours match the legend
 - Statement redesign (Overview figures and ratios, share bars, foldable groups, category levels, Summary/Detail balance sheet)

@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (stripes only on ledgers, centred checkboxes; Record row order and highlight colours)
+- Record: new row order, chart marks use the legend's colours
+- v2.300: stripes only on the six ledgers; ledger checkboxes centred in every view
 - Docs: change log updated (Dashboard Expenses and Income cards)
 - Dashboard layout: Income card (top income categories, same comparison as Expenses) beside Expenses; Advisor beside Trends. Income report added; Executive Summary follows the page order (Expenses, Income, Advisor, Trends)
 - Docs: change log updated (Statement category and sub-category levels)

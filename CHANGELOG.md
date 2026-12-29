@@ -4,7 +4,10 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Record: Margin-only highlight, simpler month chart)
 - Docs: change log updated (Planning one-word buttons, search box above)
+- Record chart: Left out of budget and Over budget removed
+- Record: only the Margin row is highlighted
 - Test planning-incomes: finds the Delete button by its place, not its old name
 - Planning: one-word button names, search box above the buttons
 - Docs: change log updated (Statement Summary/Detail, Dashboard yearly Trends/Advisor, Planning Export/Search buttons)

@@ -4,7 +4,12 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Statement Summary/Detail, Dashboard yearly Trends/Advisor, Planning Export/Search buttons)
 - Docs: change log updated (stripes only on ledgers, centred checkboxes; Record row order and highlight colours)
+- Planning: keep "No income banks yet" above Add a bank; report test skips export buttons with nothing to export
+- Dashboard: expand button on Expenses and Income; Full year makes Trends and Advisor yearly
+- Statement balance sheet: Summary shows group lines only (Cash on hand, Bank accounts...), Detailed adds each account and item; asset group headings use the same font size as other lines
+- Planning: search, export and hide-completed buttons, no repeated totals, Add a bank at the bottom
 - Record: new row order, chart marks use the legend's colours
 - v2.300: stripes only on the six ledgers; ledger checkboxes centred in every view
 - Docs: change log updated (Dashboard Expenses and Income cards)

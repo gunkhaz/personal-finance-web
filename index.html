@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-uICJUMYhX7BuTiolyFqPCFJuDSaTaAfuzoxzrCDYDEg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-sitvvlZSgYPVOvr/2gCIj/IcvL/4/1fPTT7162erTzs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -2057,17 +2057,16 @@ body.dsdragging,body.dsdragging *{cursor:grabbing!important}
 @media (min-width:641px){.dsrows:has(.dscs.open){grid-auto-rows:auto}} /* while a row is open, only that row is tall; closed, all are equal again */
 /* payments between people: Transfer blue, in and out (Gunkhaz, 26 Dec 2026); .xt = the export's preview */
 .dscv.mov,.xt td.mov{color:#2E7D9A}.app.dark .dscv.mov,.app.dark .xt td.mov{color:#7CC4DE}
-/* Planning tools (27 Dec 2026): Export, Search and Hide completed beside the other buttons; the search box floats next to its button */
+/* Planning tools (27 Dec 2026): Export, Search and Hide completed beside the other buttons; the search box floats above them, so it never covers the figures (29 Dec 2026) */
 .i-hide{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9.9%205.2A10%2010%200%200%201%2012%205c6%200%209.5%207%209.5%207a17%2017%200%200%201-2.4%203.3M6.2%206.7C3.8%208.4%202.5%2012%202.5%2012S6%2019%2012%2019a9.6%209.6%200%200%200%204.6-1.2M9.9%209.9a3%203%200%200%200%204.2%204.2M3%203l18%2018%22%2F%3E%3C%2Fsvg%3E")}
 .dstools{position:relative}.dstools .ibtn.on,.dstools .ibtn.on:hover{background:#3F7D2C;color:#FFFFFF}.app.dark .dstools .ibtn.on{background:#6FCF7F;color:#121A1E}
-.dsq{position:absolute;z-index:30;right:0;top:calc(100% + 8px);width:260px;max-width:calc(100vw - 48px);box-sizing:border-box;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid #E6E1D6;border-radius:12px;background:#FFFFFF;color:#586F7C;box-shadow:0 8px 24px rgba(34,50,58,.18)}
+.dsq{position:absolute;z-index:30;right:0;bottom:calc(100% + 8px);width:260px;max-width:calc(100vw - 48px);box-sizing:border-box;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid #E6E1D6;border-radius:12px;background:#FFFFFF;color:#586F7C;box-shadow:0 8px 24px rgba(34,50,58,.18)}
 .dsq .ibi{width:16px;height:16px}.dsq input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#22323A;font:500 14px 'Plus Jakarta Sans',system-ui,sans-serif}.dsq:focus-within{border-color:#2E7D9A}
 .app.dark .dsq{background:#22313A;border-color:#3A4A53;color:#C5D0D5}.app.dark .dsq input{color:#E8EEF1}
-@media (min-width:641px){.dspick .dstools{align-self:stretch}} /* as tall as the chips, so the box opens below them */
 .dsqn{margin:0;align-self:center;padding:14px 4px}
 .lx-f.lx-own{order:1}.lx-f.lx-own .lx-add{margin-left:0}
-/* phone: the buttons sit above the chips, so the box opens upwards and never covers the results */
-@media (max-width:640px){.dsq{top:auto;bottom:calc(100% + 8px);width:100%}.dsq input{font-size:16px}}
+@media (min-width:641px){.dspick .dstools{align-self:stretch}.dsq{bottom:calc(100% + 4px)}} /* as tall as the chips, so the box clears them too */
+@media (max-width:640px){.dspick:has(.dsq){padding-top:52px}.dsq{width:100%}.dsq input{font-size:16px}}
 @media (max-width:380px){.dstools{gap:4px}.dstools .ibtn{width:32px;height:32px}}
 /* Balance page statements (8 Dec 2026): on a phone the item names wrap so the amounts stay in view,
    for the balance sheet, income statement and cash flow statement alike. */
@@ -5204,10 +5203,11 @@ class Component extends DCLogic {
           function L(k, v, lc) { var a = amt(v, VC); return { k: k, v: a.t, c: 'dsv ' + a.c, lc: lc || '' }; }
           var lines = []; c.secs.forEach(function (sx) { if (!sx.always && Math.abs(sx.v) < 0.005 && !sx.subs.length) return; lines.push(L(sx.k, sx.v)); sx.subs.forEach(function (l) { if (Math.abs(l[1]) >= 0.005) lines.push(L(l[0], l[1], 'dssub')); }); });
           var I = amt(c.I, VC); return { name: c.a, desc: c.desc.join(' · '), cls: 'dsacc' + (c.un ? ' un' : ''), send: I.t, sendCls: 'dssend ' + I.c, lines: lines, un: c.un, gs: chipsOf(c.a, c.secs) }; }); }
-      // search (Gunkhaz, 27 Dec 2026): a small box under its button filters the chips while typing; only the button (or Escape in the box) closes it and brings all chips back
+      // search (Gunkhaz, 27 Dec 2026): a small box above the buttons filters the chips while typing; only the button (or Escape in the box) closes it and brings all chips back
       function qHit(q, texts) { var h = texts.join(' ').toLowerCase(); return String(q || '').toLowerCase().split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); }
       function qBox(key, ph, al, close) { var Q = self.state[key]; return { on: !!Q, v: Q ? Q.q : '', ph: ph, al: al, ch: function (e) { var P = {}; P[key] = Object.assign({}, self.state[key], { q: e.target.value }); self.setState(P); },
         key: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } } }; }
+      function toolTip(cls) { return /i-add\b/.test(cls) ? 'Add' : /i-edit\b/.test(cls) ? 'Edit' : 'Delete'; } // one-word names on the round buttons (Gunkhaz, 29 Dec 2026)
       function qFocus(id) { setTimeout(function () { var el = document.querySelector('.dsq input[data-q="' + id + '"]'); if (el) el.focus(); }, 30); }
       function incListed(k) { var r = incs[k]; return !st.incQ || qHit(st.incQ.q, [r[0] || 'Income', r[1] || '', r[2] || '', r[3] || MAINC]); }
       function incSearch() { if (self.state.incQ) self.setState({ incQ: null }); else { self.setState({ incQ: { q: '' } }); qFocus('inc'); } }
@@ -5530,11 +5530,11 @@ class Component extends DCLogic {
           splList: SPL.splits.map(function (r, k) { if (!splListed(r)) return null; var n = 0; (self.state.d.splitItems || []).forEach(function (x) { if (Array.isArray(x) && x[8] === r[3]) n++; });
             return { name: r[0] || 'Bill', meta: (r[1] ? fmtD(r[1]) : '') + ' · ' + n + ' item' + (n === 1 ? '' : 's') + (r[5] === true ? ' · completed' : ''), cls: 'dsinc' + (k === SPL.pk ? ' on' : '') + (r[5] === true ? ' done' : ''), on: k === SPL.pk ? 'true' : 'false', click: function () { self.setState({ splPick: r[3] }); },
               tcls: 'dsitog' + (r[5] === true ? ' on' : ''), done: r[5] === true ? 'true' : 'false', tip: r[5] === true ? 'Completed: untick to reopen' : 'Tick when this bill is completed', tog: splDoneOf(k) }; }).filter(Boolean),
-          splTools: (lT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'split').replace(/ (\d+ )?selected split/, ' this split').replace(/^Add split$/, 'Add a split') }); })
-            .concat([{ isBtn: true, cls: 'ibtn i-copy' + (SPL.P ? '' : ' off'), tip: 'Copy this bill', click: copy }, { isBtn: true, cls: 'ibtn i-port' + (SPL.P && SPL.set.length ? '' : ' off'), tip: 'Carry unpaid into a new bill', click: port },
-              { cls: 'ibtn i-export' + (SPL.P ? '' : ' off'), tip: 'Export this bill', click: function () { if (SPL.P) repGo('spl'); else note('Pick a bill first.'); } },
-              { cls: 'ibtn i-search' + (st.splQ ? ' on' : ''), tip: st.splQ ? 'Close the search' : 'Search bills', pr: st.splQ ? 'true' : 'false', click: splSearch },
-              { cls: 'ibtn i-hide' + (SPL.hideDone ? ' on' : ''), tip: SPL.hideDone ? 'Show completed bills' : 'Hide completed bills', pr: SPL.hideDone ? 'true' : 'false', click: function () { var Q = self.state.splQ; self.setState(Q ? { splQ: Object.assign({}, Q, { hide: !SPL.hideDone }) } : { splHideDone: !SPL.hideDone }); } }]),
+          splTools: (lT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: toolTip(b.cls) }); })
+            .concat([{ isBtn: true, cls: 'ibtn i-copy' + (SPL.P ? '' : ' off'), tip: 'Copy', click: copy }, { isBtn: true, cls: 'ibtn i-port' + (SPL.P && SPL.set.length ? '' : ' off'), tip: 'Carry over', click: port },
+              { cls: 'ibtn i-export' + (SPL.P ? '' : ' off'), tip: 'Export', click: function () { if (SPL.P) repGo('spl'); else note('Pick a bill first.'); } },
+              { cls: 'ibtn i-search' + (st.splQ ? ' on' : ''), tip: 'Search', pr: st.splQ ? 'true' : 'false', click: splSearch },
+              { cls: 'ibtn i-hide' + (SPL.hideDone ? ' on' : ''), tip: 'Hide completed', pr: SPL.hideDone ? 'true' : 'false', click: function () { var Q = self.state.splQ; self.setState(Q ? { splQ: Object.assign({}, Q, { hide: !SPL.hideDone }) } : { splHideDone: !SPL.hideDone }); } }]),
           splStats: [{ k: 'Total · ' + SPL.CUR, v: SPL.f(SPL.tot), c: SPL.tot > 0.005 ? 'pos' : '' }, { k: 'Still to settle · ' + SPL.CUR, v: SPL.f(SPL.left), c: SPL.left > 0.005 ? 'neg' : '' }],
           splCurBox: { label: 'Show in', value: SPL.CUR, options: curList, change: function (e) { self.setState({ splCur: e.target.value }); }, prev: function () { var k = curList.indexOf(SPL.CUR); self.setState({ splCur: curList[(k - 1 + curList.length) % curList.length] }); }, next: function () { var k = curList.indexOf(SPL.CUR); self.setState({ splCur: curList[(k + 1) % curList.length] }); } },
           splPpl: SPL.rows.map(function (x) { var st2 = x.b > 0 ? 'Gets back' : x.b < 0 ? 'Still owes' : 'Settled';
@@ -5739,9 +5739,9 @@ class Component extends DCLogic {
             dbRun('BudBank'); var bankT = out.tables[out.tables.length - 1];
             ['isDsv', 'dsHasInc', 'dsIncs', 'dsHas', 'dsTitle', 'dsStat', 'dsAccs', 'dsRows', 'dsHasRows', 'dsHasTot', 'dsTot', 'dsHasErr', 'dsErrs', 'dsNoRows', 'dsHasExp', 'dsExp', 'dsHasMulti', 'dsMultiT', 'dsCombBad', 'dsHasCombBad', 'dsCurBox', 'dsQ', 'dsQNone'].forEach(function (k) { bankT[k] = dsCard[k]; });
             bankT.hasHx = false; noSE(bankT); // its own card again: the Modifiers card it joined is gone (9 Dec 2026)
-            bankT.dsTools = (regT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: b.tip.replace(/rows?/, 'income').replace(/ (\d+ )?selected income/, function (m, n) { return n && +n > 1 ? ' ' + n + 'incomes' : ' this income'; }).replace(/^Add income$/, 'Add an income') }); })
-              .concat([{ cls: 'ibtn i-export' + (dsCard.dsHasExp ? '' : ' off'), tip: MULTI ? 'Export these incomes' : 'Export this income', click: function () { if (dsCard.dsHasExp) dsCard.dsExp(); else note('Pick an income first.'); } },
-                { cls: 'ibtn i-search' + (st.incQ ? ' on' : ''), tip: st.incQ ? 'Close the search' : 'Search incomes', pr: st.incQ ? 'true' : 'false', click: incSearch }]);
+            bankT.dsTools = (regT.ibTools || []).filter(function (b) { return b.isBtn && /i-(add|edit|del)\b/.test(b.cls || ''); }).map(function (b) { return Object.assign({}, b, { tip: toolTip(b.cls) }); })
+              .concat([{ cls: 'ibtn i-export' + (dsCard.dsHasExp ? '' : ' off'), tip: 'Export', click: function () { if (dsCard.dsHasExp) dsCard.dsExp(); else note('Pick an income first.'); } },
+                { cls: 'ibtn i-search' + (st.incQ ? ' on' : ''), tip: 'Search', pr: st.incQ ? 'true' : 'false', click: incSearch }]);
             bankT.dsModT = ''; /* no 'Income banks' heading or description (Gunkhaz, 26 Dec 2026) */
             var Lm = self.state.led || {}; if (Lm.BudMod && ((Lm.BudMod.sort || []).length || (Lm.BudMod.filters || []).length)) { var Lm2 = Object.assign({}, Lm); Lm2.BudMod = Object.assign({}, Lm.BudMod, { sort: [], filters: [], page: 0 }); self.state.led = Lm2; st.led = Lm2; } // modifiers follow their bank; no sort or filter of their own
             var modT0 = out.tables.length; dbRun('BudMod'); var modT = out.tables[modT0]; if (modT) out.tables.splice(modT0, 1);

@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Planning one-word buttons, search box above)
+- Test planning-incomes: finds the Delete button by its place, not its old name
+- Planning: one-word button names, search box above the buttons
 - Docs: change log updated (Statement Summary/Detail, Dashboard yearly Trends/Advisor, Planning Export/Search buttons)
 - Docs: change log updated (stripes only on ledgers, centred checkboxes; Record row order and highlight colours)
 - Planning: keep "No income banks yet" above Add a bank; report test skips export buttons with nothing to export

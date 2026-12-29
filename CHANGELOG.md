@@ -4,36 +4,14 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- Docs: change log updated (Record: Margin-only highlight, simpler month chart)
-- Docs: change log updated (Planning one-word buttons, search box above)
-- Record chart: Left out of budget and Over budget removed
-- Record: only the Margin row is highlighted
-- Test planning-incomes: finds the Delete button by its place, not its old name
-- Planning: one-word button names, search box above the buttons
-- Docs: change log updated (Statement Summary/Detail, Dashboard yearly Trends/Advisor, Planning Export/Search buttons)
-- Docs: change log updated (stripes only on ledgers, centred checkboxes; Record row order and highlight colours)
-- Planning: keep "No income banks yet" above Add a bank; report test skips export buttons with nothing to export
-- Dashboard: expand button on Expenses and Income; Full year makes Trends and Advisor yearly
-- Statement balance sheet: Summary shows group lines only (Cash on hand, Bank accounts...), Detailed adds each account and item; asset group headings use the same font size as other lines
-- Planning: search, export and hide-completed buttons, no repeated totals, Add a bank at the bottom
-- Record: new row order, chart marks use the legend's colours
-- v2.300: stripes only on the six ledgers; ledger checkboxes centred in every view
-- Docs: change log updated (Dashboard Expenses and Income cards)
-- Dashboard layout: Income card (top income categories, same comparison as Expenses) beside Expenses; Advisor beside Trends. Income report added; Executive Summary follows the page order (Expenses, Income, Advisor, Trends)
-- Docs: change log updated (Statement category and sub-category levels)
-- Statement: categories and sub-categories look different (tinted bold category rows, indented muted sub-category rows with a guide line), same in the report window and PDF
-- Dashboard: Where your money went renamed Expenses; with Full year chosen it shows the year's spending by category vs last year (a running year vs the same months of last year); card report and Executive Summary follow
-- Docs: change log updated (Split Expense Bill export: one expenses table with shares)
-- Split Expense Bill export: Expenses and Share per expense are one table
-- Docs: change log updated (Dashboard Overview: Where your money is)
-- Docs: change log updated (Record: chart boxes and Left out of budget row removed)
-- Record: chart boxes and the "Left out of budget" table row removed
-- Docs: change log updated (Statement redesign A)
-- Statement lists: long labels wrap on phone instead of running under the amount
-- Statement design A: share bar drawn by CSS inside the label cell (rows read 'label  amount' as before); tests read the Overview net worth; expected lines for the Overview report title and layout
-- Statement redesign A: Overview (six figures + six ratios), balance sheet left, income and cash flow right; lists with share bars and folding groups; reports get a Share column and an Overview section
-- Docs: change log updated (Record: Left out of budget row, month chart shows every figure)
-- Record: Budget used merged into Expense, month chart shows every figure
+
+## v2.300 (re-cut), 29 Dec 2026
+
+- Everything since the first 2.300 cut: Dashboard Overview = Spending pace (spending so far vs budget and last period), Expenses and Income cards with expand, Full year Trends and Advisor compare years
+- Record: one row order everywhere (Income, Expense, Budget set, Budget remaining, Investment, Net cash flow, Margin), only Margin highlighted, month chart shows income, expense and investment, colours match the legend
+- Statement redesign (Overview figures and ratios, share bars, foldable groups, category levels, Summary/Detail balance sheet)
+- Planning: one-word buttons with Export and Search, Hide completed button, no repeated totals, Add a bank at the bottom, Split export with shares per expense
+- stripes only on ledger tables, centred ledger checkboxes
 
 ## v2.300, 26 Dec 2026
 

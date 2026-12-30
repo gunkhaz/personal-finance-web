@@ -4,7 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Transaction Budget Period month picker)
 - Docs: change log updated (payment boxes fill currency)
+- Transaction pop-ups: Budget Period uses the entry form's month picker
 - Entry form: payment boxes fill Currency with the Amount
 - Docs: change log updated (entry form same-entry notice)
 - Entry form: same-entry notice compares only with Preview Data

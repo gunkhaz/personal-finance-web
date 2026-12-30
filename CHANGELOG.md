@@ -4,7 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard Income and expenses card)
 - Docs: change log updated (Transaction Budget Period month picker)
+- Dashboard: Income and expenses in one card
 - Docs: change log updated (payment boxes fill currency)
 - Transaction pop-ups: Budget Period uses the entry form's month picker
 - Entry form: payment boxes fill Currency with the Amount

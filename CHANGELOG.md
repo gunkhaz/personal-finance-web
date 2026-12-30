@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (payment boxes fill currency)
+- Entry form: payment boxes fill Currency with the Amount
 - Docs: change log updated (entry form same-entry notice)
 - Entry form: same-entry notice compares only with Preview Data
 - Docs: change log updated (ledger reports T0 header)

@@ -928,6 +928,9 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 /* v2.300 (Gunkhaz, 27 Dec 2026): row and header checkboxes centred in their column in every view (Compact padded the row boxes to the left) */
 .dbt th.dbck,.dbt td.dbck,.dbt.dbfix.dbcmp td.dbck{padding:0;text-align:center}
 .dbt th.dbck .dbcb,.dbt td.dbck .dbcb{margin:0 auto}
+/* Ledger header T0 (Gunkhaz, 30 Dec 2026): taller, darker band so it stands out from the sand stripe; sorted column a shade darker */
+.xt.dbt.stbl>thead>tr>th{padding-top:17px;padding-bottom:17px;background:#E3DACA;color:#2F4550;font-size:11.5px}.xt.dbt.stbl>thead>tr>th.sc{background:#D3C6AE}
+.app.dark .xt.dbt.stbl>thead>tr>th{background:#33454E;color:#D5E0E5}.app.dark .xt.dbt.stbl>thead>tr>th.sc{background:#41555F}
 /* Dashboard: Trends and Advisor cards (30 Nov 2026) */
 .trrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:16px;align-items:stretch;margin:16px 0}
 .trrow>section.card{margin:0}

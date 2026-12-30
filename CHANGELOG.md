@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (ledger header T0)
+- Ledgers: T0 header (taller, darker band) with the sand stripe
 - Docs: change log updated (wider moving pop-ups)
 - Moving pop-ups (backups, database, Google account): wider window, buttons in one column, no scrolling on a PC (Gunkhaz)
 - Docs: change log updated (landing and sign-out page: same look as the app)

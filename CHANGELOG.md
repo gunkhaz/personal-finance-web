@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (landing and sign-out page: same look as the app)
+- Landing page in the app's own look: top bar, app colours, new Dashboard pictures
 
 ## v2.300 (re-cut), 29 Dec 2026
 

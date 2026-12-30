@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard Left renamed Net)
+- Dashboard: Income and expenses figure 'Left' renamed 'Net'
 - Docs: change log updated (Dashboard Income and expenses card)
 - Docs: change log updated (Transaction Budget Period month picker)
 - Dashboard: Income and expenses in one card

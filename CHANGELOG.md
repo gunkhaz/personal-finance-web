@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Budget selectors Y1)
+- Planning: Budget Account group and Year selectors as one joined white outlined box (Y1); tool buttons fit one row on phone
 - Docs: change log updated (Budget card buttons)
 - Planning: Budget export moves from the card header to the tool row (after Hide finished and Copy), like Split
 - Planning: Budget 'Hide finished' is an icon button beside Copy (green when on), like Split's Hide completed

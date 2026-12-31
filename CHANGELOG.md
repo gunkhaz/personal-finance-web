@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (next month's budget entries count once logged)
+- Dashboard: next month's budget entries count as soon as they are logged
 
 ## v2.400, 31 Dec 2026
 

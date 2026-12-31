@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Budget card buttons)
+- Planning: Budget export moves from the card header to the tool row (after Hide finished and Copy), like Split
+- Planning: Budget 'Hide finished' is an icon button beside Copy (green when on), like Split's Hide completed
 - Docs: change log updated (compact Split bill boxes)
 - Planning: Split bill boxes compact - name, date, item count on their own lines; no 'completed' text (the tick shows it)
 - Docs: change log updated (Dashboard Left renamed Net)

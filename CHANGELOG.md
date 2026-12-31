@@ -4,31 +4,19 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- Docs: change log updated (Budget selectors Y1)
-- Planning: Budget Account group and Year selectors as one joined white outlined box (Y1); tool buttons fit one row on phone
-- Docs: change log updated (Budget card buttons)
-- Planning: Budget export moves from the card header to the tool row (after Hide finished and Copy), like Split
-- Planning: Budget 'Hide finished' is an icon button beside Copy (green when on), like Split's Hide completed
-- Docs: change log updated (compact Split bill boxes)
-- Planning: Split bill boxes compact - name, date, item count on their own lines; no 'completed' text (the tick shows it)
-- Docs: change log updated (Dashboard Left renamed Net)
-- Dashboard: Income and expenses figure 'Left' renamed 'Net'
-- Docs: change log updated (Dashboard Income and expenses card)
-- Docs: change log updated (Transaction Budget Period month picker)
-- Dashboard: Income and expenses in one card
-- Docs: change log updated (payment boxes fill currency)
-- Transaction pop-ups: Budget Period uses the entry form's month picker
-- Entry form: payment boxes fill Currency with the Amount
-- Docs: change log updated (entry form same-entry notice)
-- Entry form: same-entry notice compares only with Preview Data
-- Docs: change log updated (ledger reports T0 header)
-- Ledger reports: same T0 header band as the page (preview, print, PDF)
-- Docs: change log updated (ledger header T0)
-- Ledgers: T0 header (taller, darker band) with the sand stripe
-- Docs: change log updated (wider moving pop-ups)
-- Moving pop-ups (backups, database, Google account): wider window, buttons in one column, no scrolling on a PC (Gunkhaz)
-- Docs: change log updated (landing and sign-out page: same look as the app)
-- Landing page in the app's own look: top bar, app colours, new Dashboard pictures
+
+## v2.400, 31 Dec 2026
+
+- Full-test fixes: Full year of a running year stops at today (Financial health, fixed assets, month count), one Budget used figure in Financial health, Trends and Executive Summary, running month compared over the same days, "Budgeted only" beside Spent so far
+- reports: one-line footer, Portrait / Landscape button, Current Holdings PDF fixed
+- selector bar fits on a tablet
+- Dashboard: Income and expenses in one card (Net)
+- ledgers: taller darker header (page and reports)
+- Transaction Budget Period month calendar
+- entry form: same-entry notice checks the preview only, payment boxes in the payment currency
+- Planning: compact Split bill boxes, Budget Hide finished button, export in the tool row, joined Account group and Year box
+- wider moving pop-ups
+- landing and sign-out page look like the app
 
 ## v2.300 (re-cut), 29 Dec 2026
 

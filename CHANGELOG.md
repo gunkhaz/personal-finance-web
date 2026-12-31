@@ -7,6 +7,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## v2.400, 31 Dec 2026
 
+Site commit: 907239d
+
 - Full-test fixes: Full year of a running year stops at today (Financial health, fixed assets, month count), one Budget used figure in Financial health, Trends and Executive Summary, running month compared over the same days, "Budgeted only" beside Spent so far
 - reports: one-line footer, Portrait / Landscape button, Current Holdings PDF fixed
 - selector bar fits on a tablet

@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (compact Split bill boxes)
+- Planning: Split bill boxes compact - name, date, item count on their own lines; no 'completed' text (the tick shows it)
 - Docs: change log updated (Dashboard Left renamed Net)
 - Dashboard: Income and expenses figure 'Left' renamed 'Net'
 - Docs: change log updated (Dashboard Income and expenses card)

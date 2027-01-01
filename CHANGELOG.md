@@ -2,6 +2,17 @@
 
 What changed on the live site, newest first. "Site commit" is the commit in this repository that holds that version, for rollback. Details of the app source are kept privately.
 
+## Live now, not yet a version
+
+- "Gunkhaz Finance" is back in the top row
+- Footer: trademark, creator and version on the left, a quote on the right
+- The tabs inside a page stay in view while scrolling, like the title and choices
+- Record: Comparison has its own tab, with its own report
+- Statement: a tab each for Overview, Balance sheet, Income statement and Cash flow
+- Charts in report previews and PDFs are drawn to the size of the page, so their text matches the tables
+- Shorter, fixed descriptions on every page; dates only while a period is not complete yet
+- Phone: the top bar no longer grows on short pages
+
 ## v2.410, 1 Jan 2027
 
 Site commit: 13500ff

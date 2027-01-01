@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (Dashboard follows log dates)
+- Dashboard: the dates in the logs decide, with exact dates on both sides
 - Docs: change log updated (next month's budget entries count once logged)
 - Dashboard: next month's budget entries count as soon as they are logged
 

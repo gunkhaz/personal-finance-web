@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-h/ElNJbpEU6Q3ECkOdnn5u7MMY+cRsQh2xHd/IC941k=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-gQvoo8/GxR/8XhlxS41OsSxZBvq/no+bRG00KLvMY34=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3497,7 +3497,7 @@ class Component extends DCLogic {
         var t = sec.title, ch = null;
         try {
           if (t === 'Financial health') ch = rcHealth(o.health, o.ovScore, o.ovStatus);
-          else if (t === 'Trends') ch = rcTrends(o.trShow || o.trTiles, o.trFirst, o.trValH || o.trRef, o.trAvgH);
+          else if (t === 'Trends') ch = rcTrends(o.trShow || o.trTiles, o.trFirst, o.trValX || o.trRef, o.trAvgH);
           else if (o.ovMs && o.ovMs.rep && t === o.ovMs.title) ch = o.ovMs.rep.pace ? rcPace(o.ovMs.rep) : o.ovMs.rep.stack ? rcNw(o.ovChM, o.ovMs.rep) : rcFig(o.ovChM, o.ovMs.rep);
           else if (t === 'Expenses') ch = rcWhere(o.wmRows, o.wmTot);
           else if (sec.im) ch = rcWhere(o.imRows, o.imTot, true);
@@ -3870,7 +3870,15 @@ class Component extends DCLogic {
         ovMaskClick: function () { var v = !ovMask; try { localStorage.setItem('pfOvMask', v ? '1' : '0'); } catch (e) {} self.setState({ ovMask: v }); } });
       // Financial health (ideas from the Google Drive templates: savings rate, emergency fund, debt ratios, health score)
       var liquid = 0; D.balAll.forEach(function (x) { if ((x.type === 'Cash' || x.type === 'Bank') && x.idr > 0) liquid += x.idr; });
-      var endM = D.to.slice(0, 7) > D.todayIso.slice(0, 7) ? D.todayIso.slice(0, 7) : D.to.slice(0, 7) /* never months that have not started: a running Full year averaged July to December (31 Dec 2026) */, e6 = 0, i6 = 0, months6 = [];
+      // How far the logs go (Gunkhaz, 1 Jan 2027: the dates in the logs decide, not today). LG.m = last month with entries, LG.d = last day in it.
+      // An entry counted in another month than its date sits on the first or last day. Every date counts, also one far ahead (Gunkhaz chose this
+      // on 1 Jan 2027, knowing that it moves the whole year and the averages forward). No entries at all: today.
+      function dayIn(t) { var k = String(t[D.di] || '').slice(0, 7), dt = String(t[0] || ''); return dt.slice(0, 7) < k ? 1 : dt.slice(0, 7) > k ? 31 : +dt.slice(8, 10) || 1; }
+      var LGM = {}, LG = (function () {
+        d.tx.forEach(function (t) { var k = String(t[D.di] || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(k) || (D.g !== 'All' && t[13] !== D.g)) return; var o = LGM[k] = LGM[k] || { d: 0, early: true }; o.d = Math.max(o.d, dayIn(t)); if (String(t[0] || '') >= k) o.early = false; });
+        var ks = Object.keys(LGM).sort(), i = ks.length - 1;
+        return i < 0 ? { m: D.todayIso.slice(0, 7), d: +D.todayIso.slice(8, 10), early: false } : { m: ks[i], d: LGM[ks[i]].d, early: LGM[ks[i]].early }; })();
+      var endM = D.to.slice(0, 7) > LG.m ? LG.m : D.to.slice(0, 7) /* never empty months ahead */, e6 = 0, i6 = 0, months6 = [];
       for (var b6 = 5; b6 >= 0; b6--) { var yy6 = +endM.slice(0, 4), mm6 = +endM.slice(5, 7) - 1 - b6; while (mm6 < 0) { mm6 += 12; yy6--; } months6.push(yy6 + '-' + pad(mm6 + 1)); }
       d.tx.forEach(function (t) { var x = (t[D.di] || '').slice(0, 7); if (months6.indexOf(x) < 0 || (D.g !== 'All' && t[13] !== D.g)) return; if (t[2] === 'Expense') e6 -= t[12]; else if (t[2] === 'Income') i6 += t[12]; });
       var avgE = e6 / 6, avgI = i6 / 6, efM = avgE > 0 ? liquid / avgE : 0, EFT = 6;
@@ -3924,24 +3932,20 @@ class Component extends DCLogic {
         function sg(v) { return v < -0.0049 ? ' neg' : (v > 0.0049 ? ' pos' : ''); }
         function mk(y, m) { while (m < 0) { m += 12; y--; } while (m > 11) { m -= 12; y++; } return y + '-' + pad(m + 1); }
         function monSpan(m) { return MS3t[0] + (m > 0 ? ' – ' + MS3t[m] : ''); } // 'Jan', then 'Jan – Feb' and so on
-        function daySpan(m) { return m > 0 || D0 > 1 ? '1 ' + (m > 0 ? MS3t[0] + ' ' : '') + '– ' + D0 + ' ' + MS3t[m] : '1 ' + MS3t[0]; } // '1 Jan – 15 Mar', '1 – 5 Jan'
+        // exact dates, for both sides of a comparison (Gunkhaz, 1 Jan 2027): '1 – 5 Jan 2027', '1 Jan – 15 Mar 2026'
+        function dim(y, m) { return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+        function daySpan(y, m, dd, whole) { dd = Math.min(dd, dim(y, m)); return (whole && m > 0 ? '1 Jan – ' + dd + ' ' + MS3t[m] : (dd > 1 ? '1 – ' + dd : '1') + ' ' + MS3t[m]) + ' ' + y; }
         function lab(k) { return MS3t[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4); }
         // Reference month: the selected month, the end of the date range, or (full year) this month when it is the current year
-        var ty = +D.todayIso.slice(0, 4), tm = +D.todayIso.slice(5, 7) - 1, D0 = +D.todayIso.slice(8, 10), ry, rm;
-        // The next budget month starts as soon as an entry is logged for it (Gunkhaz, 31 Dec 2026): it then counts as day 1 of that month.
-        // Only entries dated up to today start it, and only the view that holds that month (the month itself or its year) moves on.
-        var early = (function () { if (D.custom || D.di !== 1) return false; var nx = mk(ty, tm + 1), ny = +nx.slice(0, 4), nm = +nx.slice(5, 7) - 1; if (st.year !== ny || (st.month < 12 && st.month !== nm)) return false;
-          if (!d.tx.some(function (t) { return (t[2] === 'Income' || t[2] === 'Expense') && String(t[1] || '').slice(0, 7) === nx && String(t[0] || '').slice(0, 10) <= D.todayIso && (D.g === 'All' || t[13] === D.g); })) return false;
-          ty = ny; tm = nm; D0 = 1; return true; })();
+        var ty = +LG.m.slice(0, 4), tm = +LG.m.slice(5, 7) - 1, D0 = LG.d, early = LG.early && (st.month === 12 ? st.year === ty : st.year === ty && st.month === tm), ry, rm;
         if (D.custom && D.to && D.to > '2000' && D.to < '2099') { ry = +D.to.slice(0, 4); rm = +D.to.slice(5, 7) - 1; }
         else if (st.month < 12) { ry = st.year; rm = st.month; }
         else if (st.year === ty) { ry = ty; rm = tm; } else { ry = st.year; rm = st.year > ty ? 0 : 11; }
         var W = []; for (var q = 11; q >= 0; q--) W.push(mk(ry, rm - q));
         var ref = W[11], N = W.length;
-        // A month still running is compared over the same days (Gunkhaz, 31 Dec 2026): on day 5, against days 1 to 5 of the earlier months.
-        // An entry counted in another month than its date sits on the first or last day of that month, like the Overview line.
-        var RUN = D0 < new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate(), SD = RUN && ry === ty && rm === tm, AV3 = '3-month average' + (SD ? ', same days' : '');
-        function byDay(t) { var k = String(t[D.di] || '').slice(0, 7), dt = String(t[0] || ''); return (dt.slice(0, 7) < k ? 1 : dt.slice(0, 7) > k ? 31 : +dt.slice(8, 10) || 1) <= D0; }
+        // The last month in the logs is compared over the same days (Gunkhaz, 31 Dec 2026): logged up to day 5, against days 1 to 5 of the earlier months.
+        var RUN = D0 < new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate(), SD = RUN && ry === ty && rm === tm, AV3 = '3-month average', AVH = AV3, refX = lab(ref);
+        function byDay(t) { return dayIn(t) <= D0; }
         var inc = W.map(function () { return 0; }), exp = inc.slice(), expB = inc.slice(), bud = inc.slice(), has = inc.map(function () { return false; }), crd = inc.slice(), invF = inc.slice(), TYP = {}, catBy = {}, incBy = {}, descBy = {}, bigX = null;
         [inc, exp, expB, crd, invF].forEach(function (a) { a.sd = a.slice(); }); // .sd: the same months, only the days up to today
         function add(a, i, v, sd) { a[i] += v; if (sd) a.sd[i] += v; }
@@ -3965,6 +3969,8 @@ class Component extends DCLogic {
         var rt = ratios(inc, exp, invF, expB), rs = ratios(inc.sd, exp.sd, invF.sd, expB.sd), net = rt.n, srA = rt.sr, buA = rt.bu; net.sd = rs.n; srA.sd = rs.sr; buA.sd = rs.bu;
         // 3-month average counts only months that have entries, so months before your first entry do not pull it down
         function avg3(a) { var s3 = 0, n3 = 0; for (var j = 8; j <= 10; j++) if (has[j]) { s3 += a[j]; n3++; } return n3 ? s3 / n3 : 0; }
+        // the months behind the average, by name and days: '1 – 5 Oct, Nov, Dec'
+        if (SD) { var m3n = [8, 9, 10].filter(function (j) { return has[j]; }).map(function (j) { return MS3t[+W[j].slice(5, 7) - 1]; }); refX = daySpan(ry, rm, D0); if (m3n.length) { AVH = (D0 > 1 ? '1 – ' + D0 : '1') + ' ' + m3n.join(', '); AV3 = 'average of ' + AVH; } }
         function cmp3(a) { return avg3(SD && a.sd ? a.sd : a); } // what the reference month is compared with
         function sum(a) { var s = 0; a.forEach(function (v) { s += v; }); return s; }
         function chg(now, base) { return Math.abs(base) > 0.0049 ? (now - base) / Math.abs(base) : 0; }
@@ -3979,7 +3985,7 @@ class Component extends DCLogic {
         // upGood: true when a rise is good (income), false when a rise is bad (spending)
         function tile(label, vals, show, fmtV, upGood, note, isPct) {
           var now = vals[N - 1], a3 = cmp3(vals), c = isPct ? now - a3 : chg(now, a3), good = upGood ? c >= 0 : c <= 0, none = !isPct && Math.abs(a3) <= 0.0049 && Math.abs(now) > 0.0049, flat = Math.abs(c) < 0.0005;
-          var ctext = none ? 'No data for ' + AV3 : flat ? 'Same as the ' + AV3 : (c > 0 ? '▲ ' : '▼ ') + (isPct ? fN(Math.abs(c) * 100, 2) + ' points' : pct(Math.abs(c))) + ' vs ' + AV3 + ' ' + fmtV(!upGood && !isPct ? -a3 : a3);
+          var ctext = none ? 'No data for ' + AVH : flat ? 'Same as the ' + AV3 : (c > 0 ? '▲ ' : '▼ ') + (isPct ? fN(Math.abs(c) * 100, 2) + ' points' : pct(Math.abs(c))) + ' vs ' + AV3 + ' ' + fmtV(!upGood && !isPct ? -a3 : a3);
           return Object.assign({ label: label, vals: vals, val: fmtV(show), cls: 'kv' + sg(show), chg: ctext, chgCls: 'trchg' + (flat ? '' : good ? ' pos' : ' neg'), note: note, a3: a3, now: now, c: c, isPct: isPct, upGood: upGood, fmtV: fmtV }, spark(vals, avg3(vals)));
         }
         var fmc = function (v) { return fm(v, mc); }, fpc = function (v) { return pct(v); };
@@ -4020,7 +4026,7 @@ class Component extends DCLogic {
             o.N = o.I - o.E - o.V; o.SR = o.I > 0 ? o.N / o.I : 0; o.BU = o.B > 0 ? o.EB / o.B : 0;
             var mmE = (y) + '-' + pad(Math.max(cm, 0) + 1) + '-' + (cut ? pad(D0) : '31'), nw = 0, lq = 0; balances(mmE, 0, D.g).forEach(function (x) { nw += x.idr; if ((x.type === 'Cash' || x.type === 'Bank') && x.idr > 0) lq += x.idr; }); o.NW = nw; o.LQ = lq; return o; }
           YC = { Y: Y, PY: Y - 1, cur: agg(Y), prv: agg(Y - 1, sdY), full: sdY ? agg(Y - 1) : null, span: span, part: part, sd: sdY }; YC.full = YC.full || YC.prv;
-          YC.none = cm < 0 ? Y + ' has not started' : ''; YC.lab = span + Y; YC.flab = span + (Y - 1); YC.plab = sdY ? daySpan(cm) + ' ' + (Y - 1) : YC.flab; YC.none = YC.none || 'No data for ' + YC.plab;
+          YC.none = cm < 0 ? Y + ' has not started' : ''; YC.lab = span + Y; YC.xlab = sdY || part ? daySpan(Y, cm, sdY ? D0 : 31, true) : String(Y); YC.flab = span + (Y - 1); YC.plab = sdY || part ? daySpan(Y - 1, cm, sdY ? D0 : 31, true) : YC.flab; YC.none = YC.none || 'No data for ' + YC.plab;
         })();
         if (YR) (function () {
           var c = YC.cur, p = YC.prv, pairs = [[c.E, p.E], [c.I, p.I], [c.C, p.C], [c.V, p.V], [c.N, p.N], [c.SR, p.SR], [c.BU, p.BU], [c.N, p.N], [c.NW, p.NW], [c.LQ, p.LQ]];
@@ -4059,7 +4065,6 @@ class Component extends DCLogic {
         (function () {
           var Z = 0.0049, tn = function (v) { return v < -Z ? 'neg' : v > Z ? 'pos' : ''; }, Y = ry, M0 = rm, yr = !D.custom && st.month === 12;
           function budOf(y, m) { var sb = setFor(MAIN, y, m, D.g); if (!sb) budCats.forEach(function (c) { sb += setFor(c, y, m, D.g); }); return sb; }
-          function dim(y, m) { return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
           var n, now, py, pm, curA, prvA, budA = [], B, axis, tipT, curL, prvL, unit;
           if (yr) { Y = st.year; n = 12; now = Y === ty ? tm + 1 : (Y > ty ? 0 : 12); py = Y - 1; curL = String(Y); prvL = String(py); unit = 'month'; }
           else { n = dim(Y, M0); now = Y === ty && M0 === tm ? D0 : ((Y < ty || (Y === ty && M0 < tm)) ? n : 0); pm = M0 ? M0 - 1 : 11; py = M0 ? Y : Y - 1; curL = MS3t[M0]; prvL = MS3t[pm]; unit = 'day'; }
@@ -4075,10 +4080,10 @@ class Component extends DCLogic {
           var pace = now ? paceA[now - 1] : 0, over = useB && spent > pace + Z;
           var span = yr ? (now >= 12 ? curL : monSpan(Math.max(0, now - 1)) + ' ' + Y) : curL + ' ' + Y;
           out.ovPace = [
-            { k: 'Spent so far', v: fm(-spent, mc), c: 'ovpv ' + tn(-spent), s: now ? (yr ? (now >= 12 ? 'Whole year' : monSpan(now - 1)) : (early ? 'Before 1 ' + MS3t[M0] : now >= n ? 'Whole month' : 'Day ' + now + ' of ' + n)) + bOnly : 'Not started', sc: '' },
+            { k: 'Spent so far', v: fm(-spent, mc), c: 'ovpv ' + tn(-spent), s: now ? (yr ? (now >= 12 && !YC.sd ? 'Whole year' : YC.xlab) : (early ? 'Before 1 ' + MS3t[M0] : now >= n ? 'Whole month' : daySpan(Y, M0, now))) + bOnly : 'Not started', sc: '' },
             { k: 'Budget', v: useB ? fm(B, mc) : '–', c: 'ovpv', s: useB ? (over ? 'Ahead of pace' : 'Within pace') : 'No budget set', sc: useB ? (over ? 'neg' : 'pos') : '' },
             { k: 'Left', v: useB ? fm(left, mc) : '–', c: 'ovpv ' + (useB ? tn(left) : ''), s: useB && now < n && left > Z ? fm(left / rest, mc) + ' a ' + unit : (useB && left < -Z ? 'Over budget' : ''), sc: useB && left < -Z ? 'neg' : '' },
-            { k: prvL + (yr && !(YC && YC.sd) ? ', same months' : ', same days'), v: prvHas && now ? fm(-prvSame, mc) : '–', c: 'ovpv ' + (prvHas && now ? tn(-prvSame) : ''), s: prvHas && prvSame > Z ? (Math.abs(spent / prvSame - 1) < 0.0005 ? 'Same' : (spent > prvSame ? '▲ ' : '▼ ') + pct(Math.abs(spent / prvSame - 1))) : (prvHas ? '' : 'No data'), sc: prvHas && prvSame > Z && Math.abs(spent / prvSame - 1) >= 0.0005 ? (spent > prvSame ? 'neg' : 'pos') : '' }];
+            { k: yr ? (now ? YC.plab : prvL) : (now && Math.min(now, pn) < pn ? daySpan(py, pm, now) : prvL + ' ' + py), v: prvHas && now ? fm(-prvSame, mc) : '–', c: 'ovpv ' + (prvHas && now ? tn(-prvSame) : ''), s: prvHas && prvSame > Z ? (Math.abs(spent / prvSame - 1) < 0.0005 ? 'Same' : (spent > prvSame ? '▲ ' : '▼ ') + pct(Math.abs(spent / prvSame - 1))) : (prvHas ? '' : 'No data'), sc: prvHas && prvSame > Z && Math.abs(spent / prvSame - 1) >= 0.0005 ? (spent > prvSame ? 'neg' : 'pos') : '' }];
           out.ovKeyFigs = out.ovPace.map(function (x, i) { return { label: i === 0 && bOnly ? 'Spent, budgeted only' : x.k, value: x.v, vcls: 'kval ' + x.c.replace('ovpv', '').trim(), sub: x.s }; });
           // chart: lines in a 1200-wide box, one column per day (month) for the hover
           var T0 = 24, PH = 250, HT = T0 + PH + 4, hi = 0, px = function (v) { return v.toFixed(1) + 'px'; }, L = Math.max(n, pn);
@@ -4112,16 +4117,16 @@ class Component extends DCLogic {
         // Expenses and Income cards (Gunkhaz, 26 Dec 2026): top 8 categories with share and change. A month vs the 3 months before;
         // with Full year chosen, the year vs last year (a year still running vs the same months of last year)
         function wmMake(by, isE) {
-          var o = {}, Y = st.year, yr = !D.custom && st.month === 12, rows, tot, prevTot = 0, m3 = (SD ? 'the same days of ' : '') + 'the 3 months before';
+          var o = {}, Y = st.year, yr = !D.custom && st.month === 12, rows, tot, prevTot = 0, m3 = AVH === AV3 ? 'the 3 months before' : 'the ' + AV3;
           if (!yr) { rows = Object.keys(by).map(function (c) { var a = by[c]; return { c: c, now: a[11], a3: cmp3(a), f: avg3(a) }; }); tot = isE ? exp[11] : inc[11];
-            o.desc = (isE ? 'Top spending in ' : 'Income in ') + lab(ref) + ', vs ' + m3 + '.'; o.desc2 = lab(ref) + ' by category, vs ' + m3 + '.'; prevTot = cmp3(isE ? exp : inc); o.head = ['Category', lab(ref), AV3, 'Change', 'Share']; o.cmp = AV3; }
+            o.desc = (isE ? 'Top spending in ' : 'Income in ') + refX + ', vs ' + m3 + '.'; o.desc2 = refX + ' by category, vs ' + m3 + '.'; prevTot = cmp3(isE ? exp : inc); o.head = ['Category', refX, AVH, 'Change', 'Share']; o.cmp = AV3; }
           else { var cm = Y === ty ? tm : (Y > ty ? -1 : 11), cur = {}, prv = {}, prf = {}; tot = 0;
             d.tx.forEach(function (t) { if (t[2] !== (isE ? 'Expense' : 'Income') || (D.g !== 'All' && t[13] !== D.g)) return; var k = String(t[D.di] || ''), y = +k.slice(0, 4), m = +k.slice(5, 7) - 1; if (m > cm) return;
               var c = t[5] || 'Uncategorized', v = isE ? -t[12] : t[12]; if (y === Y) { cur[c] = (cur[c] || 0) + v; tot += v; } else if (y === Y - 1) { prf[c] = (prf[c] || 0) + v; if (YC.sd && m === cm && !byDay(t)) return; prv[c] = (prv[c] || 0) + v; prevTot += v; } });
             rows = Object.keys(cur).map(function (c) { return { c: c, now: cur[c], a3: prv[c] || 0, f: prf[c] || 0 }; });
-            var part = cm >= 0 && cm < 11, span = part ? monSpan(cm) + ' ' : '', py = String(Y - 1), sm = YC.sd ? 'the same days of ' : part ? 'the same months of ' : '';
-            o.desc = (isE ? 'Top spending in ' : 'Income in ') + span + Y + ', vs ' + sm + py + (prevTot > 0.0049 || YC.full.has ? '.' : ' (no data).'); o.desc2 = span + Y + ' by category, vs ' + sm + py + (prevTot > 0.0049 || YC.full.has ? '.' : ' (no data).');
-            if (cm < 0) { o.desc = o.desc2 = YC.none + '.'; o.none = YC.none; } o.head = ['Category', span + Y, YC.plab, 'Change', 'Share']; o.cmp = YC.plab; }
+            var part = cm >= 0 && cm < 11, span = part ? monSpan(cm) + ' ' : '', py = String(Y - 1);
+            o.desc = (isE ? 'Top spending in ' : 'Income in ') + YC.xlab + ', vs ' + YC.plab + (prevTot > 0.0049 || YC.full.has ? '.' : ' (no data).'); o.desc2 = YC.xlab + ' by category, vs ' + YC.plab + (prevTot > 0.0049 || YC.full.has ? '.' : ' (no data).');
+            if (cm < 0) { o.desc = o.desc2 = YC.none + '.'; o.none = YC.none; } o.head = ['Category', YC.xlab, YC.plab, 'Change', 'Share']; o.cmp = YC.plab; }
           rows = rows.filter(function (x) { return x.now > 0.0049; }).sort(function (a, b) { return b.now - a.now; }); if (!st.wide.ie) rows = rows.slice(0, 8); /* expanded: every category (Gunkhaz, 27 Dec 2026) */
           var bmx = 0; rows.forEach(function (x) { bmx = Math.max(bmx, x.now, x.a3); }); /* bars and the comparison tick share one scale (Gunkhaz, 30 Dec 2026) */
           var sgn = isE ? -1 : 1; // spending shows as negative, income as positive; a rise in spending is bad, a rise in income is good
@@ -4135,20 +4140,20 @@ class Component extends DCLogic {
         (function () { var on = !!st.wide.ie, I = wmI.totN, E = wmE.totN, L = I - E, cmpL = wmE.cmp;
           out.ieCls = 'card wmcard iecard' + (on ? ' wide' : ''); out.ieWideOn = on ? 'true' : 'false'; out.ieWideLabel = (on ? 'Shrink ' : 'Expand ') + 'income and expenses';
           out.ieWideD = on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'; out.ieOnWide = function () { var o = Object.assign({}, self.state.wide); o.ie = !o.ie; self.setState({ wide: o }); };
-          function vs(now, prev, isE) { if (!(prev > 0.0049)) return { t: wmE.none || 'No data for ' + cmpL, c: '' }; var c = (now - prev) / prev; if (Math.abs(c) < 0.0005) return { t: 'Same as ' + cmpL, c: '' }; return { t: (c > 0 ? '▲ ' : '▼ ') + pct(Math.abs(c)) + ' vs ' + cmpL, c: (c > 0) === !isE ? 'pos' : 'neg' }; }
+          function vs(now, prev, isE) { if (!(prev > 0.0049)) return { t: wmE.none || 'No data for ' + cmpL.replace('average of ', ''), c: '' }; var c = (now - prev) / prev; if (Math.abs(c) < 0.0005) return { t: 'Same as ' + (/^average/.test(cmpL) ? 'the ' : '') + cmpL, c: '' }; return { t: (c > 0 ? '▲ ' : '▼ ') + pct(Math.abs(c)) + ' vs ' + cmpL, c: (c > 0) === !isE ? 'pos' : 'neg' }; }
           var vi = vs(I, wmI.prevN, false), ve = vs(E, wmE.prevN, true);
           out.ieFigs = [{ k: 'Income', v: fm(I, mc), c: 'ovpv ' + sg(I).trim(), s: vi.t, sc: vi.c }, { k: 'Expenses', v: fm(-E, mc), c: 'ovpv ' + sg(-E).trim(), s: ve.t, sc: ve.c },
             { k: 'Net', v: fm(L, mc), c: 'ovpv ' + sg(L).trim(), s: 'Income − expenses', sc: '' }, { k: 'Spent', v: I > 0.0049 ? pct(E / I) : '–', c: 'ovpv' + (I > 0.0049 && E > I ? ' neg' : ''), s: 'Of income', sc: '' }];
-          out.ieDesc = wmE.desc2; out.ieCmp = cmpL; })();
+          out.ieDesc = wmE.desc2; out.ieCmp = cmpL.replace(/^a/, 'A'); })();
         Object.assign(out, { wmRows: wmE.rows, wmEmpty: wmE.empty, wmTot: wmE.tot, wmTotCls: wmE.totCls, wmDesc: wmE.desc, wmHead: wmE.head, wmCmp: wmE.cmp,
           imRows: wmI.rows, imEmpty: wmI.empty, imTot: wmI.tot, imTotCls: wmI.totCls, imDesc: wmI.desc, imHead: wmI.head, imCmp: wmI.cmp });
         var mvMax = 0; mv.forEach(function (x) { mvMax = Math.max(mvMax, Math.abs(x.d)); });
         out.trMoves.forEach(function (r) { r.barSt = 'width:' + (mvMax > 0 ? Math.max(2, Math.abs(r.raw.d) / mvMax * 100) : 0).toFixed(1) + '%;background:' + (r.raw.d < 0 ? 'var(--inc)' : 'var(--exp)'); r.tip = r.label + ': ' + r.now + ' vs ' + AV3 + ' ' + r.avg; });
         out.trWin = lab(W[0]) + ' – ' + lab(ref);
-        out.trValH = YR ? YC.lab : lab(ref); out.trAvgH = YR ? YC.plab : AV3; out.trDesc = YR ? (/not started$/.test(YC.none) ? YC.none + '.' : YC.lab + ' vs ' + (YC.sd ? 'the same days of ' : YC.part ? 'the same months of ' : '') + YC.PY + '.') : 'Last 12 months vs the ' + AV3 + '.';
+        out.trValH = YR ? YC.lab : lab(ref); out.trValX = YR ? YC.xlab : refX; out.trAvgH = YR ? YC.plab : AVH; out.trDesc = YR ? (/not started$/.test(YC.none) ? YC.none + '.' : YC.xlab + ' vs ' + YC.plab + '.') : SD ? refX + ' vs the ' + AV3 + '.' : 'Last 12 months vs the ' + AV3 + '.';
         out.trRef = lab(ref);
         out.trSub = 'Last 12 months to ' + lab(ref) + ' · ' + D.viewLabel + ' · ' + D.g + ' · ' + mc;
-        out.trMoveHead = ['Category', lab(ref), AV3, 'Change', 'Change %'];
+        out.trMoveHead = ['Category', lab(ref), AVH, 'Change', 'Change %'];
         out.trRows = [{ label: 'Income', arr: inc }, { label: 'Expense', arr: exp.map(function (v) { return -v; }) }, { label: 'Investment', arr: invF }, { label: 'Net cash flow', arr: net, net: true }, { label: 'Budget set', arr: bud, plain: true }, { label: 'Credit spending', arr: crd.map(function (v) { return -v; }) }, { label: 'Savings rate (after investment)', arr: srA, isPct: true }];
         out.trMonths = W.map(lab); out.trFirst = lab(W[0]);
         out.trFoot = [{ k: '12-month income', v: fm(sum(inc), mc), cls: 'mrow' + (sum(inc) > 0.0049 ? ' inc' : '') }, { k: '12-month expense', v: fm(-sum(exp), mc), cls: 'mrow' + (sum(exp) > 0.0049 ? ' exp' : '') }, { k: 'Average a month', v: fm(sum(net) / N, mc), cls: 'mnet' + sg(sum(net)) }];
@@ -4164,12 +4169,12 @@ class Component extends DCLogic {
         if (YR) { var yc = YC.cur, yp = YC.prv; ec = yp.has ? chg(yc.E, yp.E) : 0; ups = wmE.rows.filter(function (r) { return r.raw.a3 > 0.0049 && r.raw.now - r.raw.a3 > 0.0049; }).sort(function (a, b) { return (b.raw.now - b.raw.a3) - (a.raw.now - a.raw.a3); }).slice(0, 3).map(function (r) { return r.label + ' +' + fm(r.raw.now - r.raw.a3, mc); }); }
         A = 'Spending';
         if (YR) tip(ec > 0.1 ? 'warn' : 'good', !YC.prv.has ? 'Spent ' + fm(YC.cur.E, mc) : ec > 0.1 ? 'Spending up ' + pct(ec) : ec < -0.1 ? 'Spending down ' + pct(-ec) : 'Spending steady', ['Spent ' + fm(YC.cur.E, mc) + ' in ' + YC.lab, YC.prv.has ? YC.plab + ': ' + fm(YC.prv.E, mc) : YC.none, ec > 0.1 && ups.length ? 'Biggest rises: ' + ups.join(', ') : '', ec > 0.1 ? 'Look at these categories first' : ''], fm(-YC.cur.E, mc), sg(-YC.cur.E).trim());
-        else tip(ec > 0.1 ? 'warn' : 'good', ec > 0.1 ? 'Spending up ' + pct(ec) : ec < -0.1 ? 'Spending down ' + pct(-ec) : 'Spending steady', ['Spent ' + fm(exp[11], mc) + ' in ' + R0, AV3 + ' ' + fm(es, mc), ec > 0.1 && ups.length ? 'Biggest rises: ' + ups.join(', ') : '', ec > 0.1 ? 'Look at these categories first' : ''], fm(-exp[11], mc), sg(-exp[11]).trim());
+        else tip(ec > 0.1 ? 'warn' : 'good', ec > 0.1 ? 'Spending up ' + pct(ec) : ec < -0.1 ? 'Spending down ' + pct(-ec) : 'Spending steady', ['Spent ' + fm(exp[11], mc) + ' in ' + R0, AV3.replace(/^a/, 'A') + ' ' + fm(es, mc), ec > 0.1 && ups.length ? 'Biggest rises: ' + ups.join(', ') : '', ec > 0.1 ? 'Look at these categories first' : ''], fm(-exp[11], mc), sg(-exp[11]).trim());
         var i3 = avg3(inc), is3 = cmp3(inc), ic = chg(inc[11], is3);
         if (YR) { ic = YC.prv.has ? chg(YC.cur.I, YC.prv.I) : 0; }
         A = 'Income';
         if (YR) tip(ic < -0.1 ? 'warn' : 'good', !YC.prv.has ? 'Earned ' + fm(YC.cur.I, mc) : ic < -0.1 ? 'Income down ' + pct(-ic) : ic > 0.1 ? 'Income up ' + pct(ic) : 'Income steady', ['Earned ' + fm(YC.cur.I, mc) + ' in ' + YC.lab, YC.prv.has ? YC.plab + ': ' + fm(YC.prv.I, mc) : YC.none, ic > 0.1 ? 'Move the extra to savings or investments' : ''], fm(YC.cur.I, mc), sg(YC.cur.I).trim());
-        else tip(ic < -0.1 ? 'warn' : 'good', ic < -0.1 ? 'Income down ' + pct(-ic) : ic > 0.1 ? 'Income up ' + pct(ic) : 'Income steady', ['Earned ' + fm(inc[11], mc) + ' in ' + R0, AV3 + ' ' + fm(is3, mc), ic < -0.1 ? 'A payment may still be coming' : (ic > 0.1 ? 'Move the extra to savings or investments' : '')], fm(inc[11], mc), sg(inc[11]).trim());
+        else tip(ic < -0.1 ? 'warn' : 'good', ic < -0.1 ? 'Income down ' + pct(-ic) : ic > 0.1 ? 'Income up ' + pct(ic) : 'Income steady', ['Earned ' + fm(inc[11], mc) + ' in ' + R0, AV3.replace(/^a/, 'A') + ' ' + fm(is3, mc), ic < -0.1 ? 'A payment may still be coming' : (ic > 0.1 ? 'Move the extra to savings or investments' : '')], fm(inc[11], mc), sg(inc[11]).trim());
         // Budget against income and margin (pending reminder from 29 Nov 2026)
         var bSel = []; if (D.custom) { W.forEach(function (k, i) { if (k >= D.from.slice(0, 7) && k <= D.to.slice(0, 7)) bSel.push(k); }); } else if (st.month < 12) bSel = [st.year + '-' + pad(st.month + 1)]; else for (var bm = 0; bm < 12; bm++) bSel.push(st.year + '-' + pad(bm + 1));
         var over = [], overT = 0; budCats.forEach(function (c) { var set = 0; bSel.forEach(function (k) { set += setFor(c, +k.slice(0, 4), +k.slice(5, 7) - 1, D.g); }); if (!(set > 0)) return; var used = 0; D.txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === c) used -= t[12]; }); if (used - set > 0.0049) { over.push({ c: c, o: used - set }); overT += used - set; } });
@@ -4226,7 +4231,7 @@ class Component extends DCLogic {
         if (!(isT > 0.0049) || !isL.length) tip('info', YR ? 'No income in ' + YC.lab : 'No income in the last 3 months', ['Nothing to compare yet'], '0', '');
         else { var isTop = isL[0].v / isT; tip(isTop > 0.8 ? 'warn' : 'good', isTop > 0.8 ? 'Relies on ' + isL[0].k : 'Income from several sources', isL.slice(0, 3).map(function (x) { return x.k + ' ' + pct(x.v / isT); }).concat([YR ? YC.lab : 'Last 3 months to ' + R0, isTop > 0.8 ? 'Over 80% from one source: build a second income' : 'No source above 80%']), pct(isTop), ''); }
         A = 'Investments';
-        tip(D.invTot < -0.0049 ? 'warn' : 'good', D.invTot < -0.0049 ? 'Sales at a loss' : (D.invTot > 0.0049 ? 'Sales in profit' : 'No sales yet'), ['Sold positions returned ' + fm(D.invTot, mc) + ', ' + D.rangeLabel, YR ? 'Moved into brokers in ' + YC.lab + ': ' + fm(YC.cur.V, mc) : 'Moved into brokers in ' + R0 + ': ' + fm(invF[11], mc), YR ? (YC.prv.has ? YC.plab + ': ' + fm(YC.prv.V, mc) : '') : AV3 + ' ' + fm(cmp3(invF), mc), D.invTot < -0.0049 ? 'Review losing positions before buying more' : ''], fm(D.invTot, mc), sg(D.invTot).trim());
+        tip(D.invTot < -0.0049 ? 'warn' : 'good', D.invTot < -0.0049 ? 'Sales at a loss' : (D.invTot > 0.0049 ? 'Sales in profit' : 'No sales yet'), ['Sold positions returned ' + fm(D.invTot, mc) + ', ' + D.rangeLabel, YR ? 'Moved into brokers in ' + YC.lab + ': ' + fm(YC.cur.V, mc) : 'Moved into brokers in ' + R0 + ': ' + fm(invF[11], mc), YR ? (YC.prv.has ? YC.plab + ': ' + fm(YC.prv.V, mc) : '') : AV3.replace(/^a/, 'A') + ' ' + fm(cmp3(invF), mc), D.invTot < -0.0049 ? 'Review losing positions before buying more' : ''], fm(D.invTot, mc), sg(D.invTot).trim());
         var ORD = { bad: 0, warn: 1, info: 2, good: 3 }, TN = { bad: 'Act now', warn: 'Watch', info: 'Note', good: 'Good' };
         tips.forEach(function (t, i) { t.i = i; }); tips.sort(function (a, b) { return ORD[a.tone] - ORD[b.tone] || a.i - b.i; });
         tips.forEach(function (t) { t.text = t.pts.join('. ') + '.'; t.pts = t.pts.map(function (x) { return { t: x }; }); });
@@ -4570,7 +4575,7 @@ class Component extends DCLogic {
           if ((k === 'Where' || k === 'IE' || k === 'All') && out.wmRows) S.push({ title: 'Expenses', head: out.wmHead || ['Category', out.trRef, '3-month average', 'Change', 'Share'], rows: out.wmRows.map(function (r, ri) { return R([r.label, rc(r.amt, 'n neg'), rc(r.avg, r.avgCls), rc(r.chg.replace(/\u00a0/g, ' '), r.chgN), rc(r.share, 'n')], 'gold'); }).concat([R([rc('All spending', 'bl'), rc(out.wmTot, 'n neg b'), rc('', ''), rc('', ''), rc('100%', 'n b')], 'tot')]) });
           if ((k === 'Advisor' || k === 'All') && out.advTips) S.push({ title: 'Advisor', head: ['Aspect', 'Status', 'Tip', 'Detail', 'Figure'], rows: out.advTips.map(function (a) { return R([a.aspect, a.toneLabel, rc(a.title, 'bl'), rc(a.pts.map(function (q) { return '• ' + q.t; }).join('\n'), 'wr') /* Detail as bullets, one point per line (Gunkhaz, 26 Dec 2026) */, rc(a.fig, 'n' + tone(a.figCls))], 'gold'); }) });
           if ((k === 'Trends' || k === 'All') && out.trTiles) {
-            S.push({ title: 'Trends', head: ['Aspect', 'Metric', out.trValH || out.trRef, out.trAvgH || '3-month average', 'Change', 'Change %'], rows: (out.trShow || out.trTiles).map(function (t) { var dv = t.now - t.a3, good = t.upGood ? dv >= 0 : dv <= 0, tn = Math.abs(dv) < 0.0005 ? '' : (good ? ' pos' : ' neg'), inv = !t.upGood && !t.isPct, av = inv ? -t.a3 : t.a3, dc = inv ? -dv : dv; if (t.noPrev) return R([t.aspect, t.label, rc(t.val, 'n' + tone(t.cls)), rc('–', 'n'), rc('–', 'n'), rc('', 'n')], 'gold'); return R([t.aspect, t.label, rc(t.val, 'n' + tone(t.cls)), rc(t.isPct ? t.fmtV(av) : fm(av, mc2), 'n' + (t.label === 'Budget used' ? '' : (av < -0.0049 ? ' neg' : (av > 0.0049 ? ' pos' : '')))), rc(t.isPct ? (dv > 0 ? '+' : '') + fN(dv * 100, 2) + ' points' : (dc > 0 ? '+' : '') + fm(dc, mc2), 'n' + tn), rc(t.isPct ? '' : (dv > 0 ? '+' : '') + pct(t.c), 'n' + tn)], 'gold'); }) });
+            S.push({ title: 'Trends', head: ['Aspect', 'Metric', out.trValX || out.trRef, out.trAvgH || '3-month average', 'Change', 'Change %'], rows: (out.trShow || out.trTiles).map(function (t) { var dv = t.now - t.a3, good = t.upGood ? dv >= 0 : dv <= 0, tn = Math.abs(dv) < 0.0005 ? '' : (good ? ' pos' : ' neg'), inv = !t.upGood && !t.isPct, av = inv ? -t.a3 : t.a3, dc = inv ? -dv : dv; if (t.noPrev) return R([t.aspect, t.label, rc(t.val, 'n' + tone(t.cls)), rc('–', 'n'), rc('–', 'n'), rc('', 'n')], 'gold'); return R([t.aspect, t.label, rc(t.val, 'n' + tone(t.cls)), rc(t.isPct ? t.fmtV(av) : fm(av, mc2), 'n' + (t.label === 'Budget used' ? '' : (av < -0.0049 ? ' neg' : (av > 0.0049 ? ' pos' : '')))), rc(t.isPct ? (dv > 0 ? '+' : '') + fN(dv * 100, 2) + ' points' : (dc > 0 ? '+' : '') + fm(dc, mc2), 'n' + tn), rc(t.isPct ? '' : (dv > 0 ? '+' : '') + pct(t.c), 'n' + tn)], 'gold'); }) });
             S.push({ title: 'Monthly trend', fw: true, head: [''].concat(out.trMonths).concat(['Total']), rows: out.trRows.map(function (r) { var tot = 0; r.arr.forEach(function (v) { tot += v; }); if (r.isPct) { var ti = 0, tn2 = 0; out.trRows[0].arr.forEach(function (v) { ti += v; }); out.trRows.filter(function (x) { return x.net; }).forEach(function (x) { x.arr.forEach(function (v) { tn2 += v; }); }); tot = ti > 0 ? tn2 / ti : 0; } return R([rc(r.label, r.net ? 'bl' : '')].concat(r.arr.concat([tot]).map(function (v) { return rc(r.isPct ? pct(v) : fm(v, mc2), 'n' + (r.plain ? '' : (v < -0.0049 ? ' neg' : (v > 0.0049 ? ' pos' : '')))); })), r.net ? 'tot' : ''); }) });
           }
           // Executive Summary ends with the Advisor (Gunkhaz, 15 Dec 2026): no monthly summary, budget, income, expense, investment, fixed assets or balance sheet

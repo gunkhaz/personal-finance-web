@@ -2,18 +2,20 @@
 
 What changed on the live site, newest first. "Site commit" is the commit in this repository that holds that version, for rollback. Details of the app source are kept privately.
 
-## Live now, not yet a version
+## v2.410, 1 Jan 2027
 
-- Docs: change log updated (shorter texts, Full year names the year)
-- Tests: read the shorter sign-out and newer-data messages
-- Shorter texts on every page, in the reports and in the guide
-- Tests: expected text for the shorter spending limit
-- Advisor: shorter Full year spending limit, so it fits on one line
-- Dashboard: Full year names the year, not its months, and says when the year is not complete yet
-- Docs: change log updated (Dashboard follows log dates)
-- Dashboard: the dates in the logs decide, with exact dates on both sides
-- Docs: change log updated (next month's budget entries count once logged)
-- Dashboard: next month's budget entries count as soon as they are logged
+- Six ledgers joined into one Ledger page with a tab each
+- New Tools page (income and disbursement, split expenses, lot size, pay extra)
+- Folder tabs on Record, Planning, Watchlist and Tools
+- One dark top row with the pages, New entry and account, title beside the choices
+- Record: one year table with totals and chart, and a Comparison section (this year beside the two before, net worth per year, highlights)
+- Planning: recurring entries ready to log each month, goals, cash ahead, upcoming, fixed costs by month, suggested budget
+- Watchlist: price alerts
+- Entries behind a Record total
+- Log a shared bill
+- Saved copies of all data in Settings
+- Dashboard follows the dates in the logs and names both periods it compares
+- Shorter texts everywhere
 
 ## v2.400, 31 Dec 2026
 

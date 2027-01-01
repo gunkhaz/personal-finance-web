@@ -6,7 +6,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 - "Gunkhaz Finance" is back in the top row
 - Footer: trademark, creator and version on the left, a quote on the right
-- The tabs inside a page stay in view while scrolling, like the title and choices
+- The tabs inside a page stay in view while scrolling, like the title and choices; they turn into one flat bar
+- Record: table only, no more Bars and Heatmap views; the totals drawn on the chart come first, with its colours
 - Record: Comparison has its own tab, with its own report
 - Statement: a tab each for Overview, Balance sheet, Income statement and Cash flow
 - Charts in report previews and PDFs are drawn to the size of the page, so their text matches the tables

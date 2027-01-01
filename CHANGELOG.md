@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## v2.410, 1 Jan 2027
 
+Site commit: 13500ff
+
 - Six ledgers joined into one Ledger page with a tab each
 - New Tools page (income and disbursement, split expenses, lot size, pay extra)
 - Folder tabs on Record, Planning, Watchlist and Tools

@@ -4,6 +4,12 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Docs: change log updated (shorter texts, Full year names the year)
+- Tests: read the shorter sign-out and newer-data messages
+- Shorter texts on every page, in the reports and in the guide
+- Tests: expected text for the shorter spending limit
+- Advisor: shorter Full year spending limit, so it fits on one line
+- Dashboard: Full year names the year, not its months, and says when the year is not complete yet
 - Docs: change log updated (Dashboard follows log dates)
 - Dashboard: the dates in the logs decide, with exact dates on both sides
 - Docs: change log updated (next month's budget entries count once logged)

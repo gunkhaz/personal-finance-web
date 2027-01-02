@@ -4,6 +4,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Balance: Credit and Receivable cards removed, also from the report; the ledgers and totals stay
+- Dashboard: five tabs, Overview, Spending, Plan, Wealth and Investments, that sum up the other pages, each card with a button to its page and a report
 - The app opens on the Dashboard; a refresh stays on the page you were on
 - The title and choices are the same size on every page; on PC the tabs are icons, the open one with its name
 - No more dates in the card footers

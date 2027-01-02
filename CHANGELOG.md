@@ -6,7 +6,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 - "Gunkhaz Finance" is back in the top row
 - Footer: trademark, creator and version on the left, a quote on the right
-- The tabs inside a page stay in view while scrolling, like the title and choices; they turn into one flat bar
+- The tabs inside a page sit under the title, in one row with the choices, the open tab yellow; they stay in view while scrolling
+- No more description beside the page titles
 - Record: table only, no more Bars and Heatmap views; the totals drawn on the chart come first, with its colours
 - Record: the "Year record" tab is now "Monthly"
 - Record: Comparison has its own tab, with its own report

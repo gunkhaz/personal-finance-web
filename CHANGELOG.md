@@ -4,18 +4,18 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- The download button floats between New entry and Pages, on the ledgers too; on phone it is in the bottom bar
-- Reports: each tab starts on its own page, with its title and its own choices
-- Reports: charts, tables or both always shows; what a report does not have is greyed out
-- Reports are named after the page and the tab, or only the page when several tabs are printed
-- Ledgers: shorter search and no hover texts, so the totals have more room
-- Dashboard: no more links to other pages, and no main figures on Overview
-- Dashboard, Spending: each category shows its budget and what is left in Income and expenses, with net cash flow beside it; Spending pace also shows what was spent outside the budget; months and years are always compared with whole ones, also on Record
-- Dashboard, Wealth: what you own stands beside net worth; the new Investment section shows money put in, capital gain and loss, dividends, interest and the performance summary from the Watchlist
-- Record, Comparison: one chart with income, expense, what was saved and net worth per year, in place of the four charts; the change in % stands beside every year
-- The open tab is the page title, the tabs are icons on phone too; Dashboard > Overview is now Insights
-- The choices fill the header, with more room between them
+- Docs: change log updated (Planning and Tools renames, Recurring and Goals buttons, subscription dates)
+- Planning print keeps Annual Subscription; tests follow the new names
+- Planning: subscription start and end dates, counted only in the months they run
+- Tests: expected lines for the Planning and Tools renames
 - The Watchlist page is now called Portfolio; its tabs keep their names
+- Planning and Tools: renames, Recurring and Goals buttons, Tools buttons in the header
+- Joined with the floating download button and the new reports: tests and guide pictures to match
+- Record Comparison: one chart with income, expense, saved and net worth per year; months and years are always compared with whole ones
+- Change log: floating download button, reports per tab, ledger tool bar
+- The open tab is the page title and tabs are icons everywhere; Dashboard Overview is now Insights; Record Comparison as a card per year and a row per category; reports, guide pictures and tests to match
+- Floating download button, reports with a page and title per tab, shorter ledger search
+- Dashboard: links and main figures gone, budget in Income and expenses, net worth with what you own, investment results; Record Comparison: % for every year; wider choices in the header
 
 ## v2.500, 2 Jan 2027
 

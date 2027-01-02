@@ -15,6 +15,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 - Record, Comparison: one chart with income, expense, what was saved and net worth per year, in place of the four charts; the change in % stands beside every year
 - The open tab is the page title, the tabs are icons on phone too; Dashboard > Overview is now Insights
 - The choices fill the header, with more room between them
+- The Watchlist page is now called Portfolio; its tabs keep their names
 
 ## v2.500, 2 Jan 2027
 

@@ -4,6 +4,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- An expense set to Non-Budget is now also a one-time purchase, in place of the separate tick; earlier ones too
 - Investing watchlist: the last dividend per share (needs the new Google Sheet script)
 - Docs: change log updated (Lot size and Early repayment side panel, entry range)
 - Docs: change log updated (Lot size and Early repayment side panel)

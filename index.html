@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-aOFitLV736CjE8MOVn1eReNftbZ5EfkBvMt7Wy4vUSE=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-ZfZWRPo+CYigT7Hx7T0Dni7pRf1llvhVnA5sQcIAe98=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -3301,6 +3301,10 @@ class Component extends DCLogic {
     function brokerInst(kind, acct) { return onceEach(brokerRows(kind, acct).map(function (r) { return r[2]; })); }
     function acctsOf(types) { return allAccts.filter(function (a) { return types.indexOf(typeOf[a]) >= 0; }); }
     var excl = dbt.exclusion.map(function (r) { return r[0]; });
+    // Non-Budget and one-time purchase are one choice (Gunkhaz, 2 Jan 2027; for every older row too): an Expense without a budget month is out of the budget
+    // and out of Record's usual figures; the totals keep it. t[14] = ticked one-time before this, with a budget month: it stays in its budget.
+    var ONET = function (t) { return t[2] === 'Expense' && (!t[1] || !!t[14]); };
+    var NOBUD = function (t) { return excl.indexOf(t[5]) >= 0 || (t[2] === 'Expense' && !t[1]); }; // not counted as budget used: a left-out category, or a Non-Budget purchase
     var expList = dbt.expense.map(function (r) { return r[0]; }).filter(Boolean);
     var incList = dbt.income.map(function (r) { return r[0]; }).filter(Boolean);
     var curList = dbt.currency.map(function (r) { return r[0]; }).filter(Boolean);
@@ -3516,9 +3520,9 @@ class Component extends DCLogic {
       var BUDS = ['All'].concat(budCats), budCat = BUDS[st.budIdx % BUDS.length], budItems = [];
       function setRange(c) { var s = 0; mlist.forEach(function (p) { s += setFor(c, p[0], p[1], g); }); return s; }
       if (budCat === 'All') {
-        budCats.forEach(function (c) { var used = 0; txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === c) used -= t[12]; }); budItems.push({ label: c, set: setRange(c), used: used }); });
+        budCats.forEach(function (c) { var used = 0; txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === c && !NOBUD(t)) used -= t[12]; }); budItems.push({ label: c, set: setRange(c), used: used }); });
       } else {
-        dbt.sub.forEach(function (r) { if (r[0] === 'Expense' && r[1] === budCat) { var used = 0; txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === budCat && t[6] === r[2]) used -= t[12]; }); budItems.push({ label: r[2], set: 0, used: used }); } });
+        dbt.sub.forEach(function (r) { if (r[0] === 'Expense' && r[1] === budCat) { var used = 0; txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === budCat && t[6] === r[2] && !NOBUD(t)) used -= t[12]; }); budItems.push({ label: r[2], set: 0, used: used }); } });
       }
       if (st.budSort) budItems.sort(function (a, b) { return b.used - a.used; });
       var bmax = 1, sSet = 0, sUsed = 0;
@@ -4087,7 +4091,7 @@ class Component extends DCLogic {
       out.msumAllOn = !D.custom && st.month === 12 ? 'true' : 'false';
       (function () {
         var dEx = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], dUse = dEx.slice();
-        d.tx.forEach(function (t) { var x = t[D.di] || ''; if (t[2] !== 'Expense' || x.slice(0, 4) !== ys || (D.g !== 'All' && t[13] !== D.g)) return; var mi = +x.slice(5, 7) - 1; dEx[mi] += t[12]; if (excl.indexOf(t[5]) < 0) dUse[mi] += t[12]; });
+        d.tx.forEach(function (t) { var x = t[D.di] || ''; if (t[2] !== 'Expense' || x.slice(0, 4) !== ys || (D.g !== 'All' && t[13] !== D.g)) return; var mi = +x.slice(5, 7) - 1; dEx[mi] += t[12]; if (!NOBUD(t)) dUse[mi] += t[12]; });
         var dRem = mBud.map(function (v, i) { return v + dUse[i]; }), dNet = mInc.map(function (v, i) { return v + dEx[i]; }); // minus investment below
         // Net invested (Gunkhaz, 2 Dec 2026): money moved into broker accounts minus money taken out (transfers, so cash flow keeps the Transfer scheme)
         var BT = {}; D.balAll.forEach(function (x) { BT[x.a] = x.type; }); var dInv = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -4337,7 +4341,7 @@ class Component extends DCLogic {
           if (t[2] === 'Expense' && isCrd(t[4])) add(crd, i, -t[12]);
           if (t[2] === 'Income') { add(inc, i, t[12]); add(catArr(incBy, t[5] || 'Uncategorized'), i, t[12]); }
           else if (t[2] === 'Expense') {
-            add(exp, i, -t[12]); if (excl.indexOf(t[5]) < 0) add(expB, i, -t[12]); /* Left out of budget (Settings) is not counted as budget used (Gunkhaz, 24 Dec 2026) */ var c = t[5] || 'Uncategorized'; add(catArr(catBy, c), i, -t[12]);
+            add(exp, i, -t[12]); if (!NOBUD(t)) add(expB, i, -t[12]); /* Left out of budget (Settings) is not counted as budget used (Gunkhaz, 24 Dec 2026) */ var c = t[5] || 'Uncategorized'; add(catArr(catBy, c), i, -t[12]);
             if (i >= 9) { var ds = String(t[7] || '').trim(); if (ds) { var o = descBy[ds] = descBy[ds] || { n: [0, 0, 0], cat: c }; o.n[i - 9] -= t[12]; } }
             if (i === 11 && (!bigX || t[12] < bigX[12])) bigX = t;
           }
@@ -4398,7 +4402,7 @@ class Component extends DCLogic {
               if (t[2] === 'Income' || t[2] === 'Expense') o.has = true;
               if (t[2] === 'Transfer' && TYP[t[4]] === 'Broker' && TYP[t[6]] !== 'Broker') o.V += t[12];
               if (t[2] === 'Income') o.I += t[12];
-              else if (t[2] === 'Expense') { o.E -= t[12]; if (excl.indexOf(t[5]) < 0) o.EB -= t[12]; if (isCrd(t[4])) o.C -= t[12]; if (!o.big || t[12] < o.big[12]) o.big = t; } });
+              else if (t[2] === 'Expense') { o.E -= t[12]; if (!NOBUD(t)) o.EB -= t[12]; if (isCrd(t[4])) o.C -= t[12]; if (!o.big || t[12] < o.big[12]) o.big = t; } });
             for (var m = 0; m <= last; m++) { var sb = setFor(MAIN, y, m, D.g); if (!sb) budCats.forEach(function (c) { sb += setFor(c, y, m, D.g); }); o.B += sb; }
             o.N = o.I - o.E - o.V; o.SR = o.I > 0 ? o.N / o.I : 0; o.BU = o.B > 0 ? o.EB / o.B : 0;
             var mmE = (y) + '-' + pad(Math.max(last, 0) + 1) + '-31', nw = 0, lq = 0; balances(mmE, 0, D.g).forEach(function (x) { nw += x.idr; if ((x.type === 'Cash' || x.type === 'Bank') && x.idr > 0) lq += x.idr; }); o.NW = nw; o.LQ = lq; return o; }
@@ -4448,7 +4452,7 @@ class Component extends DCLogic {
           var useB = false; if (yr) { B = 0; for (var m = 0; m < 12; m++) { budA.push(budOf(Y, m)); B += budA[m]; } } else B = budOf(Y, M0); useB = B > Z;
           // spending counted the same way as Budget used when a budget is set (left-out categories skipped), otherwise all expenses
           function sumBy(y, m, len) { var a = []; for (var i = 0; i < len; i++) a.push(0);
-            d.tx.forEach(function (t) { if (t[2] !== 'Expense' || (D.g !== 'All' && t[13] !== D.g) || (useB && excl.indexOf(t[5]) >= 0)) return; var k = String(t[D.di] || ''), ky = +k.slice(0, 4), km = +k.slice(5, 7) - 1; if (ky !== y) return;
+            d.tx.forEach(function (t) { if (t[2] !== 'Expense' || (D.g !== 'All' && t[13] !== D.g) || (useB && NOBUD(t))) return; var k = String(t[D.di] || ''), ky = +k.slice(0, 4), km = +k.slice(5, 7) - 1; if (ky !== y) return;
               if (yr) { a[km] -= t[12]; return; } if (km !== m) return; var dt = String(t[0] || ''), dd = +dt.slice(8, 10) || 1; if (dt.slice(0, 7) < k.slice(0, 7)) dd = 1; else if (dt.slice(0, 7) > k.slice(0, 7)) dd = len; a[Math.min(len, dd) - 1] -= t[12]; });
             var r = 0; return a.map(function (v) { r += v; return r; }); }
           curA = sumBy(Y, M0, n); var pn = yr ? 12 : dim(py, pm); prvA = sumBy(py, yr ? 0 : pm, pn);
@@ -4505,12 +4509,12 @@ class Component extends DCLogic {
             o.desc = (isE ? 'Top spending in ' : 'Income in ') + YC.xlab + ', vs ' + YC.plab + (prevTot > 0.0049 || YC.full.has ? '.' : ' (no data).'); o.desc2 = YC.xlab + ' vs ' + YC.plab + (prevTot > 0.0049 || YC.full.has ? '.' : ' (no data).');
             if (cm < 0) { o.desc = o.desc2 = YC.none + '.'; o.none = YC.none; } o.head = ['Category', YC.xlab, YC.plab, 'Change', 'Share']; o.cmp = YC.plab; }
           // the budget of each category stands on its expense line; a category with a budget and no spending is listed too (Gunkhaz, 2 Jan 2027)
-          var bOf = {}, anyB = false; if (isE) { var bms = yr ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [st.month]; if (!D.custom) budCats.forEach(function (c) { if (excl.indexOf(c) >= 0) return; var v = 0; bms.forEach(function (m) { v += setFor(c, Y, m, D.g); }); if (v > 0.0049) { bOf[c] = v; anyB = true; } });
+          var bOf = {}, nbOf = {}, anyB = false; if (isE) { /* Non-Budget purchases inside a category don't use its budget */ d.tx.forEach(function (t) { if (t[2] !== 'Expense' || excl.indexOf(t[5]) >= 0 || !NOBUD(t) || (D.g !== 'All' && t[13] !== D.g)) return; var k = String(t[D.di] || ''); if (yr ? +k.slice(0, 4) === Y && +k.slice(5, 7) - 1 <= (cm < 0 ? 11 : cm) : k.slice(0, 7) === W[11]) nbOf[t[5]] = (nbOf[t[5]] || 0) - t[12]; }); var bms = yr ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [st.month]; if (!D.custom) budCats.forEach(function (c) { if (excl.indexOf(c) >= 0) return; var v = 0; bms.forEach(function (m) { v += setFor(c, Y, m, D.g); }); if (v > 0.0049) { bOf[c] = v; anyB = true; } });
             Object.keys(bOf).forEach(function (c) { if (!rows.some(function (x) { return x.c === c; })) rows.push({ c: c, now: 0, a3: 0, f: 0 }); }); }
           rows = rows.filter(function (x) { return x.now > 0.0049 || bOf[x.c]; }).sort(function (a, b) { return b.now - a.now; }); // every category: the card no longer expands
           var bmx = 0; rows.forEach(function (x) { bmx = Math.max(bmx, x.now, x.a3); }); /* bars and the comparison tick share one scale (Gunkhaz, 30 Dec 2026) */
           var sgn = isE ? -1 : 1; // spending shows as negative, income as positive; a rise in spending is bad, a rise in income is good
-          o.rows = rows.map(function (x) { var ch = x.a3 > 0.0049 ? (x.now - x.a3) / x.a3 : null, flat = ch != null && Math.abs(ch) < 0.005, bad = isE ? (ch == null || ch > 0) : (ch != null && ch < 0), B = bOf[x.c], lf = B - x.now; if (ch == null && x.f > 0.0049 || x.now <= 0.0049) flat = true;
+          o.rows = rows.map(function (x) { var ch = x.a3 > 0.0049 ? (x.now - x.a3) / x.a3 : null, flat = ch != null && Math.abs(ch) < 0.005, bad = isE ? (ch == null || ch > 0) : (ch != null && ch < 0), B = bOf[x.c], lf = B - x.now + (nbOf[x.c] || 0); if (ch == null && x.f > 0.0049 || x.now <= 0.0049) flat = true;
             return { label: x.c, amt: fm(sgn * x.now, mc), amtCls: isE ? 'neg' : 'pos', share: pct(tot > 0 ? x.now / tot : 0), avg: fm(sgn * x.a3, mc), avgCls: 'n' + sg(sgn * x.a3), bud: B ? (lf < -0.0049 ? 'Over budget ' : 'Left ') + fm(lf, mc) + ' of ' + fm(B, mc) : isE && anyB ? (excl.indexOf(x.c) >= 0 ? 'Not in budget' : 'No budget') : '', budC: 'wmbl' + (B ? (lf < -0.0049 ? ' neg' : ' pos') : ''), budSet: B || 0, budLeft: B ? lf : 0, chg: ch == null ? (x.f > 0.0049 || x.now <= 0.0049 ? '–' : 'New') : /* '–': paid before, only later in the month */ flat ? 'Same' : (ch > 0 ? '▲\u00a0' : '▼\u00a0') + pct(Math.abs(ch)), chgCls: 'wmchip' + (flat ? ' flat' : bad ? ' up' : ' dn'), chgN: 'n' + (flat ? '' : bad ? ' neg' : ' pos'),
               bar: 'width:' + (bmx > 0 && x.now > 0.0049 ? Math.max(2, x.now / bmx * 100) : 0).toFixed(1) + '%' + (isE ? '' : ';background:var(--inc)'), tick: x.a3 > 0.0049 && bmx > 0 ? 'left:' + Math.min(99.4, x.a3 / bmx * 100).toFixed(1) + '%' : 'display:none', raw: x }; });
           o.hasBud = anyB; o.empty = !rows.length; o.totN = tot; o.prevN = prevTot; o.tot = fm(sgn * tot, mc); o.totCls = 'wmtot' + sg(sgn * tot); return o;
@@ -4561,7 +4565,7 @@ class Component extends DCLogic {
         else tip(ic < -0.1 ? 'warn' : 'good', ic < -0.1 ? 'Income down ' + pct(-ic) : ic > 0.1 ? 'Income up ' + pct(ic) : 'Income steady', ['Earned ' + fm(inc[11], mc) + ' in ' + R0, AV3.replace(/^a/, 'A') + ' ' + fm(is3, mc), ic < -0.1 ? 'A payment may still come' : (ic > 0.1 ? 'Save or invest the extra' : '')], fm(inc[11], mc), sg(inc[11]).trim());
         // Budget against income and margin (pending reminder from 29 Nov 2026)
         var bSel = []; if (D.custom) { W.forEach(function (k, i) { if (k >= D.from.slice(0, 7) && k <= D.to.slice(0, 7)) bSel.push(k); }); } else if (st.month < 12) bSel = [st.year + '-' + pad(st.month + 1)]; else for (var bm = 0; bm < 12; bm++) bSel.push(st.year + '-' + pad(bm + 1));
-        var over = [], overT = 0; budCats.forEach(function (c) { var set = 0; bSel.forEach(function (k) { set += setFor(c, +k.slice(0, 4), +k.slice(5, 7) - 1, D.g); }); if (!(set > 0)) return; var used = 0; D.txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === c) used -= t[12]; }); if (used - set > 0.0049) { over.push({ c: c, o: used - set }); overT += used - set; } });
+        var over = [], overT = 0; budCats.forEach(function (c) { var set = 0; bSel.forEach(function (k) { set += setFor(c, +k.slice(0, 4), +k.slice(5, 7) - 1, D.g); }); if (!(set > 0)) return; var used = 0; D.txR.forEach(function (t) { if (t[2] === 'Expense' && t[5] === c && !NOBUD(t)) used -= t[12]; }); if (used - set > 0.0049) { over.push({ c: c, o: used - set }); overT += used - set; } });
         over.sort(function (a, b) { return b.o - a.o; });
         A = 'Budget';
         if (over.length) tip('bad', over.length + (over.length === 1 ? ' category' : ' categories') + ' over budget', over.slice(0, 4).map(function (x) { return x.c + ' over by ' + fm(x.o, mc); }).concat([over.length > 4 ? (over.length - 4) + ' more over budget' : '', 'Cut back in ' + over[0].c + ' first']), fm(-overT, mc), 'neg');
@@ -4996,10 +5000,10 @@ class Component extends DCLogic {
       if (st.rCat === 0) keys = budCats.slice();
       else dbt.sub.forEach(function (r) { if (r[0] === 'Expense' && budCats.indexOf(r[1]) >= 0) keys.push(r[1] + ' › ' + r[2]); });
       function z12() { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }
-      var tot = z12(), usedCat = {};
+      var tot = z12(), usedCat = {}, hasNB = false;
       budCats.forEach(function (c) { usedCat[c] = z12(); });
       LTX.forEach(function (t) {
-        if (t[2] !== 'Expense' || excl.indexOf(t[5]) >= 0) return;
+        if (t[2] !== 'Expense') return; if (NOBUD(t)) { if (excl.indexOf(t[5]) < 0 && (rg === 'All' || t[13] === rg) && String(t[rdi] || '').slice(0, 4) === ry) hasNB = true; return; }
         if (rg !== 'All' && t[13] !== rg) return;
         var x = t[rdi] || '';
         if (x.slice(0, 4) !== ry) return;
@@ -5049,11 +5053,11 @@ class Component extends DCLogic {
       }
       var cbTxt = st.rView === 0 ? ', by budget month' : ', by transaction date';
       var incA = actual('Income', incList), expA = actual('Expense', expList);
-      var teRow = line('Total expense', tot, 'tot', 'bl'); if (excl.length) { teRow.cells[0].v = 'Total expense ('; teRow.cells[0].after = ')'; teRow.cells[0].rv = 'Total expense (excl. ' + excl.join(', ') + ')'; teRow.cells[0].cls = 'bl tbr'; teRow.cells[0].hasBadge = true; teRow.cells[0].badge = 'Without the categories marked with this icon'; } expA.rows.push(teRow);
+      var teRow = line('Total expense', tot, 'tot', 'bl'); if (excl.length) { teRow.cells[0].v = 'Total expense ('; teRow.cells[0].after = ')'; teRow.cells[0].rv = 'Total expense (excl. ' + excl.concat(hasNB ? ['Non-Budget'] : []).join(', ') + ')'; teRow.cells[0].cls = 'bl tbr'; teRow.cells[0].hasBadge = true; teRow.cells[0].badge = 'Without the categories marked with this icon' + (hasNB ? ' and Non-Budget purchases' : ''); } else if (hasNB) teRow.cells[0].v = 'Total expense (excl. Non-Budget)'; expA.rows.push(teRow);
       // Investment: money moved into broker accounts minus money taken out (Transfer rows: broker account, non-broker other side)
       var invM = z12(); LTX.forEach(function (t) { if (t[2] !== 'Transfer' || (rg !== 'All' && t[13] !== rg)) return; var x = t[rdi] || ''; if (x.slice(0, 4) !== ry) return; if (typeOf[t[4]] === 'Broker' && typeOf[t[6]] !== 'Broker') invM[+x.slice(5, 7) - 1] += +t[12] || 0; });
-      // One-time purchases (ticked in the entry form or the ledger, t[14]): the totals keep them, 'usual' figures show the same without them (Gunkhaz, 2 Jan 2027)
-      var oneM = z12(), hasOne = false; LTX.forEach(function (t) { if (t[2] !== 'Expense' || !t[14] || (rg !== 'All' && t[13] !== rg)) return; var x = String(t[rdi] || ''); if (x.slice(0, 4) !== ry || !isNum(t[12])) return; oneM[+x.slice(5, 7) - 1] -= t[12]; hasOne = true; });
+      // One-time purchases (expenses saved as Non-Budget, t[14]): the totals keep them, 'usual' figures show the same without them (Gunkhaz, 2 Jan 2027)
+      var oneM = z12(), hasOne = false; LTX.forEach(function (t) { if (!ONET(t) || (rg !== 'All' && t[13] !== rg)) return; var x = String(t[rdi] || ''); if (x.slice(0, 4) !== ry || !isNum(t[12])) return; oneM[+x.slice(5, 7) - 1] -= t[12]; hasOne = true; });
       var netCash = incA.tot.map(function (v, i) { return v + expA.tot[i] - invM[i]; });
       out.tables = [
         { wrap: 'flex: 1 1 100%', tcls: 'xt frz lw stbl', hasTitle: true, title: subMode ? 'Income by category and sub category' : 'Income by category', hasSub: true, sub: 'Income per month.', head: head('Income'), rows: incA.rows, ck: 'inc', cIt: incA.items, sIt: incA.subItems, hasNote: true, note: 'Income from your transactions' + cbTxt + '.', hasL2: true, note2: 'Green: money in.' },
@@ -6543,8 +6547,8 @@ class Component extends DCLogic {
     }
     // ---------- Ledgers ----------
     var LCFG = {
-      Log: { key: 'tx', t: ['Transaction', 'Log'], len: 15, // r[14]: 1 = one-time purchase (Gunkhaz, 2 Jan 2027)
-        cols: [['Transaction Date', 0, 'd'], ['Budget Period', 1, 'm'], ['Type', 2, 'tt'], ['Account List', 3], ['Account', 4, 'acct'], ['Category', 5], ['Sub Category', 6], ['Description', 7], ['Merchant', 8], ['Notes', 9], ['One-time', 14, 'ot', 0, 'fx'], ['($)', 10, 'cur'], ['Amount', 11, 'n']],
+      Log: { key: 'tx', t: ['Transaction', 'Log'], len: 15, // r[14]: 1 = ticked one-time with a budget month (only older rows)
+        cols: [['Transaction Date', 0, 'd'], ['Budget Period', 1, 'm'], ['Type', 2, 'tt'], ['Account List', 3], ['Account', 4, 'acct'], ['Category', 5], ['Sub Category', 6], ['Description', 7], ['Merchant', 8], ['Notes', 9], ['($)', 10, 'cur'], ['Amount', 11, 'n']],
         extra: [['Amount (' + MAINC + ')', 12, 'n', 1], ['Group', 13, '', 1, 'hid']] }, // the main currency's code, so the header is as short as Amount's (Gunkhaz, 5 Dec 2026)
       // Credit and Receivable show the same columns (Gunkhaz, 30 Nov 2026): Lump Sum Principal (typed) drives a Lump Sum's Next Payment and Remaining;
       // it and Current Interest (Excel Total Interest) are formula (fx) columns shown with the Formula button. Initial Billed Date is no longer shown.
@@ -6583,7 +6587,7 @@ class Component extends DCLogic {
     }
     function cellVal(r, c) {
       if (typeof c[1] === 'function') return c[1](r); // worked-out column given by its page (Budget tables)
-      if (c[2] === 'yn') return r[c[1]] ? 'Yes' : 'No'; if (c[2] === 'ot') return r[c[1]] ? 'Yes' : '';
+      if (c[2] === 'yn') return r[c[1]] ? 'Yes' : 'No';
       // coupon income on open positions: rate x value invested, per year and per month (Gunkhaz, 21 Dec 2026)
       if (c[1] === 'cv') return assetAt(r).val;
       if (c[1] === 'age') return Math.round(assetAt(r).yrs * 10) / 10;
@@ -6925,7 +6929,7 @@ class Component extends DCLogic {
       function monthOpts() { var ys = YEARS.slice(), y1 = Math.min.apply(null, ys) - 1, y2 = Math.max(Math.max.apply(null, ys), window.__pfNow().getFullYear()) + 1, o = []; for (var y = y2; y >= y1; y--) for (var m = 12; m >= 1; m--) o.push(opt(y + '-' + pad(m), MS[m - 1] + ' ' + y)); return o; }
       function lists(ty, col, rv) {
         if (cfg.lists) { var lx = cfg.lists(ty, col, rv); if (lx) return lx; }
-        if (ty === 'yn') return ['Yes', 'No']; if (ty === 'ot') return !rv[2] || rv[2] === 'Expense' ? ['No', 'Yes'] : ['No'];
+        if (ty === 'yn') return ['Yes', 'No'];
         if (name === 'Log') { var tt = rv[2] || '';
           if (col === 3) return tt === 'Transfer' ? ['From', 'To'] : accTypes;
           if (col === 4) return tt !== 'Transfer' && rv[3] ? acctsOf([rv[3]]) : pickAccts;
@@ -6947,18 +6951,18 @@ class Component extends DCLogic {
         return null;
       }
       var inCols = allCols.filter(function (c) { return c[3] !== 1 && typeof c[1] === 'number'; });
-      function toDraft(row) { var v = {}; inCols.forEach(function (c) { var x = row ? row[c[1]] : null; if (c[2] === 'ast' && row) x = inPos(x) ? 'Yes' : 'No'; if (c[2] === 'yn') x = !row || x ? 'Yes' : 'No'; if (c[2] === 'ot') x = x ? 'Yes' : 'No'; v[c[1]] = x == null ? '' : c[2] === 'n' && x !== '' && isNum(+x) ? numDone(String(Math.round(+x * 1e8) / 1e8)) : c[2] === 'p' && isNum(+x) ? String(Math.round(x * 1000000) / 10000) : c[2] === 'm' ? String(x).slice(0, 7) : String(x); if (c[2] === 'm' && row && (x == null || x === '')) v[c[1]] = 'NB'; }); if (cfg.onDraft) cfg.onDraft(v, row); return v; }
+      function toDraft(row) { var v = {}; inCols.forEach(function (c) { var x = row ? row[c[1]] : null; if (c[2] === 'ast' && row) x = inPos(x) ? 'Yes' : 'No'; if (c[2] === 'yn') x = !row || x ? 'Yes' : 'No'; v[c[1]] = x == null ? '' : c[2] === 'n' && x !== '' && isNum(+x) ? numDone(String(Math.round(+x * 1e8) / 1e8)) : c[2] === 'p' && isNum(+x) ? String(Math.round(x * 1000000) / 10000) : c[2] === 'm' ? String(x).slice(0, 7) : String(x); if (c[2] === 'm' && row && (x == null || x === '')) v[c[1]] = 'NB'; }); if (cfg.onDraft) cfg.onDraft(v, row); return v; }
       var adjFix = {};
       function fromDraft(base, v) {
         var row = base ? base.slice() : []; for (var k = row.length; k < cfg.len; k++) row.push(null);
         inCols.forEach(function (c) { var x = v[c[1]]; if (x == null) return; var ty = c[2];
           if (ty === 'n' || ty === 'i' || ty === 'y') row[c[1]] = x === '' ? null : +x;
-          else if (ty === 'ot') row[c[1]] = x === 'Yes' && (v[2] == null || v[2] === '' ? row[2] : v[2]) === 'Expense' ? 1 : null;
           else if (ty === 'yn') row[c[1]] = x === '' ? row[c[1]] : x === 'Yes';
           else if (ty === 'p') row[c[1]] = (+x || 0) / 100;
           else if (ty === 'm') { var old = row[c[1]] ? String(row[c[1]]) : ''; if (x === 'NB') row[c[1]] = null; else { if (x === '') x = /^\d{4}-\d{2}/.test(String(v[0] || row[0] || '')) ? String(v[0] || row[0]).slice(0, 7) : ''; row[c[1]] = x === '' ? null : (old.slice(0, 7) === x ? old : x + '-01'); } }
           else row[c[1]] = x === '' ? null : x; });
-        if (name === 'Log' && !row[14]) row.length = 14; // only a one-time purchase has the 15th value
+        // 15th value: ticked one-time with a budget month, before Non-Budget took that over (2 Jan 2027); another period takes the old tick off
+        if (name === 'Log') { if (row[2] !== 'Expense' || !row[1] || !base || String(base[1] || '').slice(0, 7) !== String(row[1]).slice(0, 7)) row[14] = null; if (!row[14]) row.length = 14; }
         if ((name === 'Trading' || name === 'Investing') && row[2] !== refV('Forex', 'Forex')) { row[17] = null; row[18] = null; } // forex fields only on forex positions
         var dd = DBDEF[name]; if (dd) Object.keys(dd).forEach(function (k) { if (row[k] == null || row[k] === '') row[k] = dd[k]; });
         var cc = DBCUR[name]; if (cc && (row[cc[1]] == null || row[cc[1]] === '') && curOf[row[cc[0]]]) row[cc[1]] = curOf[row[cc[0]]];
@@ -7907,10 +7911,10 @@ class Component extends DCLogic {
       var YT = +NT.slice(0, 4), Y = +ry, run = Y >= YT, cut = '', M = 11, mOf = function (t) { return +String(t[rdi]).slice(5, 7) - 1; }, inY = function (t, y) { return String(t[rdi] || '').slice(0, 4) === String(y) && isNum(t[12]) && (rg === 'All' || t[13] === rg); };
       if (run) { M = -1; LTX.forEach(function (t) { if (!inY(t, Y) || (t[2] !== 'Income' && t[2] !== 'Expense')) return; var m = mOf(t), s = String(t[0]).slice(0, 10); if (m > M) { M = m; cut = s; } else if (m === M && s > cut) cut = s; }); if (M < 0) { M = Y === YT ? +NT.slice(5, 7) - 1 : 0; cut = Y === YT ? NT : Y + '-01-01'; } }
       function add(o, k, v) { o[k] = (o[k] || 0) + v; }
-      function agg(y, full) { var o = { y: y, n: 0, one: 0, v: {}, inv: 0, used: 0, set: 0 }, c = cut && (+cut.slice(0, 4) - (Y - y)) + cut.slice(4);
+      function agg(y, full) { var o = { y: y, n: 0, one: 0, v: {}, nb: {}, inv: 0, used: 0, set: 0 }, c = cut && (+cut.slice(0, 4) - (Y - y)) + cut.slice(4);
         LTX.forEach(function (t) { if (!inY(t, y)) return; var m = mOf(t), T = t[2]; if (run && !full && (m > M || (m === M && String(t[0]).slice(0, 10) > c))) return;
           if (T === 'Transfer') { if (typeOf[t[4]] === 'Broker' && typeOf[t[6]] !== 'Broker') o.inv += t[12]; return; } if (T !== 'Income' && T !== 'Expense') return;
-          var k = T + '|' + (t[5] || 'Uncategorized'); o.n++; add(o.v, T, t[12]); add(o.v, k, t[12]); if (t[6]) add(o.v, k + '|' + t[6], t[12]); if (T === 'Expense' && t[14]) o.one -= t[12]; if (T === 'Expense' && excl.indexOf(t[5]) < 0) o.used += t[12]; });
+          var k = T + '|' + (t[5] || 'Uncategorized'); o.n++; add(o.v, T, t[12]); add(o.v, k, t[12]); if (t[6]) add(o.v, k + '|' + t[6], t[12]); if (ONET(t)) o.one -= t[12]; if (T === 'Expense') { if (!NOBUD(t)) o.used += t[12]; else add(o.nb, t[5], t[12]); } });
         o.cs = {}; for (var i = 0; i < 12; i++) { var all = 0; budCats.forEach(function (b) { var q = setFor(b, y, i, rg); add(o.cs, b, q); all += q; }); o.set += setFor(MAIN, y, i, rg) || all; }
         o.inc = o.v.Income || 0; o.exp = o.v.Expense || 0; o.net = o.inc + o.exp - o.inv; return o; }
       var A = agg(Y), P = [agg(Y - 1, true), agg(Y - 2, true)], P1 = P[0];
@@ -7919,7 +7923,7 @@ class Component extends DCLogic {
         if (ty === 'Usual net cash flow') return o.net + o.one; if (ty === 'Usual margin') return o.inc > 0 ? (o.net + o.one) / o.inc : 0;
         if (ty === 'Investment') return o.inv; if (ty === 'Net cash flow') return o.net; if (ty === 'Margin') return o.inc > 0 ? o.net / o.inc : 0;
         if (ty === 'Income' || ty === 'Expense') return o.v[ty + (cat ? '|' + cat : '') + (sub ? '|' + sub : '')] || 0;
-        if (sub || Math.abs(o.set) < 0.005) return null; if (ty === 'Budget set') return top ? o.set : o.cs[cat] || 0; return top ? o.set + o.used : (o.cs[cat] || 0) + (o.v['Expense|' + cat] || 0); }
+        if (sub || Math.abs(o.set) < 0.005) return null; if (ty === 'Budget set') return top ? o.set : o.cs[cat] || 0; return top ? o.set + o.used : (o.cs[cat] || 0) + (o.v['Expense|' + cat] || 0) - (o.nb[cat] || 0); }
       // Comparison, below the year table (Gunkhaz, 1 Jan 2027): every row of the table per year, oldest first, with the change from the year before; rows fold like the table's
       // Five full years (Gunkhaz, 2 Jan 2027)
       var YS = [4, 3, 2, 1].map(function (k) { return agg(Y - k, true); }).concat([A]), CF = (st.recCt || {}).cmp || {};
@@ -8262,7 +8266,7 @@ class Component extends DCLogic {
       var SUG = {}; function sug(k, v, why) { if (v && val[k] !== v) SUG[k] = { v: v, t: 'Use ' + v + (why ? ' (' + why + ')' : '') }; }
       var LOTC = { Stock: 100, Crypto: 1 };
       fields.forEach(function (f) { val[f[0]] = f[4]; });
-      var PIF = 'Paid in Full', NFP = 'Not Fully Paid', splitOn = false, oneOn = false, splitCats = [], isCredit = false, asOn = false, asKeep = true, asX = -1, isForex = false, isCpn = false, cpNew = false, held = { qty: 0, cost: 0, rows: [] }, payItems = [], unit = 1;
+      var PIF = 'Paid in Full', NFP = 'Not Fully Paid', splitOn = false, splitCats = [], isCredit = false, asOn = false, asKeep = true, asX = -1, isForex = false, isCpn = false, cpNew = false, held = { qty: 0, cost: 0, rows: [] }, payItems = [], unit = 1;
       // once the function is picked every field shows, greyed out until the function type is picked too
       // 1 Dec 2026 (Gunkhaz): the Excel positions stay, with the earlier availability: every field shows from the start and stays greyed
       // until Function, then Function type, are picked (no function yet: the Transaction layout is shown, all greyed)
@@ -8302,8 +8306,6 @@ class Component extends DCLogic {
         push('cur', 'Currency', 'sel', curList, ''); sug('cur', curOf[acc], 'account currency');
         push('amount', 'Amount', 'number', null, '');
         push('split', 'Split bill', 'check', ['No', 'Yes'], 'No', 'Split by category');
-        // one-time purchase from savings (Gunkhaz, 2 Jan 2027): Record also shows its figures without it
-        if (ft === 'Expense') oneOn = push('once', 'One-time purchase', 'check', ['No', 'Yes'], 'No', 'Bought from savings') === 'Yes';
         push('terms', 'Terms (installments)', 'number', null, '', '3 splits the amount into 3 monthly entries.');
         // exception (Gunkhaz): credit fields of a transaction and forex fields appear only when they apply
         if (isCredit) { push('ctype', 'Credit type', 'sel', CTYPES, 'Lump Sum'); push('rate', 'Credit rate (%)', 'number', null, '', 'Monthly interest'); }
@@ -8395,7 +8397,7 @@ class Component extends DCLogic {
         var grouped = ip.replace(/\B(?=(\d{3})+(?!\d))/g, T);
         return { disp: (neg ? '-' : '') + grouped + (dp != null ? Dc + dp : ''), raw: ip === '' && dp == null ? '' : (neg ? '-' : '') + (ip || '0') + (dp ? '.' + dp : '') };
       }
-      var DEFV = { split: 'one category', once: 'not one-time', asset: 'not an asset', bper: 'the month of the date', sub: 'None', desc: 'left blank', notes: 'left blank', merch: 'left blank', debtor: 'left blank', terms: fn === 'Transaction' ? '1' : '0', ctype: 'Lump Sum', rate: '0%', market: 'none', type: 'left blank', life: '0', dep: '0%' };
+      var DEFV = { split: 'one category', asset: 'not an asset', bper: 'the month of the date', sub: 'None', desc: 'left blank', notes: 'left blank', merch: 'left blank', debtor: 'left blank', terms: fn === 'Transaction' ? '1' : '0', ctype: 'Lump Sum', rate: '0%', market: 'none', type: 'left blank', life: '0', dep: '0%' };
       function boxTxt(t) { var SP = { 'Open': 'Only when opening', 'Receivable': 'Only for receivable', 'Set on position': 'Set on your position', 'None for category': 'No sub-categories', 'Set on the asset': 'Taken from the asset', 'Auto Yes': 'Yes (set by type and amount)', 'Auto No': 'No (set by type and amount)', 'No lots': 'No lots', 'Nothing held': 'Nothing held', 'Nothing to pick': 'Nothing to pick' }; return SP[t] || 'Select ' + t + ' first'; }
       var DP2 = ['amount', 'price', 'fxr', 'rate', 'dep', 'aval', 'cpn'];
       out.formFields = fields.map(function (f, n) {
@@ -8403,7 +8405,7 @@ class Component extends DCLogic {
         var isN = k === 'number', disp = f[4] == null ? '' : String(f[4]);
         if (isN) { var typed = F.v[f[0] + '__d']; disp = typed != null ? typed : (disp !== '' && isFinite(+disp) ? fN(+disp, 8, 0) : disp); }
         var isReq = fn === '' && f[0] === 'cur' ? true : (['date', 'grp', 'atype', 'account', 'category', 'cur', 'amount', 'from', 'to', 'obl', 'src', 'cp', 'list', 'inst', 'oc', 'name', 'price', 'qty', 'unit', 'fxt', 'fxr', 'mat', 'cpn', 'lot'].indexOf(f[0]) >= 0 || (asOn && ['aname', 'aval'].indexOf(f[0]) >= 0 && !(f[0] === 'aval' && asX >= 0))), dft = isReq ? '' : (DEFV[f[0]] || ''), sg = SUG[f[0]];
-        return { key: f[0], label: f[1], lcls: isReq ? 'req' : 'opt', hasDef: !!dft, defTxt: dft ? 'Default: ' + dft : '', hasSug: !!sg, sugTxt: sg ? sg.t : '', useSug: sg ? function () { var v = Object.assign({}, self.state.form.v); v[f[0]] = sg.v; if (k === 'number') v[f[0] + '__d'] = numLive(numDone(sg.v, 2)); (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); setF({ v: v, tip: '' }); } : null, isCal: k === 'date' || k === 'month', calTxt: k === 'month' ? (f[4] === 'NB' ? 'Non-Budget' : f[4] ? mYr(f[4]) : 'Month of the date') : (f[4] ? dmy(f[4]) : 'Pick a date'), calCls: 'calf' + (f[4] ? '' : ' ph'), calOpen: function (e) { if (f[6]) return; openCal({ src: 'f', k: f[0], mode: k === 'month' ? 'm' : 'd', v: f[4] || '' }, e); }, isDate: false, today: function () { var n = window.__pfNow(), iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); var v = Object.assign({}, self.state.form.v); v[f[0]] = iso; setF({ v: v, tip: '' }); }, isSel: k === 'sel', isInp: k !== 'sel' && k !== 'combo' && k !== 'check' && k !== 'date' && k !== 'month', isOff: !!f[6], isMiss: !f[6] && !!F.missOn && isReq && (disp === '' || (['amount', 'price', 'qty'].indexOf(f[0]) >= 0 && !(+f[4] > 0))), isCombo: k === 'combo', isChk: k === 'check', checked: k === 'check' && disp === (f[3] || [])[1], chkLbl: k === 'check' ? (f[5] || '') : '', options: (f[3] || []).map(String), itype: k === 'combo' || isN ? 'text' : k, value: disp, ph: isN ? (f[0] === 'cpn' ? (NDOT ? 'e.g. 6,75' : 'e.g. 6.75') : f[0] === 'fxr' || (f[0] === 'price' && isForex) ? (NDOT ? 'e.g. 1,1688' : 'e.g. 1.1688') : f[0] === 'terms' ? 'e.g. 3' : f[0] === 'rate' || f[0] === 'dep' ? (NDOT ? 'e.g. 1,5' : 'e.g. 1.5') : f[0] === 'qty' || f[0] === 'life' ? 'e.g. 10' : (NDOT ? 'e.g. 1.250.000,50' : 'e.g. 1,250,000.50')) : '', lid: 'fl' + n, help: k === 'check' || f[6] ? '' : (f[5] || ''), hasHelp: false, needTxt: f[6] ? (f[5] || '') : '',
+        return { key: f[0], label: f[1], lcls: isReq ? 'req' : 'opt', hasDef: !!dft, defTxt: dft ? 'Default: ' + dft : '', hasSug: !!sg, sugTxt: sg ? sg.t : '', useSug: sg ? function () { var v = Object.assign({}, self.state.form.v); v[f[0]] = sg.v; if (k === 'number') v[f[0] + '__d'] = numLive(numDone(sg.v, 2)); (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); setF({ v: v, tip: '' }); } : null, isCal: k === 'date' || k === 'month', calTxt: k === 'month' ? (f[4] === 'NB' ? 'Non-Budget' + (ft === 'Expense' ? ', one-time' : '') : f[4] ? mYr(f[4]) : 'Month of the date') : (f[4] ? dmy(f[4]) : 'Pick a date'), calCls: 'calf' + (f[4] ? '' : ' ph'), calOpen: function (e) { if (f[6]) return; openCal({ src: 'f', k: f[0], mode: k === 'month' ? 'm' : 'd', v: f[4] || '' }, e); }, isDate: false, today: function () { var n = window.__pfNow(), iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); var v = Object.assign({}, self.state.form.v); v[f[0]] = iso; setF({ v: v, tip: '' }); }, isSel: k === 'sel', isInp: k !== 'sel' && k !== 'combo' && k !== 'check' && k !== 'date' && k !== 'month', isOff: !!f[6], isMiss: !f[6] && !!F.missOn && isReq && (disp === '' || (['amount', 'price', 'qty'].indexOf(f[0]) >= 0 && !(+f[4] > 0))), isCombo: k === 'combo', isChk: k === 'check', checked: k === 'check' && disp === (f[3] || [])[1], chkLbl: k === 'check' ? (f[5] || '') : '', options: (f[3] || []).map(String), itype: k === 'combo' || isN ? 'text' : k, value: disp, ph: isN ? (f[0] === 'cpn' ? (NDOT ? 'e.g. 6,75' : 'e.g. 6.75') : f[0] === 'fxr' || (f[0] === 'price' && isForex) ? (NDOT ? 'e.g. 1,1688' : 'e.g. 1.1688') : f[0] === 'terms' ? 'e.g. 3' : f[0] === 'rate' || f[0] === 'dep' ? (NDOT ? 'e.g. 1,5' : 'e.g. 1.5') : f[0] === 'qty' || f[0] === 'life' ? 'e.g. 10' : (NDOT ? 'e.g. 1.250.000,50' : 'e.g. 1,250,000.50')) : '', lid: 'fl' + n, help: k === 'check' || f[6] ? '' : (f[5] || ''), hasHelp: false, needTxt: f[6] ? (f[5] || '') : '',
           change: function (e) { if (ghost || f[6]) return; var v = Object.assign({}, self.state.form.v); if (k === 'check') { var nu = (f[3] || [])[e.target.checked ? 1 : 0]; if (f[0] === 'unit' && nu !== v.unit && +v.qty) { var cq = nu === 'Lot' ? +v.qty / lotN : +v.qty * lotN; cq = Math.round(cq * 1e8) / 1e8; v.qty = String(cq); v.qty__d = fN(cq, 8, 0); } v[f[0]] = nu; setF({ v: v, tip: '' }); return; } if (isN) { var nf = numIn(e.target.value); v[f[0]] = nf.raw; v[f[0] + '__d'] = nf.disp; } else v[f[0]] = e.target.value; (DEPS[f[0]] || []).forEach(function (kk) { delete v[kk]; delete v[kk + '__d']; }); if (f[0] === 'grp') { Object.keys(v).forEach(function (kk) { if (['date', 'bper', 'grp', 'cur', 'amount', 'amount__d'].indexOf(kk) < 0) delete v[kk]; }); } setF({ v: v, tip: '' }); },
           // Excel-style: while typing the box keeps what was typed (1.234,6); leaving it pads money values to 2 decimals (1.234,60)
           blur: function () { if (!isN || DP2.indexOf(f[0]) < 0) return; var F1 = self.state.form, raw = F1 && F1.v ? F1.v[f[0]] : ''; if (raw == null || raw === '' || !isFinite(+raw)) return; var d2 = numLive(numDone(raw, 2)); if (F1.v[f[0] + '__d'] === d2) return; var v = Object.assign({}, F1.v); v[f[0] + '__d'] = d2; setF({ v: v }); } };
@@ -8459,7 +8461,6 @@ class Component extends DCLogic {
             var lines = splitOn ? SPL.map(function (l) { return { cat: l.cat, sub: l.sub || '', desc: l.desc || val.desc || '', a: fx(+l.amt, val.cur, val.account).a }; }) : [{ cat: val.category, sub: val.sub || '', desc: val.desc || '', a: pa.a }];
             lines.forEach(function (L, li) { var sch = sched(L.a, n, isCredit ? val.ctype || 'Lump Sum' : 'Lump Sum', isCredit ? (+val.rate || 0) / 100 : 0), tag = lines.length > 1 ? '[Split ' + (li + 1) + '/' + lines.length + ']' : '';
               for (var k = 0; k < n; k++) add.logs.push(lg(addM(val.date, k), per0 ? addM(per0, k) : '', ft, val.atype, val.account, L.cat, L.sub, L.desc, val.merch || '', jn(jn(tnote, tag), n > 1 ? '[Installment ' + (k + 1) + ']' : ''), pa.c, sg * sch[k])); });
-            if (oneOn) add.logs.forEach(function (r) { if (r[2] === 'Expense') r[14] = 1; });
             if (isCredit && amt > 0) add.obl.push({ kind: 'Credit', row: calcRow('Credit', [val.date, val.account, val.desc || '', val.merch || '', tnote, pa.c, pa.a, val.ctype || 'Lump Sum', (+val.rate || 0) / 100, Math.floor(+val.terms || 0), 0, null, null, null, null]) });
             if (asOn && asX >= 0) { var ex = d.assets[asX].slice(0, 13); ex[5] = 'No'; ex[11] = val.date; ex[12] = Math.round(conv(toIDR(amt, val.cur), ex[4] || val.cur) * 100) / 100; ex[13] = asX; add.ast.push(calcRow('Assets', ex)); }
             else if (asOn) add.ast.push(calcRow('Assets', [val.date, val.aname, val.type || null, +val.aval || 0, val.cur, asKeep ? 'Yes' : 'No', +val.life || 0, (+val.dep || 0) / 100, null, val.account || null, val.notes || null, asKeep ? null : val.date, asKeep ? null : amt]));
@@ -8634,8 +8635,8 @@ class Component extends DCLogic {
         // 1 Dec 2026 (Gunkhaz): the sections and their order follow the Excel entry form: Basic (Date, Budget, Function, Function type, Group),
         // Details (primary/secondary account, primary/secondary classification, description, notes, counterparty, list) and Finance
         // (currency, amount or price, terms or quantity, lots, rate type, rate); the app's Asset section follows when Record as asset is ticked
-        var BASIC = ['date', 'bper', 'fn', 'ft', 'grp'], FIN = ['cur', 'amount', 'price', 'terms', 'qty', 'split', 'once', 'unit', 'ctype', 'fxt', 'rate', 'fxr', 'mat', 'cpn', 'life', 'dep'];
-        var OPT = ['desc', 'notes', 'merch', 'debtor', 'market', 'terms', 'sub', 'fxr', 'fxt', 'split', 'once', 'asset', 'apos', 'type', 'life', 'dep', 'bper', 'ctype', 'rate'].concat(asOn ? [] : ['aname']), AST = fn === 'Transaction' ? ['aname', 'type', 'aval', 'life', 'dep'] : [];
+        var BASIC = ['date', 'bper', 'fn', 'ft', 'grp'], FIN = ['cur', 'amount', 'price', 'terms', 'qty', 'split', 'unit', 'ctype', 'fxt', 'rate', 'fxr', 'mat', 'cpn', 'life', 'dep'];
+        var OPT = ['desc', 'notes', 'merch', 'debtor', 'market', 'terms', 'sub', 'fxr', 'fxt', 'split', 'asset', 'apos', 'type', 'life', 'dep', 'bper', 'ctype', 'rate'].concat(asOn ? [] : ['aname']), AST = fn === 'Transaction' ? ['aname', 'type', 'aval', 'life', 'dep'] : [];
         var secs = [{ id: 'basic', title: 'Basic', fields: [] }, { id: 'details', title: 'Details', fields: [] }, { id: 'how', title: 'Finance', fields: [] }, { id: 'asset', title: 'Asset', fields: [] }];
         var selF = sels.map(function (h, ix) { return { key: ix ? 'ft' : 'fn', label: h.label, lcls: 'req', wide: h.mcls, isSel: true, value: h.value, change: h.change, selPh: h.ph, options: h.options, isOff: / off/.test(h.mcls), hasDef: false, hasSug: false, hasHelp: false, isInp: false, isCal: false, isChk: false, isCombo: false }; });
         var allF = out.formFields.concat(selF);

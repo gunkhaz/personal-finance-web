@@ -4,55 +4,35 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- Dashboard: four tabs, Today (bills, goals, debts and investments as of today), Overview, Spending and Wealth, which follow the month and year; each card has a button to its page
-- Record, Calendar: transfers and the number of transactions stand in the figures on top; the footer with the same totals is gone
-- Record, Comparison: the totals above the charts removed, also from the report
-- One download button per page: on PC at the end of the choices, on phone beside the account; the ones on the cards are gone, the ledgers keep theirs
-- Reports: a list of the page's tabs and sections to tick, so one PDF holds just what you want; Calendar and Alerts can be printed too
-- Expand buttons only where they show more: Income and expenses, the watchlists and Performance
-- Record, Comparison: four new charts that compare years, net worth, saved, where income went and spending by category, in the report too
-- Dashboard: the Credit and Receivable cards from Balance, a click opens principal and interest
-- Statement: Detail is a toggle
-- Record: a purchase can be marked as one-time, in the entry form or the ledger; the totals keep it, and the chart, table and report also show the usual figures without it
-- Record, Comparison: net worth stands above the cash flow in the same chart; Highlights removed
-- Record, Monthly: an income or expense amount opens the calendar at that month, a category with its entries only; the calendar shows the month's income, expense, saved, largest income and largest expense, and a click on an entry edits it
-- Balance: Credit and Receivable cards removed, also from the report; the ledgers and totals stay
-- The app opens on the Dashboard; a refresh stays on the page you were on
-- The title and choices are the same size on every page; on PC the tabs are icons, the open one with its name
-- No more dates in the card footers
-- Reports: Portrait and Landscape change the preview of every report; Charts and tables, Charts only and Tables only sit beside them at the bottom
-- Dashboard: Net and Spent are also compared with the average
-- Record, Monthly: new order of the totals, a new icon for categories left out of the budget, and a link from the entries to the calendar
-- Record, Comparison: five years, in the same design as Monthly
-- Planning: Account group, Currency, Year, Account and Show in the header; the currency converter is on Tools
-- "Gunkhaz Finance" is back in the top row
-- Footer: trademark, creator and version on the left, a quote on the right
-- The tabs inside a page sit under the title, in one row with the choices, the open tab yellow; they stay in view while scrolling
-- No more description beside the page titles
-- Record: table only, no more Bars and Heatmap views; the totals drawn on the chart come first, with its colours
-- Record: the "Year record" tab is now "Monthly"
-- Record: Comparison has its own tab, with its own report
-- Statement: a tab each for Overview, Balance sheet, Income statement and Cash flow
-- Charts in report previews and PDFs are drawn to the size of the page, so their text matches the tables
-- Shorter, fixed descriptions on every page; dates only while a period is not complete yet
-- Phone: the top bar no longer grows on short pages
+
+## v2.500, 2 Jan 2027
+
+- Everything live since 2.410: Dashboard in tabs (Today, Overview, Spending, Wealth, Investments) with a Today tab for everything as of today
+- one download button per page with a list of what to print
+- tabs under the page title with the choices, frozen while scrolling
+- same header on every page with icon tabs, Planning choices in the header
+- Record: Comparison over five years with four charts, one-time purchases, amounts open the calendar, Monthly tab, Calendar totals on top
+- Balance without Credit and Receivable cards (shown on Dashboard Wealth)
+- Statement Detail as a toggle
+- reports turn for every page
+- new guide pictures
 
 ## v2.410, 1 Jan 2027
 
 Site commit: 13500ff
 
 - Six ledgers joined into one Ledger page with a tab each
-- New Tools page (income and disbursement, split expenses, lot size, pay extra)
-- Folder tabs on Record, Planning, Watchlist and Tools
-- One dark top row with the pages, New entry and account, title beside the choices
+- new Tools page (income and disbursement, split expenses, lot size, pay extra)
+- folder tabs on Record, Planning, Watchlist and Tools
+- one dark top row with the pages, New entry and account, title beside the choices
 - Record: one year table with totals and chart, and a Comparison section (this year beside the two before, net worth per year, highlights)
 - Planning: recurring entries ready to log each month, goals, cash ahead, upcoming, fixed costs by month, suggested budget
 - Watchlist: price alerts
-- Entries behind a Record total
-- Log a shared bill
-- Saved copies of all data in Settings
+- entries behind a Record total
+- log a shared bill
+- saved copies of all data in Settings
 - Dashboard follows the dates in the logs and names both periods it compares
-- Shorter texts everywhere
+- shorter texts everywhere
 
 ## v2.400, 31 Dec 2026
 

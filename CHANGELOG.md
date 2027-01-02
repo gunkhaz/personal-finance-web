@@ -4,7 +4,13 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- Investing watchlist: an entry range, lowest and highest
+- Docs: change log updated (Lot size and Early repayment side panel, entry range)
+- Docs: change log updated (Lot size and Early repayment side panel)
+- Investing watchlist: the target yield decides the Buy zone, the entry range is information only
+- Tools: Lot size and Early repayment in the side panel layout
+- Investing watchlist: with an entry range, Buy zone and its alert need both the range and the target yield
+- Change log: Planning and Tools changes now joined with the entry range
+- Investing watchlist: an entry range, lowest and highest, in the form, the list and the report
 - Docs: change log updated (Planning and Tools renames, Recurring and Goals buttons, subscription dates)
 - Planning print keeps Annual Subscription; tests follow the new names
 - Planning: subscription start and end dates, counted only in the months they run

@@ -4,27 +4,17 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
-- An expense set to Non-Budget is now also a one-time purchase, in place of the separate tick; earlier ones too
-- Investing watchlist: the last dividend per share (needs the new Google Sheet script)
-- Docs: change log updated (Lot size and Early repayment side panel, entry range)
-- Docs: change log updated (Lot size and Early repayment side panel)
-- Investing watchlist: the target yield decides the Buy zone, the entry range is information only
-- Tools: Lot size and Early repayment in the side panel layout
-- Investing watchlist: with an entry range, Buy zone and its alert need both the range and the target yield
-- Change log: Planning and Tools changes now joined with the entry range
-- Investing watchlist: an entry range, lowest and highest, in the form, the list and the report
-- Docs: change log updated (Planning and Tools renames, Recurring and Goals buttons, subscription dates)
-- Planning print keeps Annual Subscription; tests follow the new names
-- Planning: subscription start and end dates, counted only in the months they run
-- Tests: expected lines for the Planning and Tools renames
-- The Watchlist page is now called Portfolio; its tabs keep their names
-- Planning and Tools: renames, Recurring and Goals buttons, Tools buttons in the header
-- Joined with the floating download button and the new reports: tests and guide pictures to match
-- Record Comparison: one chart with income, expense, saved and net worth per year; months and years are always compared with whole ones
-- Change log: floating download button, reports per tab, ledger tool bar
-- The open tab is the page title and tabs are icons everywhere; Dashboard Overview is now Insights; Record Comparison as a card per year and a row per category; reports, guide pictures and tests to match
-- Floating download button, reports with a page and title per tab, shorter ledger search
-- Dashboard: links and main figures gone, budget in Income and expenses, net worth with what you own, investment results; Record Comparison: % for every year; wider choices in the header
+
+## v2.510, 2 Jan 2027
+
+- Everything live since 2.500: floating download button, reports with a page and title per tab
+- open tab is the page title, icon tabs everywhere
+- Dashboard Insights, budget in Income and expenses, net worth with what you own, investment results
+- Record Comparison as one chart per year
+- Watchlist renamed Portfolio, Investing entry range and last dividend per share
+- Planning: Annual Subscription with start and end dates, Upcoming, Recurring and Goals buttons
+- Tools: Early repayment, Lot size and Early repayment side panel, buttons in the header
+- Non-Budget and one-time purchase are one choice
 
 ## v2.500, 2 Jan 2027
 

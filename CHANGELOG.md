@@ -4,17 +4,19 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Dashboard: four tabs, Today (bills, goals, debts and investments as of today), Overview, Spending and Wealth, which follow the month and year; each card has a button to its page
+- Record, Calendar: transfers and the number of transactions stand in the figures on top; the footer with the same totals is gone
+- Record, Comparison: the totals above the charts removed, also from the report
 - One download button per page: on PC at the end of the choices, on phone beside the account; the ones on the cards are gone, the ledgers keep theirs
 - Reports: a list of the page's tabs and sections to tick, so one PDF holds just what you want; Calendar and Alerts can be printed too
 - Expand buttons only where they show more: Income and expenses, the watchlists and Performance
 - Record, Comparison: four new charts that compare years, net worth, saved, where income went and spending by category, in the report too
-- Dashboard, Wealth: the Credit and Receivable cards from Balance, a click opens principal and interest
+- Dashboard: the Credit and Receivable cards from Balance, a click opens principal and interest
 - Statement: Detail is a toggle
 - Record: a purchase can be marked as one-time, in the entry form or the ledger; the totals keep it, and the chart, table and report also show the usual figures without it
 - Record, Comparison: net worth stands above the cash flow in the same chart; Highlights removed
 - Record, Monthly: an income or expense amount opens the calendar at that month, a category with its entries only; the calendar shows the month's income, expense, saved, largest income and largest expense, and a click on an entry edits it
 - Balance: Credit and Receivable cards removed, also from the report; the ledgers and totals stay
-- Dashboard: five tabs, Overview, Spending, Plan, Wealth and Investments, that sum up the other pages, each card with a button to its page and a report
 - The app opens on the Dashboard; a refresh stays on the page you were on
 - The title and choices are the same size on every page; on PC the tabs are icons, the open one with its name
 - No more dates in the card footers

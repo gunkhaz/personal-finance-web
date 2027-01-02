@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Record: a purchase can be marked as one-time, in the entry form or the ledger; the totals keep it, and the chart, table and report also show the usual figures without it
+- Record, Comparison: net worth stands above the cash flow in the same chart; Highlights removed
+- Record, Monthly: an income or expense amount opens the calendar at that month, a category with its entries only; the calendar shows the month's income, expense, saved, largest income and largest expense, and a click on an entry edits it
 - Balance: Credit and Receivable cards removed, also from the report; the ledgers and totals stay
 - Dashboard: five tabs, Overview, Spending, Plan, Wealth and Investments, that sum up the other pages, each card with a button to its page and a report
 - The app opens on the Dashboard; a refresh stays on the page you were on

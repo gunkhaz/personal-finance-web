@@ -6,7 +6,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 - One download button per page: on PC at the end of the choices, on phone beside the account; the ones on the cards are gone, the ledgers keep theirs
 - Reports: a list of the page's tabs and sections to tick, so one PDF holds just what you want; Calendar and Alerts can be printed too
-- Expand buttons only where they show more: Income and expenses, Monthly, the watchlists and Performance
+- Expand buttons only where they show more: Income and expenses, the watchlists and Performance
 - Record, Comparison: four new charts that compare years, net worth, saved, where income went and spending by category, in the report too
 - Dashboard, Wealth: the Credit and Receivable cards from Balance, a click opens principal and interest
 - Statement: Detail is a toggle

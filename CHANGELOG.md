@@ -4,6 +4,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Statement: the balance sheet shows its share bar again when Compare is off
 - Statement: Compare shows the picked period and the three before it, on all tabs and reports
 - Dashboard Wealth by month in stacked bars, Today and Spending revisions, Record Comparison and Calendar revisions, Statement in quarters or full year
 

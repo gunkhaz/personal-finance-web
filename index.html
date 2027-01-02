@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-RZMg78o0VoWNuWP6N/Wz3fcM15Ue5fchGFW4F5GUI3I=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmlT31UH0DRdEc8a8eAMXULGWMoeH10A15R3TfzJgs=' 'sha256-FZjyxelo7WpbG/+zQ+x0NKdCXCwVCrDmQWfMQANB7Mk=' 'sha256-zHqqBZMbJ6QDgBSNvqA5WTWmzFoBAdFSBWMulNgrdbU=' 'sha256-zPzLNKp+sxpP1hmzh+WtByMl1+8qrSDYpVbzSmB1Vec=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://script.google.com https://script.googleusercontent.com https://api.coingecko.com https://api.frankfurter.app https://api.frankfurter.dev; frame-src https://gunkhaz-finance.firebaseapp.com https://apis.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
 <style id="pfFrameGuard">html{display:none!important}</style>
@@ -4908,7 +4908,7 @@ class Component extends DCLogic {
         return o;
       }
       var GC = 'var(--inc,#6AA84F)', RC = 'var(--exp,#E06C5A)', BC = '#4A86A8';
-      out.bsRowsView = pv('bs', out.bsRows || [], 0 /* no share bar in the balance sheet (Gunkhaz, 2 Jan 2027) */, function (s, v) { return /liab/i.test(s) || v < 0 ? RC : GC; });
+      out.bsRowsView = pv('bs', out.bsRows || [], RB.a /* share bar back, only when Compare is off (Gunkhaz, 2 Jan 2027) */, function (s, v) { return /liab/i.test(s) || v < 0 ? RC : GC; });
       out.isRowsView = pv('is', isR, tI, function (s, v) { return v < 0 ? RC : GC; });
       out.cfRowsView = pv('cf', cfR, tI, function (s, v) { return /invest/i.test(s) ? BC : v < 0 ? RC : GC; });
       out.hasPop = !!(out.hasPop || (S0.wide || {}).is || (S0.wide || {}).cf);
@@ -5071,7 +5071,7 @@ class Component extends DCLogic {
             T(dash.typ, isTop ? ['Date', 'Item', 'Category', 'Amount', 'Share'] : ['Item', 'Amount', 'Share'], dash.ieItems.map(function (x) { var a = dash.typ === 'Expense' ? -x.v : x.v, s = pct(dash.ieTot ? x.v / dash.ieTot : 0); return isTop ? [dd(x.d), x.label, x.cat || '', a, s] : [x.label, a, s]; }).concat([isTop ? [rc('Total', 'bl'), '', '', dash.typ === 'Expense' ? -dash.ieTot : dash.ieTot, pct(1)] : [rc('Total', 'bl'), dash.typ === 'Expense' ? -dash.ieTot : dash.ieTot, pct(1)]])); }
           if (k === 'Investment') S = S.concat(reportSections('Investment', dash));
           if (k === 'Account' || k === 'Transaction') S = S.concat(reportSections(k, dash));
-          if (k === 'Balance' && out.bsRows) S.push(out.fsCmpOn ? out.cmpSec('Balance sheet', 'bs') : bsSection('Balance sheet', mc2)); // Compare: four periods (2 Jan 2027); no Share column: the page has no bar (2 Jan 2027)
+          if (k === 'Balance' && out.bsRows) S.push(out.fsCmpOn ? out.cmpSec('Balance sheet', 'bs') : out.isStmtPage ? fsShare(bsSection('Balance sheet', mc2), out.bsRows) : bsSection('Balance sheet', mc2)); // Compare: four periods (2 Jan 2027); Share column when Compare is off column: the page has no bar (2 Jan 2027)
           if (k === 'StmtSum' && out.ovFigsS) S.push(out.fsCmpOn ? out.cmpOvSec('Overview') : fsOvSection('Overview', out.ovFigsS, out.ovRatS));
           if (k === 'IncomeStmt' && out.isRows) S.push(out.fsCmpOn ? out.cmpSec('Income statement', 'is') : fsShare(fsSection('Income statement', mc2, out.isRows), out.isRows));
           if (k === 'CashFlow' && out.cfRows) S.push(out.fsCmpOn ? out.cmpSec('Cash flow statement', 'cf') : fsShare(fsSection('Cash flow statement', mc2, out.cfRows), out.cfRows));
@@ -9126,7 +9126,7 @@ class Component extends DCLogic {
         // the transaction calendar is left out of the Record report (Gunkhaz, 13 Dec 2026)
         if (out.isBalPage) S.forEach(function (s) { if (s.title !== 'Accounts') return; var keep = s.head.map(function (h) { return h !== 'Accept' && h !== 'Sum of Notes'; }); s.head = s.head.filter(function (h, i) { return keep[i]; }); s.rows.forEach(function (r) { r.cells = r.cells.filter(function (c, i) { return keep[i]; }); }); });
         if (out.isStmtPage && out.ovFigsS) S.push(out.fsCmpOn ? out.cmpOvSec('Overview') : fsOvSection('Overview', out.ovFigsS, out.ovRatS));
-        if (out.isStmtPage && out.bsRows) S.push(out.fsCmpOn ? out.cmpSec(out.bsTitle, 'bs') : bsSection(out.bsTitle, CURS[st.bCur]));
+        if (out.isStmtPage && out.bsRows) S.push(out.fsCmpOn ? out.cmpSec(out.bsTitle, 'bs') : fsShare(bsSection(out.bsTitle, CURS[st.bCur]), out.bsRows));
         if (out.isStmtPage && out.isRows) S.push(out.fsCmpOn ? out.cmpSec(out.isTitle, 'is') : fsShare(fsSection(out.isTitle, CURS[st.bCur], out.isRows), out.isRows));
         if (out.isStmtPage && out.cfRows) S.push(out.fsCmpOn ? out.cmpSec(out.cfTitle, 'cf') : fsShare(fsSection(out.cfTitle, CURS[st.bCur], out.cfRows), out.cfRows));
         if (out.isRecord && st.report === 'RecSec' && st.repSec === 'Calendar' && out.rcRep) S.push(out.rcRep); // on its own only

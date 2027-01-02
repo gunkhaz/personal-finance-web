@@ -7,6 +7,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## v2.500, 2 Jan 2027
 
+Site commit: f4f4335
+
 - Everything live since 2.410: Dashboard in tabs (Today, Overview, Spending, Wealth, Investments) with a Today tab for everything as of today
 - one download button per page with a list of what to print
 - tabs under the page title with the choices, frozen while scrolling

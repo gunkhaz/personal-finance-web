@@ -4,6 +4,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Investing watchlist: the last dividend per share (needs the new Google Sheet script)
 - Docs: change log updated (Lot size and Early repayment side panel, entry range)
 - Docs: change log updated (Lot size and Early repayment side panel)
 - Investing watchlist: the target yield decides the Buy zone, the entry range is information only

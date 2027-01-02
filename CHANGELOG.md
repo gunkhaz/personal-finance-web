@@ -4,6 +4,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Investing watchlist: an entry range, lowest and highest
 - Docs: change log updated (Planning and Tools renames, Recurring and Goals buttons, subscription dates)
 - Planning print keeps Annual Subscription; tests follow the new names
 - Planning: subscription start and end dates, counted only in the months they run

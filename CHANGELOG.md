@@ -4,6 +4,14 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- The app opens on the Dashboard; a refresh stays on the page you were on
+- The title and choices are the same size on every page; on PC the tabs are icons, the open one with its name
+- No more dates in the card footers
+- Reports: Portrait and Landscape change the preview of every report; Charts and tables, Charts only and Tables only sit beside them at the bottom
+- Dashboard: Net and Spent are also compared with the average
+- Record, Monthly: new order of the totals, a new icon for categories left out of the budget, and a link from the entries to the calendar
+- Record, Comparison: five years, in the same design as Monthly
+- Planning: Account group, Currency, Year, Account and Show in the header; the currency converter is on Tools
 - "Gunkhaz Finance" is back in the top row
 - Footer: trademark, creator and version on the left, a quote on the right
 - The tabs inside a page sit under the title, in one row with the choices, the open tab yellow; they stay in view while scrolling

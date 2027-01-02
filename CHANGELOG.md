@@ -4,6 +4,17 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- The download button floats between New entry and Pages, on the ledgers too; on phone it is in the bottom bar
+- Reports: each tab starts on its own page, with its title and its own choices
+- Reports: charts, tables or both always shows; what a report does not have is greyed out
+- Reports are named after the page and the tab, or only the page when several tabs are printed
+- Ledgers: shorter search and no hover texts, so the totals have more room
+- Dashboard: no more links to other pages, and no main figures on Overview
+- Dashboard, Spending: each category shows its budget and what is left in Income and expenses, with net cash flow beside it; Spending pace also shows what was spent outside the budget; months and years are always compared with whole ones, also on Record
+- Dashboard, Wealth: what you own stands beside net worth; the new Investment section shows money put in, capital gain and loss, dividends, interest and the performance summary from the Watchlist
+- Record, Comparison: one chart with income, expense, what was saved and net worth per year, in place of the four charts; the change in % stands beside every year
+- The open tab is the page title, the tabs are icons on phone too; Dashboard > Overview is now Insights
+- The choices fill the header, with more room between them
 
 ## v2.500, 2 Jan 2027
 

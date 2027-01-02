@@ -7,6 +7,8 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## v2.510, 2 Jan 2027
 
+Site commit: d579464
+
 - Everything live since 2.500: floating download button, reports with a page and title per tab
 - open tab is the page title, icon tabs everywhere
 - Dashboard Insights, budget in Income and expenses, net worth with what you own, investment results

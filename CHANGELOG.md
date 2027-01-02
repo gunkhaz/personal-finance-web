@@ -4,6 +4,7 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Dashboard Wealth by month in stacked bars, Today and Spending revisions, Record Comparison and Calendar revisions, Statement in quarters or full year
 
 ## v2.510, 2 Jan 2027
 

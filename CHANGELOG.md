@@ -4,6 +4,9 @@ What changed on the live site, newest first. "Site commit" is the commit in this
 
 ## Live now, not yet a version
 
+- Record, Comparison: four new charts that compare years, net worth, saved, where income went and spending by category, in the report too
+- Dashboard, Wealth: the Credit and Receivable cards from Balance, a click opens principal and interest
+- Statement: Detail is a toggle
 - Record: a purchase can be marked as one-time, in the entry form or the ledger; the totals keep it, and the chart, table and report also show the usual figures without it
 - Record, Comparison: net worth stands above the cash flow in the same chart; Highlights removed
 - Record, Monthly: an income or expense amount opens the calendar at that month, a category with its entries only; the calendar shows the month's income, expense, saved, largest income and largest expense, and a click on an entry edits it
